@@ -1,0 +1,1120 @@
+{
+  "schema_version": 1,
+  "task": "SuperMimic-GenCoord-G1-Backpack",
+  "scene": "registered GenCoord tracking scene with explicit backpack robot MJCF",
+  "asset": {
+    "path_from_asset_root": "xmls/g1.xml",
+    "xml_sha256": "7bd675d81fea0c66ac182d842680d6064333286ffa7625ed0c0046f7871cc935",
+    "backpack_mesh_sha256": "4f4d923f42a451729e59464b6f576681a39b03c3e8fe62cfdfd527050dd0f9a8"
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "physics_dt_s": 0.005,
+  "decimation": 4,
+  "policy_dt_s": 0.02,
+  "gravity_m_s2": [
+    0.0,
+    0.0,
+    -9.81
+  ],
+  "position_target_formula": "nominal_offset + raw_action * action_scale - encoder_bias",
+  "joint_velocity_limit": null,
+  "raw_action_clip": null,
+  "observation_widths": {
+    "actor": 93,
+    "critic": 286,
+    "full_state": 71,
+    "goal": 670
+  },
+  "payload": {
+    "body": "robot/comp_Sol_bag_SLDASM_base_link",
+    "parent": "robot/torso_link",
+    "mass_kg": 4.1,
+    "warp_mass_kg": 4.099999904632568,
+    "warp_principal_inertia_kg_m2": [
+      0.04352631792426109,
+      0.03173505514860153,
+      0.013983992859721184
+    ],
+    "stock_mass_kg": 33.341142,
+    "total_mass_kg": 37.441142,
+    "parent_position_m": [
+      -0.07,
+      0.0,
+      0.13
+    ],
+    "parent_quaternion_wxyz": [
+      0.5,
+      0.5,
+      -0.5,
+      -0.5
+    ],
+    "inertial_position_m": [
+      -0.0004141,
+      0.0347971,
+      -0.0094177
+    ],
+    "principal_inertia_kg_m2": [
+      0.04352631678383506,
+      0.03173505560078168,
+      0.013983992415383164
+    ],
+    "inertia_quaternion_wxyz": [
+      0.7068033171473742,
+      -0.004472145158163544,
+      0.00878936852202784,
+      0.7073413728802647
+    ],
+    "collision_local_position_m": [
+      0.0,
+      0.0365,
+      0.051375
+    ],
+    "collision_half_extents_m": [
+      0.1055,
+      0.19175,
+      0.071375
+    ],
+    "collision_contype": 1,
+    "collision_conaffinity": 1
+  },
+  "tracking": {
+    "anchor": "pelvis",
+    "body_names_ordered": [
+      "pelvis",
+      "left_hip_roll_link",
+      "left_knee_link",
+      "left_ankle_roll_link",
+      "right_hip_roll_link",
+      "right_knee_link",
+      "right_ankle_roll_link",
+      "torso_link",
+      "left_shoulder_roll_link",
+      "left_elbow_link",
+      "left_wrist_yaw_link",
+      "right_shoulder_roll_link",
+      "right_elbow_link",
+      "right_wrist_yaw_link"
+    ],
+    "compiled_mujoco_body_ids": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      17,
+      19,
+      21,
+      24,
+      26,
+      28,
+      31
+    ],
+    "fk_max_abs_position_error_m": 4.6002482045892634e-08,
+    "fk_max_abs_quaternion_component_error": 8.925291161698823e-08
+  },
+  "collision_checks": {
+    "welded_torso_collision_proxy_distance_m": -0.03,
+    "minimum_other_robot_collision_clearance_m": 0.027453201771004326,
+    "nearest_other_robot_collision_geom": "robot/head_collision",
+    "arm_contact_probe": {
+      "left": {
+        "shoulder_roll_rad": -0.1,
+        "warp_contact_distance_m": {
+          "robot/left_elbow_yaw_collision": -0.006638450548052788,
+          "robot/left_shoulder_yaw_collision": -0.007257847115397453
+        }
+      },
+      "right": {
+        "shoulder_roll_rad": 0.1,
+        "warp_contact_distance_m": {
+          "robot/right_shoulder_yaw_collision": -0.007265754044055939,
+          "robot/right_elbow_yaw_collision": -0.006646104156970978
+        }
+      }
+    }
+  },
+  "landing": {
+    "lift_m": 0.1,
+    "steps": 65,
+    "first_foot_contact_substep": 30,
+    "foot_contact_geoms": [
+      "robot/left_foot1_collision",
+      "robot/left_foot2_collision",
+      "robot/left_foot3_collision",
+      "robot/left_foot4_collision",
+      "robot/left_foot5_collision",
+      "robot/left_foot6_collision",
+      "robot/left_foot7_collision",
+      "robot/right_foot1_collision",
+      "robot/right_foot2_collision",
+      "robot/right_foot3_collision",
+      "robot/right_foot4_collision",
+      "robot/right_foot5_collision",
+      "robot/right_foot6_collision",
+      "robot/right_foot7_collision"
+    ],
+    "min_foot_ground_distance_m": -0.010403106920421124,
+    "final_pelvis_height_m": 0.7196996808052063
+  },
+  "joints": [
+    {
+      "action_index": 0,
+      "joint_name": "left_hip_pitch_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 7,
+      "qvel_index": 6,
+      "joint_limit_rad": [
+        -2.5307,
+        2.8798
+      ],
+      "soft_joint_limit_rad": [
+        -2.2601749897003174,
+        2.6092751026153564
+      ],
+      "armature_kg_m2": 0.01017752004132231,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_hip_pitch_joint",
+      "actuator_ctrl_index": 10,
+      "kp_nm_per_rad": 40.17923863450712,
+      "kd_nm_s_per_rad": 2.557889775413375,
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ],
+      "action_scale_rad": 0.5475464463233948,
+      "nominal_action_offset_rad": -0.31200000643730164,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.017378002405166626
+    },
+    {
+      "action_index": 1,
+      "joint_name": "left_hip_roll_joint",
+      "axis_body_frame": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "qpos_index": 8,
+      "qvel_index": 7,
+      "joint_limit_rad": [
+        -0.5236,
+        2.9671
+      ],
+      "soft_joint_limit_rad": [
+        -0.3490649461746216,
+        2.792564868927002
+      ],
+      "armature_kg_m2": 0.025101924999999997,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_hip_roll_joint",
+      "actuator_ctrl_index": 15,
+      "kp_nm_per_rad": 99.09842777666111,
+      "kd_nm_s_per_rad": 6.308801853496639,
+      "torque_limit_nm": [
+        -139.0,
+        139.0
+      ],
+      "action_scale_rad": 0.3506614565849304,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.01625192817300558
+    },
+    {
+      "action_index": 2,
+      "joint_name": "left_hip_yaw_joint",
+      "axis_body_frame": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "qpos_index": 9,
+      "qvel_index": 8,
+      "joint_limit_rad": [
+        -2.7576,
+        2.7576
+      ],
+      "soft_joint_limit_rad": [
+        -2.481839895248413,
+        2.481839895248413
+      ],
+      "armature_kg_m2": 0.01017752004132231,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_hip_yaw_joint",
+      "actuator_ctrl_index": 11,
+      "kp_nm_per_rad": 40.17923863450712,
+      "kd_nm_s_per_rad": 2.557889775413375,
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ],
+      "action_scale_rad": 0.5475464463233948,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.03217347711324692
+    },
+    {
+      "action_index": 3,
+      "joint_name": "left_knee_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 10,
+      "qvel_index": 9,
+      "joint_limit_rad": [
+        -0.087267,
+        2.8798
+      ],
+      "soft_joint_limit_rad": [
+        0.061086297035217285,
+        2.7314467430114746
+      ],
+      "armature_kg_m2": 0.025101924999999997,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_knee_joint",
+      "actuator_ctrl_index": 16,
+      "kp_nm_per_rad": 99.09842777666111,
+      "kd_nm_s_per_rad": 6.308801853496639,
+      "torque_limit_nm": [
+        -139.0,
+        139.0
+      ],
+      "action_scale_rad": 0.3506614565849304,
+      "nominal_action_offset_rad": 0.6690000295639038,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.024361789226531982
+    },
+    {
+      "action_index": 4,
+      "joint_name": "left_ankle_pitch_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 11,
+      "qvel_index": 10,
+      "joint_limit_rad": [
+        -0.87267,
+        0.5236
+      ],
+      "soft_joint_limit_rad": [
+        -0.8028565645217896,
+        0.4537865221500397
+      ],
+      "armature_kg_m2": 0.00721945,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_ankle_pitch_joint",
+      "actuator_ctrl_index": 25,
+      "kp_nm_per_rad": 28.50124619574858,
+      "kd_nm_s_per_rad": 1.814445686584846,
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": -0.3630000054836273,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.03897756338119507
+    },
+    {
+      "action_index": 5,
+      "joint_name": "left_ankle_roll_joint",
+      "axis_body_frame": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "qpos_index": 12,
+      "qvel_index": 11,
+      "joint_limit_rad": [
+        -0.2618,
+        0.2618
+      ],
+      "soft_joint_limit_rad": [
+        -0.23561999201774597,
+        0.23561999201774597
+      ],
+      "armature_kg_m2": 0.00721945,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_ankle_roll_joint",
+      "actuator_ctrl_index": 26,
+      "kp_nm_per_rad": 28.50124619574858,
+      "kd_nm_s_per_rad": 1.814445686584846,
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.0411934070289135
+    },
+    {
+      "action_index": 6,
+      "joint_name": "right_hip_pitch_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 13,
+      "qvel_index": 12,
+      "joint_limit_rad": [
+        -2.5307,
+        2.8798
+      ],
+      "soft_joint_limit_rad": [
+        -2.2601749897003174,
+        2.6092751026153564
+      ],
+      "armature_kg_m2": 0.01017752004132231,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_hip_pitch_joint",
+      "actuator_ctrl_index": 12,
+      "kp_nm_per_rad": 40.17923863450712,
+      "kd_nm_s_per_rad": 2.557889775413375,
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ],
+      "action_scale_rad": 0.5475464463233948,
+      "nominal_action_offset_rad": -0.31200000643730164,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.017225056886672974
+    },
+    {
+      "action_index": 7,
+      "joint_name": "right_hip_roll_joint",
+      "axis_body_frame": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "qpos_index": 14,
+      "qvel_index": 13,
+      "joint_limit_rad": [
+        -2.9671,
+        0.5236
+      ],
+      "soft_joint_limit_rad": [
+        -2.792564868927002,
+        0.3490649461746216
+      ],
+      "armature_kg_m2": 0.025101924999999997,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_hip_roll_joint",
+      "actuator_ctrl_index": 17,
+      "kp_nm_per_rad": 99.09842777666111,
+      "kd_nm_s_per_rad": 6.308801853496639,
+      "torque_limit_nm": [
+        -139.0,
+        139.0
+      ],
+      "action_scale_rad": 0.3506614565849304,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.0162549102678895
+    },
+    {
+      "action_index": 8,
+      "joint_name": "right_hip_yaw_joint",
+      "axis_body_frame": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "qpos_index": 15,
+      "qvel_index": 14,
+      "joint_limit_rad": [
+        -2.7576,
+        2.7576
+      ],
+      "soft_joint_limit_rad": [
+        -2.481839895248413,
+        2.481839895248413
+      ],
+      "armature_kg_m2": 0.01017752004132231,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_hip_yaw_joint",
+      "actuator_ctrl_index": 13,
+      "kp_nm_per_rad": 40.17923863450712,
+      "kd_nm_s_per_rad": 2.557889775413375,
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ],
+      "action_scale_rad": 0.5475464463233948,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.032192278653383255
+    },
+    {
+      "action_index": 9,
+      "joint_name": "right_knee_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 16,
+      "qvel_index": 15,
+      "joint_limit_rad": [
+        -0.087267,
+        2.8798
+      ],
+      "soft_joint_limit_rad": [
+        0.061086297035217285,
+        2.7314467430114746
+      ],
+      "armature_kg_m2": 0.025101924999999997,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_knee_joint",
+      "actuator_ctrl_index": 18,
+      "kp_nm_per_rad": 99.09842777666111,
+      "kd_nm_s_per_rad": 6.308801853496639,
+      "torque_limit_nm": [
+        -139.0,
+        139.0
+      ],
+      "action_scale_rad": 0.3506614565849304,
+      "nominal_action_offset_rad": 0.6690000295639038,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.024346470832824707
+    },
+    {
+      "action_index": 10,
+      "joint_name": "right_ankle_pitch_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 17,
+      "qvel_index": 16,
+      "joint_limit_rad": [
+        -0.87267,
+        0.5236
+      ],
+      "soft_joint_limit_rad": [
+        -0.8028565645217896,
+        0.4537865221500397
+      ],
+      "armature_kg_m2": 0.00721945,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_ankle_pitch_joint",
+      "actuator_ctrl_index": 27,
+      "kp_nm_per_rad": 28.50124619574858,
+      "kd_nm_s_per_rad": 1.814445686584846,
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": -0.3630000054836273,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.03897637128829956
+    },
+    {
+      "action_index": 11,
+      "joint_name": "right_ankle_roll_joint",
+      "axis_body_frame": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "qpos_index": 18,
+      "qvel_index": 17,
+      "joint_limit_rad": [
+        -0.2618,
+        0.2618
+      ],
+      "soft_joint_limit_rad": [
+        -0.23561999201774597,
+        0.23561999201774597
+      ],
+      "armature_kg_m2": 0.00721945,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_ankle_roll_joint",
+      "actuator_ctrl_index": 28,
+      "kp_nm_per_rad": 28.50124619574858,
+      "kd_nm_s_per_rad": 1.814445686584846,
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.041193123906850815
+    },
+    {
+      "action_index": 12,
+      "joint_name": "waist_yaw_joint",
+      "axis_body_frame": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "qpos_index": 19,
+      "qvel_index": 18,
+      "joint_limit_rad": [
+        -2.618,
+        2.618
+      ],
+      "soft_joint_limit_rad": [
+        -2.3561999797821045,
+        2.3561999797821045
+      ],
+      "armature_kg_m2": 0.01017752004132231,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/waist_yaw_joint",
+      "actuator_ctrl_index": 14,
+      "kp_nm_per_rad": 40.17923863450712,
+      "kd_nm_s_per_rad": 2.557889775413375,
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ],
+      "action_scale_rad": 0.5475464463233948,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.02068876288831234
+    },
+    {
+      "action_index": 13,
+      "joint_name": "waist_roll_joint",
+      "axis_body_frame": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "qpos_index": 20,
+      "qvel_index": 19,
+      "joint_limit_rad": [
+        -0.52,
+        0.52
+      ],
+      "soft_joint_limit_rad": [
+        -0.46799996495246887,
+        0.46799996495246887
+      ],
+      "armature_kg_m2": 0.00721945,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/waist_roll_joint",
+      "actuator_ctrl_index": 23,
+      "kp_nm_per_rad": 28.50124619574858,
+      "kd_nm_s_per_rad": 1.814445686584846,
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.006635501980781555
+    },
+    {
+      "action_index": 14,
+      "joint_name": "waist_pitch_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 21,
+      "qvel_index": 20,
+      "joint_limit_rad": [
+        -0.52,
+        0.52
+      ],
+      "soft_joint_limit_rad": [
+        -0.46799996495246887,
+        0.46799996495246887
+      ],
+      "armature_kg_m2": 0.00721945,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/waist_pitch_joint",
+      "actuator_ctrl_index": 24,
+      "kp_nm_per_rad": 28.50124619574858,
+      "kd_nm_s_per_rad": 1.814445686584846,
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.013652501162141562
+    },
+    {
+      "action_index": 15,
+      "joint_name": "left_shoulder_pitch_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 22,
+      "qvel_index": 21,
+      "joint_limit_rad": [
+        -3.0892,
+        2.6704
+      ],
+      "soft_joint_limit_rad": [
+        -2.801219940185547,
+        2.3824195861816406
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_shoulder_pitch_joint",
+      "actuator_ctrl_index": 0,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.20000000298023224,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.0079374760389328
+    },
+    {
+      "action_index": 16,
+      "joint_name": "left_shoulder_roll_joint",
+      "axis_body_frame": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "qpos_index": 23,
+      "qvel_index": 22,
+      "joint_limit_rad": [
+        -1.5882,
+        2.2515
+      ],
+      "soft_joint_limit_rad": [
+        -1.3962149620056152,
+        2.0595147609710693
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_shoulder_roll_joint",
+      "actuator_ctrl_index": 1,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.20000000298023224,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.00848078727722168
+    },
+    {
+      "action_index": 17,
+      "joint_name": "left_shoulder_yaw_joint",
+      "axis_body_frame": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "qpos_index": 24,
+      "qvel_index": 23,
+      "joint_limit_rad": [
+        -2.618,
+        2.618
+      ],
+      "soft_joint_limit_rad": [
+        -2.3561999797821045,
+        2.3561999797821045
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_shoulder_yaw_joint",
+      "actuator_ctrl_index": 2,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.027119974605739117
+    },
+    {
+      "action_index": 18,
+      "joint_name": "left_elbow_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 25,
+      "qvel_index": 24,
+      "joint_limit_rad": [
+        -1.0472,
+        2.0944
+      ],
+      "soft_joint_limit_rad": [
+        -0.8901199102401733,
+        1.9373198747634888
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_elbow_joint",
+      "actuator_ctrl_index": 3,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.6000000238418579,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.023381054401397705
+    },
+    {
+      "action_index": 19,
+      "joint_name": "left_wrist_roll_joint",
+      "axis_body_frame": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "qpos_index": 26,
+      "qvel_index": 25,
+      "joint_limit_rad": [
+        -1.97222,
+        1.97222
+      ],
+      "soft_joint_limit_rad": [
+        -1.7749979496002197,
+        1.7749979496002197
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_wrist_roll_joint",
+      "actuator_ctrl_index": 4,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.04078146070241928
+    },
+    {
+      "action_index": 20,
+      "joint_name": "left_wrist_pitch_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 27,
+      "qvel_index": 26,
+      "joint_limit_rad": [
+        -1.61443,
+        1.61443
+      ],
+      "soft_joint_limit_rad": [
+        -1.4529869556427002,
+        1.4529869556427002
+      ],
+      "armature_kg_m2": 0.00425,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_wrist_pitch_joint",
+      "actuator_ctrl_index": 19,
+      "kp_nm_per_rad": 16.77832748089279,
+      "kd_nm_s_per_rad": 1.06814150219,
+      "torque_limit_nm": [
+        -5.0,
+        5.0
+      ],
+      "action_scale_rad": 0.07450087368488312,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.006285450363066047
+    },
+    {
+      "action_index": 21,
+      "joint_name": "left_wrist_yaw_joint",
+      "axis_body_frame": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "qpos_index": 28,
+      "qvel_index": 27,
+      "joint_limit_rad": [
+        -1.61443,
+        1.61443
+      ],
+      "soft_joint_limit_rad": [
+        -1.4529869556427002,
+        1.4529869556427002
+      ],
+      "armature_kg_m2": 0.00425,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/left_wrist_yaw_joint",
+      "actuator_ctrl_index": 20,
+      "kp_nm_per_rad": 16.77832748089279,
+      "kd_nm_s_per_rad": 1.06814150219,
+      "torque_limit_nm": [
+        -5.0,
+        5.0
+      ],
+      "action_scale_rad": 0.07450087368488312,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.006638854509219527
+    },
+    {
+      "action_index": 22,
+      "joint_name": "right_shoulder_pitch_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 29,
+      "qvel_index": 28,
+      "joint_limit_rad": [
+        -3.0892,
+        2.6704
+      ],
+      "soft_joint_limit_rad": [
+        -2.801219940185547,
+        2.3824195861816406
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_shoulder_pitch_joint",
+      "actuator_ctrl_index": 5,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.20000000298023224,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.008433952927589417
+    },
+    {
+      "action_index": 23,
+      "joint_name": "right_shoulder_roll_joint",
+      "axis_body_frame": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "qpos_index": 30,
+      "qvel_index": 29,
+      "joint_limit_rad": [
+        -2.2515,
+        1.5882
+      ],
+      "soft_joint_limit_rad": [
+        -2.0595147609710693,
+        1.3962149620056152
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_shoulder_roll_joint",
+      "actuator_ctrl_index": 6,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": -0.20000000298023224,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.008515596389770508
+    },
+    {
+      "action_index": 24,
+      "joint_name": "right_shoulder_yaw_joint",
+      "axis_body_frame": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "qpos_index": 31,
+      "qvel_index": 30,
+      "joint_limit_rad": [
+        -2.618,
+        2.618
+      ],
+      "soft_joint_limit_rad": [
+        -2.3561999797821045,
+        2.3561999797821045
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_shoulder_yaw_joint",
+      "actuator_ctrl_index": 7,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.027124665677547455
+    },
+    {
+      "action_index": 25,
+      "joint_name": "right_elbow_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 32,
+      "qvel_index": 31,
+      "joint_limit_rad": [
+        -1.0472,
+        2.0944
+      ],
+      "soft_joint_limit_rad": [
+        -0.8901199102401733,
+        1.9373198747634888
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_elbow_joint",
+      "actuator_ctrl_index": 8,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.6000000238418579,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.02360546588897705
+    },
+    {
+      "action_index": 26,
+      "joint_name": "right_wrist_roll_joint",
+      "axis_body_frame": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "qpos_index": 33,
+      "qvel_index": 32,
+      "joint_limit_rad": [
+        -1.97222,
+        1.97222
+      ],
+      "soft_joint_limit_rad": [
+        -1.7749979496002197,
+        1.7749979496002197
+      ],
+      "armature_kg_m2": 0.003609725,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_wrist_roll_joint",
+      "actuator_ctrl_index": 9,
+      "kp_nm_per_rad": 14.25062309787429,
+      "kd_nm_s_per_rad": 0.907222843292423,
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ],
+      "action_scale_rad": 0.4385773241519928,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.04078148119151592
+    },
+    {
+      "action_index": 27,
+      "joint_name": "right_wrist_pitch_joint",
+      "axis_body_frame": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "qpos_index": 34,
+      "qvel_index": 33,
+      "joint_limit_rad": [
+        -1.61443,
+        1.61443
+      ],
+      "soft_joint_limit_rad": [
+        -1.4529869556427002,
+        1.4529869556427002
+      ],
+      "armature_kg_m2": 0.00425,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_wrist_pitch_joint",
+      "actuator_ctrl_index": 21,
+      "kp_nm_per_rad": 16.77832748089279,
+      "kd_nm_s_per_rad": 1.06814150219,
+      "torque_limit_nm": [
+        -5.0,
+        5.0
+      ],
+      "action_scale_rad": 0.07450087368488312,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.0062898132018744946
+    },
+    {
+      "action_index": 28,
+      "joint_name": "right_wrist_yaw_joint",
+      "axis_body_frame": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "qpos_index": 35,
+      "qvel_index": 34,
+      "joint_limit_rad": [
+        -1.61443,
+        1.61443
+      ],
+      "soft_joint_limit_rad": [
+        -1.4529869556427002,
+        1.4529869556427002
+      ],
+      "armature_kg_m2": 0.00425,
+      "joint_damping_nm_s_per_rad": 0.0,
+      "joint_frictionloss_nm": 0.0,
+      "actuator_name": "robot/right_wrist_yaw_joint",
+      "actuator_ctrl_index": 22,
+      "kp_nm_per_rad": 16.77832748089279,
+      "kd_nm_s_per_rad": 1.06814150219,
+      "torque_limit_nm": [
+        -5.0,
+        5.0
+      ],
+      "action_scale_rad": 0.07450087368488312,
+      "nominal_action_offset_rad": 0.0,
+      "positive_minus_negative_position_after_one_policy_step_rad": 0.006638862192630768
+    }
+  ]
+}

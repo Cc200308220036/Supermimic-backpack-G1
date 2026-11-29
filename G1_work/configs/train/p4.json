@@ -1,0 +1,26 @@
+{
+  "device": "cuda:0",
+  "seed": 42,
+  "robot_xml": "../g1_backpack_mjlab/xmls/g1.xml",
+  "data_manifest": "configs/data/bones_seed_subset_manifest.json",
+  "training_list": "configs/data/bones_seed_train.txt",
+  "control_manifest": "configs/robot/g1_backpack_control_contract.json",
+  "network": {
+    "dynamics_hidden_dims": [32, 32],
+    "actor_hidden_dims": [32, 32],
+    "critic_hidden_dims": [32, 32],
+    "latent_dim": 8
+  },
+  "profiles": {
+    "single": {
+      "clips": 1, "num_envs": 8, "buffer_size": 128, "wm_batch_size": 32,
+      "policy_batch_size": 32, "policy_horizon": 4, "replay_ratio": 32,
+      "max_iterations": 33, "save_interval": 16
+    },
+    "multi": {
+      "clips": 37, "num_envs": 64, "buffer_size": 256, "wm_batch_size": 128,
+      "policy_batch_size": 128, "policy_horizon": 8, "replay_ratio": 16,
+      "max_iterations": 65, "save_interval": 32
+    }
+  }
+}

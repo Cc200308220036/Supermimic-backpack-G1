@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "p0-20261124-v1",
+  "date": "2026-11-24",
+  "versioning": {
+    "method": "SHA256 file-manifest snapshots for G1_work; independent upstream Git histories",
+    "work_manifest": "configs/baseline/p0_file_manifest.json",
+    "work_manifest_excludes_itself": true,
+    "custom_git_remote": null,
+    "sync": "Mac to Linux rsync without --delete; check destination changes before subsequent syncs",
+    "future_sync_rule": "Do not overwrite Linux development changes blindly; reconcile changes and capture a new snapshot."
+  },
+  "upstream": {
+    "supermimic": {
+      "origin": "https://github.com/HybridRobotics/supermimic.git",
+      "commit": "5fb92297ab4fe3d86629d9f0c635334791bb0d5f",
+      "linux_branch": "main",
+      "mac_form": "source snapshot without .git; 58 source/config files matched remote SHA256"
+    },
+    "mjlab_research": {
+      "origin": "https://github.com/HybridRobotics/mjlab_research.git",
+      "commit": "379c55e88b1dec73f93943e524a879b2ebbf45c5",
+      "mac_repo": "/Users/cyw/Desktop/HyperplaneX/mjlab_research",
+      "linux_repo": "/home/jeir/cyw/SuperMimic_ws/mjlab_research",
+      "git_worktrees": "clean at P0 check; compatibility not yet tested"
+    }
+  },
+  "remote": {
+    "ssh": "jeir@10.90.70.18:22",
+    "hostname": "jeir-MS-7E70",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.39",
+    "workspace": "/home/jeir/cyw/SuperMimic_ws",
+    "system_python": "3.12.3; this is not the selected training interpreter",
+    "training_environment_status": "P1 pending; no packages installed or upgraded during P0"
+  },
+  "data": {
+    "official_source": "bones-studio/seed",
+    "scope": "G1 basic-motion subset, gradually expanded",
+    "downloaded_in_this_project": false,
+    "dataset_revision": null
+  },
+  "runtime_modes": {
+    "static_preview": "existing preview_model.py; gravity and constraints disabled; no policy",
+    "uncontrolled_physics": "existing preview_model.py --physics; no actuator/policy controller",
+    "closed_loop_policy": "not implemented; requires P2-P8"
+  },
+  "p1_entry": "Validate existing Linux training environment; do not assume system Python 3.12 satisfies upstream Python >=3.13,<3.14."
+}

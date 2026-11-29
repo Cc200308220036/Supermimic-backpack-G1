@@ -1,0 +1,47 @@
+{
+  "device": "cuda:0",
+  "seed": 42,
+  "robot_xml": "../g1_backpack_mjlab/xmls/g1.xml",
+  "data_manifest": "configs/data/bones_seed_p9_manifest.json",
+  "training_list": "configs/data/bones_seed_p9_train.txt",
+  "control_manifest": "configs/robot/g1_backpack_control_contract.json",
+  "network": {
+    "dynamics_hidden_dims": [
+      2048,
+      2048,
+      2048
+    ],
+    "actor_hidden_dims": [
+      2048,
+      1024,
+      512,
+      256
+    ],
+    "critic_hidden_dims": [
+      256,
+      128
+    ],
+    "latent_dim": 32
+  },
+  "profiles": {
+    "multi": {
+      "clips": 59,
+      "num_envs": 512,
+      "buffer_size": 512,
+      "wm_batch_size": 128,
+      "policy_batch_size": 128,
+      "policy_horizon": 16,
+      "replay_ratio": 2,
+      "max_iterations": 385,
+      "save_interval": 256,
+      "extra_save_iterations": [],
+      "log_interval": 64,
+      "policy_options": {
+        "lr": 5e-05
+      }
+    }
+  },
+  "evaluation_protocol": "configs/eval/p9_expanded.json",
+  "validation_list": "configs/data/bones_seed_p9_validation.txt",
+  "episode_length_s": 26.0
+}

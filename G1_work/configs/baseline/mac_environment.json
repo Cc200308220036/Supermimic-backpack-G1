@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "p0-20261124-v1",
+  "machine": "Mac M1 Pro arm64",
+  "role": "single-robot deployment; not training",
+  "conda_environment": "g1_super",
+  "python": "3.13.18 | packaged by Anaconda, Inc. | (main, Oct 27 2026, 00:49:14) [Clang 20.1.8 ]",
+  "python_executable": "/Users/cyw/miniconda3/envs/g1_super/bin/python",
+  "architecture": "arm64",
+  "packages": [
+    {
+      "name": "anyio",
+      "version": "4.16.0"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1"
+    },
+    {
+      "name": "filelock",
+      "version": "4.3.1"
+    },
+    {
+      "name": "flatbuffers",
+      "version": "25.12.19"
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0"
+    },
+    {
+      "name": "glfw",
+      "version": "2.11.0"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0"
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.8.0"
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.16.2"
+    },
+    {
+      "name": "httpx2",
+      "version": "2.16.2"
+    },
+    {
+      "name": "huggingface_hub",
+      "version": "2.4.0"
+    },
+    {
+      "name": "idna",
+      "version": "3.20"
+    },
+    {
+      "name": "mujoco-core",
+      "version": "4.0.1"
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5"
+    },
+    {
+      "name": "onnxruntime",
+      "version": "1.32.0"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3"
+    },
+    {
+      "name": "pip",
+      "version": "26.3"
+    },
+    {
+      "name": "protobuf",
+      "version": "7.36.2"
+    },
+    {
+      "name": "PyOpenGL",
+      "version": "3.1.10"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4"
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1"
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1"
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "name": "wheel",
+      "version": "0.48.0"
+    }
+  ],
+  "capture_method": "importlib.metadata; package names and versions only; no credential or environment-variable dump"
+}

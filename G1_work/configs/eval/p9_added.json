@@ -1,0 +1,42 @@
+{
+  "protocol": "p9-added-v1",
+  "seed": 42,
+  "reset_frame": 0,
+  "root_pose_velocity_and_joint_jitter": 0.0,
+  "proprio_noise": false,
+  "startup_randomization": "one seeded world, fixed for all evaluation clips",
+  "episode_limit_s": 26.0,
+  "gravity_m_s2": [
+    0.0,
+    0.0,
+    -9.81
+  ],
+  "timing": "physical post-step state compared with min(pre-step reference + 1, final frame)",
+  "completion": "final reference action executed with motion_end and no anchor failure or ordinary time limit",
+  "torque_saturation_fraction_of_limit": 0.99,
+  "video_fps": 25,
+  "first_walk": "walk_ff_loop_180_001__A022",
+  "acceptance": {
+    "first_walk_complete": true,
+    "first_walk_mean_pelvis_position_error_m": 0.25,
+    "first_walk_mean_joint_absolute_error_rad": 0.35,
+    "train_complete_min": 18,
+    "validation_complete_min": 9,
+    "episode_counts": {
+      "train": 22,
+      "validation": 11
+    }
+  },
+  "require_full_reference_window": true,
+  "evaluation_seeds": {
+    "nominal": 42,
+    "startup_variation": 43
+  },
+  "reference": {
+    "clip_id": "walk_ff_loop_180_001__A022",
+    "frames": 1032,
+    "seconds": 20.64,
+    "source_group": "A022",
+    "construction": "continuous source clip; no joins"
+  }
+}

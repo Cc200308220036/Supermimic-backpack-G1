@@ -1,0 +1,84 @@
+{
+  "protocol": "bones-seed-g1-fs0-eval-v1",
+  "data_protocol": "configs/data/bones_seed_fs0_v1.json",
+  "comparison_checkpoint": "runs/p5-multi-refine-20261125/checkpoints/iter-002048",
+  "nominal_seed": 42,
+  "startup_variation_seed": 43,
+  "p5_regression": {
+    "protocol": "configs/eval/p5_tracking.json",
+    "evaluation_set": "configs/train/p5_refine.json",
+    "ordinary_time_limit_s": 10,
+    "min_train_complete": 30,
+    "min_validation_complete": 8,
+    "train_count": 37,
+    "validation_count": 11,
+    "first_walk": "walk_180_R_001__A084",
+    "first_walk_must_complete": true,
+    "first_walk_pelvis_mean_3d_max_m": 0.2,
+    "first_walk_joint_mae_max_rad": 0.35,
+    "p8_nominal_reference": "artifacts/p8-backpack-20261125-aligned-full/report.json",
+    "p8_category_complete_counts": {"train": {"forward_walk": 9, "stand": 9, "stop": 10, "turn": 9}, "validation": {"forward_walk": 3, "stand": 3, "stop": 2, "turn": 3}},
+    "category_report": "按划分和类别报告候选完成数减 P8 完成数，并列出新失败。出现历史片段新增失败时，先定位并复测再考虑替换。达标口径沿用 P5 协议。"
+  },
+  "p9_long_regression": {
+    "protocol": "configs/eval/p9_long.json",
+    "evaluation_set": "configs/eval/p9_long_set.json",
+    "historical_acceptance_protocol": "configs/eval/p9_acceptance.json",
+    "clip_id": "walk_ff_loop_180_001__A022",
+    "ordinary_time_limit_s": 26,
+    "nominal_must_naturally_complete": true,
+    "nominal_pelvis_mean_3d_max_m": 0.25,
+    "nominal_joint_mae_max_rad": 0.35,
+    "report_by_seed": [42, 43]
+  },
+  "new_natural_long_walk": {
+    "suites": ["tuning_validation", "independent_test"],
+    "selection_suite": "tuning_validation",
+    "test_opening": "选定权重并固定配置后开展独立测试。权重排序和评测数值用调参验证确定。",
+    "coverage_per_suite": {
+      "min_source_span_s_per_clip": 20,
+      "minimum_clips": 12,
+      "minimum_distinct_actors": 6,
+      "minimum_distinct_components": 6,
+      "minimum_clips_ge_30_s": 2,
+      "minimum_distinct_sources_ge_30_s": 2,
+      "minimum_stride_speed_bands": 2,
+      "minimum_clips_with_start": 1,
+      "minimum_clips_with_stop": 1,
+      "minimum_clips_with_turn": 1,
+      "max_mirrors_per_original_take_in_suite": 0,
+      "speed_bands_lower_edges_m_s": [0, 0.5, 1.0],
+      "speed_measure": "经核实步行段在 50 Hz 下的骨盆水平速度中位数",
+      "natural": "使用单一原始连续 CSV 的已核实步行片段。元数据候选须检查原件及几何数据，确认全段来自原始参考。"
+    },
+    "episode": {"source_start_frame": 0, "control_hz": 50, "ordinary_limit_extra_control_steps": 50, "ordinary_limit_control_steps": "reference_frames_50hz + 50", "max_user_step_limit": null, "apply_existing_reset_and_alignment_from": "configs/eval/p9_long.json", "seed_reports": [42, 43]},
+    "absolute_acceptance_per_suite_per_seed": {
+      "natural_completion_rate_min": 0.90,
+      "completion_within_error_bounds_rate_min": 0.90,
+      "mean_pelvis_3d_error_m_max_per_clip": 0.25,
+      "mean_joint_absolute_error_rad_max_per_clip": 0.35,
+      "denominator": "全部登记片段，包含早停和执行失败。对照完成比例乘片段数后向上取整的整数。"
+    },
+    "paired_p5_acceptance": {
+      "pair_fields": ["stable_id", "reference_artifact_sha256", "seed", "world_startup_configuration", "robot_xml_sha256", "control_geometry_and_timing", "ordinary_limit_control_steps"],
+      "required_completion_loss_max_per_seed": 0,
+      "min_both_naturally_completed_pairs_per_seed": 6,
+      "min_distinct_components_among_pairs_per_seed": 3,
+      "nominal_mean_horizontal_error_reduction_m_min": 0.02,
+      "startup_variation_mean_horizontal_error_reduction_m_min": 0.0,
+      "mean_joint_mae_increase_rad_max_per_seed": 0.05,
+      "aggregation": "每段均按完整参考对齐后的全部控制步计算平均，在配对中每段权重相等。水平改善为 P5 误差减候选误差。双方未完成的片段另报共同前缀和终止标志。缺配对视为比较资料不足。"
+    },
+    "threshold_basis": "绝对误差和名义改善沿用 P9。90% 完成率、启动变化的持平要求与覆盖数在新模型评测前选定。覆盖不足或配对不足时记录未通过。"
+  },
+  "termination_and_metrics": {
+    "natural_end": "执行最后一个参考动作，motion_end 为真，且普通时限和所有失败标志均为假。",
+    "ordinary_limit_flag": "time_out",
+    "pelvis_height_failure": {"term": "anchor_pos", "absolute_reference_height_error_m_gt": 0.25},
+    "pelvis_tilt_failure": {"term": "anchor_ori", "absolute_reference_projected_gravity_z_component_error_gt": 0.8},
+    "horizontal_drift": "持续记录水平误差均值和末端误差，按独立指标统计。",
+    "multiple_flags": "保留所有原始标志。主终止结果按早停失败、普通时限、自然完成的顺序判定。",
+    "per_episode": ["steps", "seconds", "termination_terms", "failure_seconds", "pelvis_3d_mean_m", "pelvis_horizontal_mean_m", "pelvis_horizontal_final_m", "pelvis_height_mean_abs_m", "joint_mae_rad", "contact_events"],
+    "report_dimensions": ["seed", "suite", "category", "actor_component", "duration_band", "speed_band", "transition"]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "device": "cuda:0",
+  "seed": 42,
+  "robot_xml": "../g1_backpack_mjlab/xmls/g1.xml",
+  "data_manifest": "configs/data/bones_seed_subset_manifest.json",
+  "training_list": "configs/data/bones_seed_train.txt",
+  "control_manifest": "configs/robot/g1_backpack_control_contract.json",
+  "network": {
+    "dynamics_hidden_dims": [
+      2048,
+      2048,
+      2048
+    ],
+    "actor_hidden_dims": [
+      2048,
+      1024,
+      512,
+      256
+    ],
+    "critic_hidden_dims": [
+      256,
+      128
+    ],
+    "latent_dim": 32
+  },
+  "profiles": {
+    "single": {
+      "clips": 1,
+      "num_envs": 256,
+      "buffer_size": 512,
+      "wm_batch_size": 128,
+      "policy_batch_size": 128,
+      "policy_horizon": 16,
+      "replay_ratio": 4,
+      "max_iterations": 8193,
+      "save_interval": 1024,
+      "extra_save_iterations": [
+        256
+      ],
+      "log_interval": 64
+    },
+    "multi": {
+      "clips": 37,
+      "num_envs": 512,
+      "buffer_size": 512,
+      "wm_batch_size": 128,
+      "policy_batch_size": 128,
+      "policy_horizon": 16,
+      "replay_ratio": 2,
+      "max_iterations": 12289,
+      "save_interval": 2048,
+      "extra_save_iterations": [
+        256,
+        1024
+      ],
+      "log_interval": 64
+    }
+  },
+  "evaluation_protocol": "configs/eval/p5_tracking.json"
+}

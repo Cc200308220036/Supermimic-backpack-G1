@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "p4-20261125-v1",
+  "manifest_excludes_itself": true,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 331,
+      "sha256": "352a52d19fbc6e8da9bba94bc9c8e1e2db07791e78c69c15afcc1a303dc0bf29"
+    },
+    {
+      "path": "configs/baseline/mac_environment.json",
+      "bytes": 2124,
+      "sha256": "91afe3889b57662e31f08f4d1b220266d04b37bd6d0c23e4334db5f614f3f11e"
+    },
+    {
+      "path": "configs/baseline/p0_file_manifest.json",
+      "bytes": 1931,
+      "sha256": "d32815521bc3617adc782886f62b69bb95ac033c7ceb80ae1f6e93b7ca9cb50a"
+    },
+    {
+      "path": "configs/baseline/p1_file_manifest.json",
+      "bytes": 2611,
+      "sha256": "2ca349d0639a9bfcf09afc0be5a8b676445b78258f4cf2a4fa94da1f5863ac1b"
+    },
+    {
+      "path": "configs/baseline/p2_file_manifest.json",
+      "bytes": 3455,
+      "sha256": "941326f6acac946451d095624e0c178bc6119b36ccc61b3c413e3342822e37a0"
+    },
+    {
+      "path": "configs/baseline/p3_file_manifest.json",
+      "bytes": 5138,
+      "sha256": "fd3767f49ec6f9ed682b1b1c9347cdb0c314cbb4a3425fe10d388f8de9e54ee9"
+    },
+    {
+      "path": "configs/baseline/p3_handoff_file_manifest.json",
+      "bytes": 5657,
+      "sha256": "f7b939eea1b45aa5e0120559693168277f86e5dda1c768101f5233e52c074968"
+    },
+    {
+      "path": "configs/baseline/project_baseline.json",
+      "bytes": 2212,
+      "sha256": "0589e21b11748483ab690347832aa91db7649831f29cade795b813fe5ec4b84f"
+    },
+    {
+      "path": "configs/baseline/robot_baseline.json",
+      "bytes": 1843,
+      "sha256": "92cbef07cfd8ec876f022c993e5713e932af866b56ec5f486e92fd030eda749e"
+    },
+    {
+      "path": "configs/data/bones_seed_candidates.json",
+      "bytes": 36235,
+      "sha256": "10ae838aa921dde90ea3631b9873b25f302883cc14103fb1aca86fa518e1c336"
+    },
+    {
+      "path": "configs/data/bones_seed_g1.json",
+      "bytes": 1071,
+      "sha256": "fc06805d72172b8a4ab1be55de651e7453dd19652b6edfadde11ca04dff80094"
+    },
+    {
+      "path": "configs/data/bones_seed_subset_manifest.json",
+      "bytes": 214845,
+      "sha256": "ae7c9a8418e7085e535ef6a8627501ebe46b98bf9be9e02e63c8f1033c1b0458"
+    },
+    {
+      "path": "configs/data/bones_seed_train.txt",
+      "bytes": 4526,
+      "sha256": "761e5a50f894f94eb186aeabc22b543bd846439c48859acec4e4091f862b3ccc"
+    },
+    {
+      "path": "configs/data/bones_seed_validation.txt",
+      "bytes": 1346,
+      "sha256": "0616a47aead61849e1f0b226b175b0969ef26fd51a873ed6bef4d8fab72bf5be"
+    },
+    {
+      "path": "configs/environment/linux_5090_packages.txt",
+      "bytes": 2546,
+      "sha256": "0bfa4fcaba7b5e3f4f49ad4b073f3f3f47941e67608bdee8ea9b740031ba3a72"
+    },
+    {
+      "path": "configs/paths.example.yaml",
+      "bytes": 1383,
+      "sha256": "71a06b68a6d211599cf7c0af27685b504c6734734f73461efa2766b10e99799b"
+    },
+    {
+      "path": "configs/robot/g1_backpack_asset_manifest.json",
+      "bytes": 7212,
+      "sha256": "8cb840cb88147176f5b239589de1d5dba69f8897f1649bb33c131c38327d47a5"
+    },
+    {
+      "path": "configs/robot/g1_backpack_control_contract.json",
+      "bytes": 30338,
+      "sha256": "8eaa39050481b2cc342d82f89e0cfc62a66a9c6cf735a824ed662c5416e3b703"
+    },
+    {
+      "path": "configs/train/p4.json",
+      "bytes": 892,
+      "sha256": "57aa2b2e5c8cf41cd375327d2df4def3d1cae65f0585469e6e4dfcf13db56398"
+    },
+    {
+      "path": "data_tools/bones_seed.py",
+      "bytes": 18110,
+      "sha256": "9fca92fa92116851034e75c67b1bf297f205862148ff33497fcf742cb04db554"
+    },
+    {
+      "path": "data_tools/review_bones.py",
+      "bytes": 15339,
+      "sha256": "294bfd7d658f378a6756fef9310913c84153c769fab31cb37f1ec4fea7713db6"
+    },
+    {
+      "path": "docs/G1_BACKPACK_TRAIN_DEPLOY_GUIDE.md",
+      "bytes": 60692,
+      "sha256": "ab1f4d27a75010359902c26902e3266e7201db9882a59394478a8d97f3d55ace"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "bytes": 4140,
+      "sha256": "a4ad08d3bdc4e3613c968fe3c1b47f3f5a323ab772904af72bc62f5e03828794"
+    },
+    {
+      "path": "docs/stages/P0_ASSET_SYNC.md",
+      "bytes": 1555,
+      "sha256": "d3d250119b38f98f489781f5a8e005287bcbb93b1a4519e9d3fced68b9210628"
+    },
+    {
+      "path": "docs/stages/P0_COMPLETE.md",
+      "bytes": 3281,
+      "sha256": "dea105e367c30d48e8e05eb9f730f325a0b362b3665a2e9b9d85deb540332e9c"
+    },
+    {
+      "path": "docs/stages/P0_REMOTE_BOOTSTRAP.md",
+      "bytes": 2887,
+      "sha256": "a269aa1721d69e0b547ffec75c3f528e305418041ab135d0c3d200678ac12f3c"
+    },
+    {
+      "path": "docs/stages/P1_environment.md",
+      "bytes": 10720,
+      "sha256": "4c7945c4cecf81339bf4b532087381a12fb5856e7ae80230dc714b531f8db1d3"
+    },
+    {
+      "path": "docs/stages/P2_backpack_task.md",
+      "bytes": 6142,
+      "sha256": "dce4e7c892d885dacf352dbe3a23d9772605099ed838b1c1c99db362ecb5ace8"
+    },
+    {
+      "path": "docs/stages/P3_bones_dataset.md",
+      "bytes": 7595,
+      "sha256": "47d70a73f01c01351adf3c23940bb5793f08d9094eb31114a23e66a48a7a3a9d"
+    },
+    {
+      "path": "docs/stages/P4_training_smoke.md",
+      "bytes": 11672,
+      "sha256": "a8fd984170ec96e82200884aa4125ea9eb54beff547ab04c1dc703d4673644ff"
+    },
+    {
+      "path": "docs/stages/P4_training_smoke_plan.md",
+      "bytes": 11154,
+      "sha256": "a30700ca42b243a034043d3eff341b3d1a2d67c5722da47c06b64f9ae0074ca9"
+    },
+    {
+      "path": "docs/stages/P5_motion_training_plan.md",
+      "bytes": 9636,
+      "sha256": "1a64456cba75b7627b56577b708c6303260ff2e81a9b5977a7d376661b1d9433"
+    },
+    {
+      "path": "evaluation/backpack_rollout.py",
+      "bytes": 6437,
+      "sha256": "55282bdf8ac4eb6b8270a2250eeda608e916c52480af79cf570e2a9dce91c4ec"
+    },
+    {
+      "path": "tests/test_bones_seed.py",
+      "bytes": 3545,
+      "sha256": "dc27f62d099061212dcc87c4ba548c86b11d394c0a56261dd991800e76e12979"
+    },
+    {
+      "path": "tests/test_p4_replay.py",
+      "bytes": 4083,
+      "sha256": "962911f2fd5517232164550e725632b81f6719d740881fecb1ec7bf85f5298c4"
+    },
+    {
+      "path": "training/backpack_task.py",
+      "bytes": 1233,
+      "sha256": "0e0a9ce47849c4f14485a236ab4ebdbb7feae031866d73882e0aea76e43db80a"
+    },
+    {
+      "path": "training/check_backpack.py",
+      "bytes": 16689,
+      "sha256": "5b274c96d1910585495918003b475bb0e20b81c137b8fcdacf32c143a5505e73"
+    },
+    {
+      "path": "training/check_checkpoint.py",
+      "bytes": 6723,
+      "sha256": "0b5d8c81c1a35a8e622c8ce5debe0fe5a8a2c44a3c6e1971a651447a823341fb"
+    },
+    {
+      "path": "training/check_environment.py",
+      "bytes": 9709,
+      "sha256": "0ff36c6d75fd6c4aba778d4c36f371d06c3e074395008e9a2043fae535903a97"
+    },
+    {
+      "path": "training/p4_config.py",
+      "bytes": 9268,
+      "sha256": "9e80b26cefdb31faa097f79a656f2560c5fe668517bfae2dc8aa6861318422c5"
+    },
+    {
+      "path": "training/p4_runner.py",
+      "bytes": 24425,
+      "sha256": "ec17a630173956b3280b4108c0657ede61da2ab3bbdd4ddf29da3d2d8deae148"
+    },
+    {
+      "path": "training/train_backpack.py",
+      "bytes": 4695,
+      "sha256": "ae78e7e2eb20c8952f268c53b14b8180cbb43ebde6cf0a2ca211ef8f7e28019c"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "p0-20261124-v1",
+  "manifest_excludes_itself": true,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 331,
+      "sha256": "352a52d19fbc6e8da9bba94bc9c8e1e2db07791e78c69c15afcc1a303dc0bf29"
+    },
+    {
+      "path": "configs/baseline/mac_environment.json",
+      "bytes": 2124,
+      "sha256": "91afe3889b57662e31f08f4d1b220266d04b37bd6d0c23e4334db5f614f3f11e"
+    },
+    {
+      "path": "configs/baseline/project_baseline.json",
+      "bytes": 2212,
+      "sha256": "0589e21b11748483ab690347832aa91db7649831f29cade795b813fe5ec4b84f"
+    },
+    {
+      "path": "configs/baseline/robot_baseline.json",
+      "bytes": 1843,
+      "sha256": "92cbef07cfd8ec876f022c993e5713e932af866b56ec5f486e92fd030eda749e"
+    },
+    {
+      "path": "configs/paths.example.yaml",
+      "bytes": 1269,
+      "sha256": "5d879e0a12675d22634634112c30c321ba5fd3b17bf6949b3fd8f6c8b3da5314"
+    },
+    {
+      "path": "configs/robot/g1_backpack_asset_manifest.json",
+      "bytes": 7212,
+      "sha256": "8cb840cb88147176f5b239589de1d5dba69f8897f1649bb33c131c38327d47a5"
+    },
+    {
+      "path": "docs/G1_BACKPACK_TRAIN_DEPLOY_GUIDE.md",
+      "bytes": 60144,
+      "sha256": "c8feb071c161eb725d8967672acc6e0b90262cfd9040c7f4e3648689620b9784"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "bytes": 2753,
+      "sha256": "8ab314b11f148b9e4bb2facadf2f3909900bbbaa6a5041c51b048336a53a7090"
+    },
+    {
+      "path": "docs/stages/P0_ASSET_SYNC.md",
+      "bytes": 1555,
+      "sha256": "d3d250119b38f98f489781f5a8e005287bcbb93b1a4519e9d3fced68b9210628"
+    },
+    {
+      "path": "docs/stages/P0_COMPLETE.md",
+      "bytes": 3281,
+      "sha256": "dea105e367c30d48e8e05eb9f730f325a0b362b3665a2e9b9d85deb540332e9c"
+    },
+    {
+      "path": "docs/stages/P0_REMOTE_BOOTSTRAP.md",
+      "bytes": 2887,
+      "sha256": "a269aa1721d69e0b547ffec75c3f528e305418041ab135d0c3d200678ac12f3c"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "protocol": "p9-acceptance-v1",
+  "dataset_version": "bones-seed-g1-50hz-p9-v1",
+  "initial_checkpoint": "runs/p5-multi-refine-20261125/checkpoints/iter-002048",
+  "nominal_seed": 42,
+  "startup_variation_seed": 43,
+  "suites": {
+    "long": {
+      "protocol": "configs/eval/p9_long.json",
+      "evaluation_set": "configs/eval/p9_long_set.json"
+    },
+    "added": {
+      "protocol": "configs/eval/p9_added.json",
+      "evaluation_set": "configs/eval/p9_added_set.json"
+    },
+    "regression": {
+      "protocol": "configs/eval/p5_tracking.json",
+      "evaluation_set": "configs/train/p5_refine.json"
+    }
+  },
+  "added_nominal_validation_min_per_category": 1,
+  "long_nominal_horizontal_gain_m": 0.02,
+  "long_nominal_max_joint_error_increase_rad": 0.05,
+  "eligibility": [
+    "legacy nominal thresholds",
+    "added nominal thresholds and at least one completion per validation category",
+    "nominal long thresholds",
+    "more added validation completions or the paired long horizontal gain with bounded joint error"
+  ],
+  "ranking": [
+    "eligible",
+    "nominal added validation completions",
+    "startup variation long completion",
+    "nominal long horizontal mean error ascending",
+    "nominal legacy validation completions",
+    "nominal legacy training completions",
+    "iteration ascending"
+  ]
+}

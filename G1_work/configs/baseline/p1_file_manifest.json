@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "p1-20261124-v1",
+  "manifest_excludes_itself": true,
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 331,
+      "sha256": "352a52d19fbc6e8da9bba94bc9c8e1e2db07791e78c69c15afcc1a303dc0bf29"
+    },
+    {
+      "path": "configs/baseline/mac_environment.json",
+      "bytes": 2124,
+      "sha256": "91afe3889b57662e31f08f4d1b220266d04b37bd6d0c23e4334db5f614f3f11e"
+    },
+    {
+      "path": "configs/baseline/p0_file_manifest.json",
+      "bytes": 1931,
+      "sha256": "d32815521bc3617adc782886f62b69bb95ac033c7ceb80ae1f6e93b7ca9cb50a"
+    },
+    {
+      "path": "configs/baseline/project_baseline.json",
+      "bytes": 2212,
+      "sha256": "0589e21b11748483ab690347832aa91db7649831f29cade795b813fe5ec4b84f"
+    },
+    {
+      "path": "configs/baseline/robot_baseline.json",
+      "bytes": 1843,
+      "sha256": "92cbef07cfd8ec876f022c993e5713e932af866b56ec5f486e92fd030eda749e"
+    },
+    {
+      "path": "configs/environment/linux_5090_packages.txt",
+      "bytes": 2546,
+      "sha256": "0bfa4fcaba7b5e3f4f49ad4b073f3f3f47941e67608bdee8ea9b740031ba3a72"
+    },
+    {
+      "path": "configs/paths.example.yaml",
+      "bytes": 1383,
+      "sha256": "9902bb63051839130fd3cceb72f5a49be8d38876b7aa4e31aac9c22cbc04bcda"
+    },
+    {
+      "path": "configs/robot/g1_backpack_asset_manifest.json",
+      "bytes": 7212,
+      "sha256": "8cb840cb88147176f5b239589de1d5dba69f8897f1649bb33c131c38327d47a5"
+    },
+    {
+      "path": "docs/G1_BACKPACK_TRAIN_DEPLOY_GUIDE.md",
+      "bytes": 60197,
+      "sha256": "db88b971b04af7945a95b018abe87d80beedf9aa0bd250d6b6ffa89a60960422"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "bytes": 2856,
+      "sha256": "f4e8105a1368802fc60694e05f644638a3aff46338938d9a2f0534d946c7502b"
+    },
+    {
+      "path": "docs/stages/P0_ASSET_SYNC.md",
+      "bytes": 1555,
+      "sha256": "d3d250119b38f98f489781f5a8e005287bcbb93b1a4519e9d3fced68b9210628"
+    },
+    {
+      "path": "docs/stages/P0_COMPLETE.md",
+      "bytes": 3281,
+      "sha256": "dea105e367c30d48e8e05eb9f730f325a0b362b3665a2e9b9d85deb540332e9c"
+    },
+    {
+      "path": "docs/stages/P0_REMOTE_BOOTSTRAP.md",
+      "bytes": 2887,
+      "sha256": "a269aa1721d69e0b547ffec75c3f528e305418041ab135d0c3d200678ac12f3c"
+    },
+    {
+      "path": "docs/stages/P1_environment.md",
+      "bytes": 10720,
+      "sha256": "4c7945c4cecf81339bf4b532087381a12fb5856e7ae80230dc714b531f8db1d3"
+    },
+    {
+      "path": "training/check_environment.py",
+      "bytes": 9709,
+      "sha256": "0ff36c6d75fd6c4aba778d4c36f371d06c3e074395008e9a2043fae535903a97"
+    }
+  ]
+}

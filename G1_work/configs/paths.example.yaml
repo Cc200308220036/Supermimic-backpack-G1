@@ -1,0 +1,32 @@
+# Public path registry. No credentials. Copy to paths.local.yaml only if needed.
+# Planned entrypoints must explicitly select a profile; this is not yet a loader.
+schema_version: 1
+snapshot_id: p3-20261124-v2
+profiles:
+  mac:
+    role: deployment_and_development
+    work_root: /Users/cyw/Desktop/HyperplaneX/Supermimic/G1_work
+    supermimic_repo: /Users/cyw/Desktop/HyperplaneX/Supermimic/supermimic-main
+    mjlab_repo: /Users/cyw/Desktop/HyperplaneX/mjlab_research
+    robot_assets: /Users/cyw/Desktop/HyperplaneX/g1_backpack_mjlab
+    conda_environment: g1_super
+    python_executable: /Users/cyw/miniconda3/envs/g1_super/bin/python
+  linux_5090:
+    role: training_and_physics_evaluation
+    ssh_host: 10.90.70.18
+    ssh_user: jeir
+    ssh_port: 22
+    workspace_root: /home/jeir/cyw/SuperMimic_ws
+    work_root: /home/jeir/cyw/SuperMimic_ws/G1_work
+    supermimic_repo: /home/jeir/cyw/SuperMimic_ws/supermimic-main
+    mjlab_repo: /home/jeir/cyw/SuperMimic_ws/mjlab_research
+    robot_assets: /home/jeir/cyw/SuperMimic_ws/g1_backpack_mjlab
+    training_environment_manager: uv
+    training_environment: Supermimic
+    python_executable: /home/jeir/cyw/SuperMimic_ws/G1_work/.venv/Supermimic/bin/python
+relative_to_work_root:
+  raw_data: data/raw/bones_seed
+  processed_data: data/processed/bones_seed
+  data_manifests: data/manifests
+  runs: runs
+  export_bundles: artifacts

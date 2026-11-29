@@ -1,0 +1,30 @@
+# Local runtime and credentials
+.venv/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+!.env.example
+configs/paths.local.yaml
+configs/paths.local.json
+*.pem
+*.key
+
+# 本地训练数据
+/data/
+
+# 训练记录和交付包中保留脚本、说明和场景定义
+/runs/**
+/artifacts/**
+!/runs/**/
+!/artifacts/**/
+!*.py
+!*.sh
+!*.swift
+!*.md
+!*.xml
+/runs/**/inductor-cache/
+
+/wandb/
+/.cache/
+*.log

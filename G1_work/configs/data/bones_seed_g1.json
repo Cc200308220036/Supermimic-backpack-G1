@@ -1,0 +1,27 @@
+{
+  "dataset": "bones-studio/seed",
+  "revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66",
+  "archive": "g1.tar.gz",
+  "archive_bytes": 23499973647,
+  "metadata": "metadata/seed_metadata_v004.csv",
+  "metadata_bytes": 146411608,
+  "source_fps": 120,
+  "target_fps": 50,
+  "csv_schema": "Frame, root_translateX/Y/Z (cm), root_rotateX/Y/Z (extrinsic xyz, deg), <joint>_dof (deg)",
+  "output_root_orientation": "wxyz",
+  "conversion_version": "bones-seed-g1-v1",
+  "kinematic_review": {
+    "maximum_ground_penetration_m": 0.035,
+    "both_feet_clearance_m": 0.08,
+    "maximum_unsupported_fraction": 0.05,
+    "maximum_backpack_penetration_m": 0.02,
+    "maximum_joint_limit_excess_rad": 0.05,
+    "minimum_forward_speed_m_s": 0.12,
+    "maximum_standing_travel_m": 0.75,
+    "minimum_turn_yaw_span_rad": 0.35,
+    "maximum_stop_end_speed_m_s": 0.4,
+    "minimum_stop_slowdown_m_s": 0.2
+  },
+  "archive_sha256": "52580ea8bced72ea9e2ff1e7b68f01c51c7f1099581e9a46b7c87e1dec106d8a",
+  "metadata_sha256": "71d09422034946d17dbb0db027d569408c486545bdb12f7979d55e6ffd9bbc39"
+}

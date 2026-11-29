@@ -1,0 +1,982 @@
+{
+  "revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66",
+  "metadata_sha256": "71d09422034946d17dbb0db027d569408c486545bdb12f7979d55e6ffd9bbc39",
+  "eligible": {
+    "forward_walk": 2526,
+    "stand": 1536,
+    "stop": 1737,
+    "turn": 660
+  },
+  "clips": [
+    {
+      "clip_id": "walk_180_R_001__A084",
+      "member": "g1/csv/221130/neutral_walk_180_R_001__A084.csv",
+      "name": "walk_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 939,
+      "capture_take": "neutral_walk_180_R_001",
+      "source_group": "A084",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_arc_cw_start_R_002__A053",
+      "member": "g1/csv/221012/walk_arc_cw_start_002__A053.csv",
+      "name": "walk_arc_cw_start_R",
+      "category": "forward_walk",
+      "metadata_frames": 599,
+      "capture_take": "walk_arc_cw_start_002",
+      "source_group": "A053",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_start_180_R_001__A055",
+      "member": "g1/csv/221012/walk_ff_start_180_R_001__A055.csv",
+      "name": "walk_ff_start_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 601,
+      "capture_take": "walk_ff_start_180_R_001",
+      "source_group": "A055",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_arc_cw_start_R_003__A071",
+      "member": "g1/csv/221118/walk_arc_cw_start_003__A071.csv",
+      "name": "walk_arc_cw_start_R",
+      "category": "forward_walk",
+      "metadata_frames": 599,
+      "capture_take": "walk_arc_cw_start_003",
+      "source_group": "A071",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_start_315_R_002__A069",
+      "member": "g1/csv/221118/walk_ff_start_315_002__A069.csv",
+      "name": "walk_ff_start_315_R",
+      "category": "forward_walk",
+      "metadata_frames": 599,
+      "capture_take": "walk_ff_start_315_002",
+      "source_group": "A069",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_180_R_003__A093",
+      "member": "g1/csv/230102/walk_ff_loop_180_R_003__A093.csv",
+      "name": "walk_ff_loop_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 599,
+      "capture_take": "walk_ff_loop_180_R_003",
+      "source_group": "A093",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_180_R_003__A094",
+      "member": "g1/csv/230102/walk_ff_loop_180_R_003__A094.csv",
+      "name": "walk_ff_loop_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 599,
+      "capture_take": "walk_ff_loop_180_R_003",
+      "source_group": "A094",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_180_R_003__A095",
+      "member": "g1/csv/230102/walk_ff_loop_180_R_003__A095.csv",
+      "name": "walk_ff_loop_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 599,
+      "capture_take": "walk_ff_loop_180_R_003",
+      "source_group": "A095",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_180_R_003__A096",
+      "member": "g1/csv/230102/walk_ff_loop_180_R_003__A096.csv",
+      "name": "walk_ff_loop_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 599,
+      "capture_take": "walk_ff_loop_180_R_003",
+      "source_group": "A096",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_start_180_R_002__A029",
+      "member": "g1/csv/220720/walk_forward_start_002__A029.csv",
+      "name": "walk_ff_start_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_forward_start_002",
+      "source_group": "A029",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_start_180_R_002__A030",
+      "member": "g1/csv/220720/walk_forward_start_002__A030.csv",
+      "name": "walk_ff_start_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_forward_start_002",
+      "source_group": "A030",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_start_180_R_002__A032",
+      "member": "g1/csv/220720/walk_forward_start_002__A032.csv",
+      "name": "walk_ff_start_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_forward_start_002",
+      "source_group": "A032",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_arc_cw_start_R_003__A050",
+      "member": "g1/csv/221011/walk_arc_cw_start_003__A050.csv",
+      "name": "walk_arc_cw_start_R",
+      "category": "forward_walk",
+      "metadata_frames": 602,
+      "capture_take": "walk_arc_cw_start_003",
+      "source_group": "A050",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_360_R_004__A058",
+      "member": "g1/csv/221115/walk_ff_loop_360_004__A058.csv",
+      "name": "walk_ff_loop_360_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_loop_360_004",
+      "source_group": "A058",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_360_R_004__A059",
+      "member": "g1/csv/221115/walk_ff_loop_360_004__A059.csv",
+      "name": "walk_ff_loop_360_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_loop_360_004",
+      "source_group": "A059",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_360_R_004__A060",
+      "member": "g1/csv/221115/walk_ff_loop_360_004__A060.csv",
+      "name": "walk_ff_loop_360_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_loop_360_004",
+      "source_group": "A060",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_360_R_004__A061",
+      "member": "g1/csv/221115/walk_ff_loop_360_004__A061.csv",
+      "name": "walk_ff_loop_360_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_loop_360_004",
+      "source_group": "A061",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_start_225_R_003__A178",
+      "member": "g1/csv/230209/walk_ff_start_225_003__A178.csv",
+      "name": "walk_ff_start_225_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_start_225_003",
+      "source_group": "A178",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_225_R_003__A265",
+      "member": "g1/csv/230313/walk_ff_loop_225_R_003__A265.csv",
+      "name": "walk_ff_loop_225_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_loop_225_R_003",
+      "source_group": "A265",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_225_R_003__A266",
+      "member": "g1/csv/230313/walk_ff_loop_225_R_003__A266.csv",
+      "name": "walk_ff_loop_225_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_loop_225_R_003",
+      "source_group": "A266",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_225_R_003__A267",
+      "member": "g1/csv/230313/walk_ff_loop_225_R_003__A267.csv",
+      "name": "walk_ff_loop_225_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_loop_225_R_003",
+      "source_group": "A267",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_loop_225_R_003__A268",
+      "member": "g1/csv/230313/walk_ff_loop_225_R_003__A268.csv",
+      "name": "walk_ff_loop_225_R",
+      "category": "forward_walk",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_loop_225_R_003",
+      "source_group": "A268",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_start_180_R_002__A147",
+      "member": "g1/csv/230125/walk_ff_start_180_R_002__A147.csv",
+      "name": "walk_ff_start_180_R",
+      "category": "forward_walk",
+      "metadata_frames": 597,
+      "capture_take": "walk_ff_start_180_R_002",
+      "source_group": "A147",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_start_270_R_001__A175",
+      "member": "g1/csv/230209/walk_ff_start_270_001__A175.csv",
+      "name": "walk_ff_start_270_R",
+      "category": "forward_walk",
+      "metadata_frames": 604,
+      "capture_take": "walk_ff_start_270_001",
+      "source_group": "A175",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_start_315_R_101__A176",
+      "member": "g1/csv/230209/walk_ff_start_315_101__A176.csv",
+      "name": "walk_ff_start_315_R",
+      "category": "forward_walk",
+      "metadata_frames": 604,
+      "capture_take": "walk_ff_start_315_101",
+      "source_group": "A176",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_to_idle_right_R_002__A025",
+      "member": "g1/csv/220714/change_idle_to_idle_right_002__A025.csv",
+      "name": "idle_to_idle_right_R",
+      "category": "stand",
+      "metadata_frames": 600,
+      "capture_take": "change_idle_to_idle_right_002",
+      "source_group": "A025",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_to_idle_right_R_002__A026",
+      "member": "g1/csv/220714/change_idle_to_idle_right_002__A026.csv",
+      "name": "idle_to_idle_right_R",
+      "category": "stand",
+      "metadata_frames": 600,
+      "capture_take": "change_idle_to_idle_right_002",
+      "source_group": "A026",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_to_idle_right_R_002__A028",
+      "member": "g1/csv/220714/change_idle_to_idle_right_002__A028.csv",
+      "name": "idle_to_idle_right_R",
+      "category": "stand",
+      "metadata_frames": 600,
+      "capture_take": "change_idle_to_idle_right_002",
+      "source_group": "A028",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_002__A069",
+      "member": "g1/csv/221118/idle_right_to_idle_002__A069.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 601,
+      "capture_take": "idle_right_to_idle_002",
+      "source_group": "A069",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_002__A070",
+      "member": "g1/csv/221118/idle_right_to_idle_002__A070.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 601,
+      "capture_take": "idle_right_to_idle_002",
+      "source_group": "A070",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_002__A071",
+      "member": "g1/csv/221118/idle_right_to_idle_002__A071.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 601,
+      "capture_take": "idle_right_to_idle_002",
+      "source_group": "A071",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_002__A072",
+      "member": "g1/csv/221118/idle_right_to_idle_002__A072.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 601,
+      "capture_take": "idle_right_to_idle_002",
+      "source_group": "A072",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "street_avoid_car_270_stand_R_001__A429",
+      "member": "g1/csv/230713/street_avoid_car_270_stand_R_001__A429.csv",
+      "name": "street_avoid_car_270_stand_R",
+      "category": "stand",
+      "metadata_frames": 602,
+      "capture_take": "street_avoid_car_270_stand_R_001",
+      "source_group": "A429",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_hands_on_back_start_R_004__A062",
+      "member": "g1/csv/221116/idle_hands_on_back_start_004__A062.csv",
+      "name": "idle_hands_on_back_start_R",
+      "category": "stand",
+      "metadata_frames": 596,
+      "capture_take": "idle_hands_on_back_start_004",
+      "source_group": "A062",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_hands_on_back_start_R_004__A063",
+      "member": "g1/csv/221116/idle_hands_on_back_start_004__A063.csv",
+      "name": "idle_hands_on_back_start_R",
+      "category": "stand",
+      "metadata_frames": 596,
+      "capture_take": "idle_hands_on_back_start_004",
+      "source_group": "A063",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_hands_on_back_start_R_004__A064",
+      "member": "g1/csv/221116/idle_hands_on_back_start_004__A064.csv",
+      "name": "idle_hands_on_back_start_R",
+      "category": "stand",
+      "metadata_frames": 596,
+      "capture_take": "idle_hands_on_back_start_004",
+      "source_group": "A064",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_003__A145",
+      "member": "g1/csv/230125/idle_right_to_idle_003__A145.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 596,
+      "capture_take": "idle_right_to_idle_003",
+      "source_group": "A145",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_003__A146",
+      "member": "g1/csv/230125/idle_right_to_idle_003__A146.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 596,
+      "capture_take": "idle_right_to_idle_003",
+      "source_group": "A146",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_003__A147",
+      "member": "g1/csv/230125/idle_right_to_idle_003__A147.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 596,
+      "capture_take": "idle_right_to_idle_003",
+      "source_group": "A147",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_003__A148",
+      "member": "g1/csv/230125/idle_right_to_idle_003__A148.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 596,
+      "capture_take": "idle_right_to_idle_003",
+      "source_group": "A148",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_003__A149",
+      "member": "g1/csv/230125/idle_right_to_idle_003__A149.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 596,
+      "capture_take": "idle_right_to_idle_003",
+      "source_group": "A149",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_003__A029",
+      "member": "g1/csv/220720/change_idle_right_to_idle_003__A029.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 605,
+      "capture_take": "change_idle_right_to_idle_003",
+      "source_group": "A029",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_003__A030",
+      "member": "g1/csv/220720/change_idle_right_to_idle_003__A030.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 605,
+      "capture_take": "change_idle_right_to_idle_003",
+      "source_group": "A030",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_003__A031",
+      "member": "g1/csv/220720/change_idle_right_to_idle_003__A031.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 605,
+      "capture_take": "change_idle_right_to_idle_003",
+      "source_group": "A031",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_003__A032",
+      "member": "g1/csv/220720/change_idle_right_to_idle_003__A032.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 605,
+      "capture_take": "change_idle_right_to_idle_003",
+      "source_group": "A032",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_002__A041",
+      "member": "g1/csv/220728/change_idle_right_to_idle_002__A041.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 605,
+      "capture_take": "change_idle_right_to_idle_002",
+      "source_group": "A041",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_002__A042",
+      "member": "g1/csv/220728/change_idle_right_to_idle_002__A042.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 605,
+      "capture_take": "change_idle_right_to_idle_002",
+      "source_group": "A042",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_002__A043",
+      "member": "g1/csv/220728/change_idle_right_to_idle_002__A043.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 605,
+      "capture_take": "change_idle_right_to_idle_002",
+      "source_group": "A043",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "idle_right_to_idle_R_002__A044",
+      "member": "g1/csv/220728/change_idle_right_to_idle_002__A044.csv",
+      "name": "idle_right_to_idle_R",
+      "category": "stand",
+      "metadata_frames": 605,
+      "capture_take": "change_idle_right_to_idle_002",
+      "source_group": "A044",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_045_L_005__A022",
+      "member": "g1/csv/220713/walk_sideway_045_stop_005__A022.csv",
+      "name": "walk_ff_stop_045_L",
+      "category": "stop",
+      "metadata_frames": 600,
+      "capture_take": "walk_sideway_045_stop_005",
+      "source_group": "A022",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_360_R_003__A175",
+      "member": "g1/csv/230209/walk_ff_stop_360_003__A175.csv",
+      "name": "walk_ff_stop_360_R",
+      "category": "stop",
+      "metadata_frames": 600,
+      "capture_take": "walk_ff_stop_360_003",
+      "source_group": "A175",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_arc_ccw_stop_L_001__A029",
+      "member": "g1/csv/220720/arc_walk_left_stop_001__A029.csv",
+      "name": "walk_arc_ccw_stop_L",
+      "category": "stop",
+      "metadata_frames": 601,
+      "capture_take": "arc_walk_left_stop_001",
+      "source_group": "A029",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_arc_ccw_stop_L_003__A031",
+      "member": "g1/csv/220720/arc_walk_left_stop_003__A031.csv",
+      "name": "walk_arc_ccw_stop_L",
+      "category": "stop",
+      "metadata_frames": 599,
+      "capture_take": "arc_walk_left_stop_003",
+      "source_group": "A031",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_045_L_003__A040",
+      "member": "g1/csv/220727/walk_sideway_045_stop_003__A040.csv",
+      "name": "walk_ff_stop_045_L",
+      "category": "stop",
+      "metadata_frames": 599,
+      "capture_take": "walk_sideway_045_stop_003",
+      "source_group": "A040",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_180_R_001__A062",
+      "member": "g1/csv/221116/walk_ff_stop_180_R_001__A062.csv",
+      "name": "walk_ff_stop_180_R",
+      "category": "stop",
+      "metadata_frames": 599,
+      "capture_take": "walk_ff_stop_180_R_001",
+      "source_group": "A062",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_270_R_001__A095",
+      "member": "g1/csv/230102/walk_ff_stop_270_001__A095.csv",
+      "name": "walk_ff_stop_270_R",
+      "category": "stop",
+      "metadata_frames": 599,
+      "capture_take": "walk_ff_stop_270_001",
+      "source_group": "A095",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_360_R_002__A149",
+      "member": "g1/csv/230125/walk_ff_stop_360_002__A149.csv",
+      "name": "walk_ff_stop_360_R",
+      "category": "stop",
+      "metadata_frames": 601,
+      "capture_take": "walk_ff_stop_360_002",
+      "source_group": "A149",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_225_R_001__A255",
+      "member": "g1/csv/230308/walk_ff_stop_225_R_001__A255.csv",
+      "name": "walk_ff_stop_225_R",
+      "category": "stop",
+      "metadata_frames": 599,
+      "capture_take": "walk_ff_stop_225_R_001",
+      "source_group": "A255",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_180_R_005__A028",
+      "member": "g1/csv/220714/walk_forward_stop_005__A028.csv",
+      "name": "walk_ff_stop_180_R",
+      "category": "stop",
+      "metadata_frames": 598,
+      "capture_take": "walk_forward_stop_005",
+      "source_group": "A028",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_180_R_003__A068",
+      "member": "g1/csv/221117/walk_ff_stop_180_R_003__A068.csv",
+      "name": "walk_ff_stop_180_R",
+      "category": "stop",
+      "metadata_frames": 602,
+      "capture_take": "walk_ff_stop_180_R_003",
+      "source_group": "A068",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_180_R_001__A236",
+      "member": "g1/csv/230302/walk_ff_stop_180_R_001__A236.csv",
+      "name": "walk_ff_stop_180_R",
+      "category": "stop",
+      "metadata_frames": 602,
+      "capture_take": "walk_ff_stop_180_R_001",
+      "source_group": "A236",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_180_R_003__A265",
+      "member": "g1/csv/230313/walk_ff_stop_180_R_003__A265.csv",
+      "name": "walk_ff_stop_180_R",
+      "category": "stop",
+      "metadata_frames": 598,
+      "capture_take": "walk_ff_stop_180_R_003",
+      "source_group": "A265",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "bump_into_sb_bar_stop_walk_ff_180_R_002__A463",
+      "member": "g1/csv/231005/bump_into_sb_bar_stop_walk_ff_180_R_002__A463.csv",
+      "name": "bump_into_sb_bar_stop_walk_ff_180_R",
+      "category": "stop",
+      "metadata_frames": 602,
+      "capture_take": "bump_into_sb_bar_stop_walk_ff_180_R_002",
+      "source_group": "A463",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_180_R_001__A021",
+      "member": "g1/csv/220713/walk_forward_stop_001__A021.csv",
+      "name": "walk_ff_stop_180_R",
+      "category": "stop",
+      "metadata_frames": 603,
+      "capture_take": "walk_forward_stop_001",
+      "source_group": "A021",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_180_R_005__A034",
+      "member": "g1/csv/220721/walk_forward_stop_005__A034.csv",
+      "name": "walk_ff_stop_180_R",
+      "category": "stop",
+      "metadata_frames": 603,
+      "capture_take": "walk_forward_stop_005",
+      "source_group": "A034",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_090_L_004__A035",
+      "member": "g1/csv/220721/walk_sideway_090_stop_004__A035.csv",
+      "name": "walk_ff_stop_090_L",
+      "category": "stop",
+      "metadata_frames": 597,
+      "capture_take": "walk_sideway_090_stop_004",
+      "source_group": "A035",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_000_L_001__A038",
+      "member": "g1/csv/220727/walk_backward_stop_001__A038.csv",
+      "name": "walk_ff_stop_000_L",
+      "category": "stop",
+      "metadata_frames": 597,
+      "capture_take": "walk_backward_stop_001",
+      "source_group": "A038",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_arc_cw_stop_R_001__A069",
+      "member": "g1/csv/221118/walk_arc_cw_stop_001__A069.csv",
+      "name": "walk_arc_cw_stop_R",
+      "category": "stop",
+      "metadata_frames": 603,
+      "capture_take": "walk_arc_cw_stop_001",
+      "source_group": "A069",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_360_R_003__A070",
+      "member": "g1/csv/221118/walk_ff_stop_360_003__A070.csv",
+      "name": "walk_ff_stop_360_R",
+      "category": "stop",
+      "metadata_frames": 603,
+      "capture_take": "walk_ff_stop_360_003",
+      "source_group": "A070",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_360_R_001__A267",
+      "member": "g1/csv/230313/walk_ff_stop_360_R_001__A267.csv",
+      "name": "walk_ff_stop_360_R",
+      "category": "stop",
+      "metadata_frames": 603,
+      "capture_take": "walk_ff_stop_360_R_001",
+      "source_group": "A267",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_ff_stop_225_R_004__A050",
+      "member": "g1/csv/221011/walk_ff_stop_225_004__A050.csv",
+      "name": "walk_ff_stop_225_R",
+      "category": "stop",
+      "metadata_frames": 596,
+      "capture_take": "walk_ff_stop_225_004",
+      "source_group": "A050",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_hands_on_back_180_stop_R_001__A058",
+      "member": "g1/csv/221115/walk_hands_on_back_stop_001__A058.csv",
+      "name": "walk_hands_on_back_180_stop_R",
+      "category": "stop",
+      "metadata_frames": 596,
+      "capture_take": "walk_hands_on_back_stop_001",
+      "source_group": "A058",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "walk_hands_on_back_180_stop_R_001__A237",
+      "member": "g1/csv/230302/walk_hands_on_back_180_stop_R_001__A237.csv",
+      "name": "walk_hands_on_back_180_stop_R",
+      "category": "stop",
+      "metadata_frames": 604,
+      "capture_take": "walk_hands_on_back_180_stop_R_001",
+      "source_group": "A237",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_000_L_001__A029",
+      "member": "g1/csv/220720/turn_start_walk_000_001__A029.csv",
+      "name": "turn_walk_000_L",
+      "category": "turn",
+      "metadata_frames": 600,
+      "capture_take": "turn_start_walk_000_001",
+      "source_group": "A029",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_045_L_003__A033",
+      "member": "g1/csv/220721/turn_start_walk_045_003__A033.csv",
+      "name": "turn_walk_045_L",
+      "category": "turn",
+      "metadata_frames": 600,
+      "capture_take": "turn_start_walk_045_003",
+      "source_group": "A033",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_270_R_001__A236",
+      "member": "g1/csv/230302/turn_walk_270_R_001__A236.csv",
+      "name": "turn_walk_270_R",
+      "category": "turn",
+      "metadata_frames": 600,
+      "capture_take": "turn_walk_270_R_001",
+      "source_group": "A236",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_000_L_003__A032",
+      "member": "g1/csv/220720/turn_start_walk_000_003__A032.csv",
+      "name": "turn_walk_000_L",
+      "category": "turn",
+      "metadata_frames": 601,
+      "capture_take": "turn_start_walk_000_003",
+      "source_group": "A032",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_360_R_003__A145",
+      "member": "g1/csv/230125/turn_walk_360_003__A145.csv",
+      "name": "turn_walk_360_R",
+      "category": "turn",
+      "metadata_frames": 601,
+      "capture_take": "turn_walk_360_003",
+      "source_group": "A145",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_045_L_003__A028",
+      "member": "g1/csv/220714/turn_start_walk_0045_003__A028.csv",
+      "name": "turn_walk_045_L",
+      "category": "turn",
+      "metadata_frames": 598,
+      "capture_take": "turn_start_walk_0045_003",
+      "source_group": "A028",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_045_L_002__A031",
+      "member": "g1/csv/220720/turn_start_walk_045_002__A031.csv",
+      "name": "turn_walk_045_L",
+      "category": "turn",
+      "metadata_frames": 602,
+      "capture_take": "turn_start_walk_045_002",
+      "source_group": "A031",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_270_R_006__A059",
+      "member": "g1/csv/221115/turn_walk_270_006__A059.csv",
+      "name": "turn_walk_270_R",
+      "category": "turn",
+      "metadata_frames": 598,
+      "capture_take": "turn_walk_270_006",
+      "source_group": "A059",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_270_R_003__A235",
+      "member": "g1/csv/230302/turn_walk_270_R_003__A235.csv",
+      "name": "turn_walk_270_R",
+      "category": "turn",
+      "metadata_frames": 598,
+      "capture_take": "turn_walk_270_R_003",
+      "source_group": "A235",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_090_L_005__A023",
+      "member": "g1/csv/220713/turn_start_walk_0090_005__A023.csv",
+      "name": "turn_walk_090_L",
+      "category": "turn",
+      "metadata_frames": 603,
+      "capture_take": "turn_start_walk_0090_005",
+      "source_group": "A023",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_360_R_002__A064",
+      "member": "g1/csv/221116/turn_walk_360_002__A064.csv",
+      "name": "turn_walk_360_R",
+      "category": "turn",
+      "metadata_frames": 597,
+      "capture_take": "turn_walk_360_002",
+      "source_group": "A064",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_270_R_002__A069",
+      "member": "g1/csv/221118/turn_walk_270_002__A069.csv",
+      "name": "turn_walk_270_R",
+      "category": "turn",
+      "metadata_frames": 597,
+      "capture_take": "turn_walk_270_002",
+      "source_group": "A069",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_360_R_001__A238",
+      "member": "g1/csv/230302/turn_walk_360_R_001__A238.csv",
+      "name": "turn_walk_360_R",
+      "category": "turn",
+      "metadata_frames": 597,
+      "capture_take": "turn_walk_360_R_001",
+      "source_group": "A238",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_270_R_002__A065",
+      "member": "g1/csv/221117/turn_walk_270_002__A065.csv",
+      "name": "turn_walk_270_R",
+      "category": "turn",
+      "metadata_frames": 604,
+      "capture_take": "turn_walk_270_002",
+      "source_group": "A065",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_360_R_003__A175",
+      "member": "g1/csv/230209/turn_walk_360_003__A175.csv",
+      "name": "turn_walk_360_R",
+      "category": "turn",
+      "metadata_frames": 596,
+      "capture_take": "turn_walk_360_003",
+      "source_group": "A175",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_045_L_003__A036",
+      "member": "g1/csv/220721/turn_start_walk_045_003__A036.csv",
+      "name": "turn_walk_045_L",
+      "category": "turn",
+      "metadata_frames": 595,
+      "capture_take": "turn_start_walk_045_003",
+      "source_group": "A036",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_270_R_003__A050",
+      "member": "g1/csv/221011/turn_walk_270_003__A050.csv",
+      "name": "turn_walk_270_R",
+      "category": "turn",
+      "metadata_frames": 595,
+      "capture_take": "turn_walk_270_003",
+      "source_group": "A050",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_360_R_002__A068",
+      "member": "g1/csv/221117/turn_walk_360_002__A068.csv",
+      "name": "turn_walk_360_R",
+      "category": "turn",
+      "metadata_frames": 605,
+      "capture_take": "turn_walk_360_002",
+      "source_group": "A068",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_090_L_002__A026",
+      "member": "g1/csv/220714/turn_start_walk_0090_002__A026.csv",
+      "name": "turn_walk_090_L",
+      "category": "turn",
+      "metadata_frames": 594,
+      "capture_take": "turn_start_walk_0090_002",
+      "source_group": "A026",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_360_R_001__A052",
+      "member": "g1/csv/221011/turn_walk_360_001__A052.csv",
+      "name": "turn_walk_360_R",
+      "category": "turn",
+      "metadata_frames": 606,
+      "capture_take": "turn_walk_360_001",
+      "source_group": "A052",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_360_R_004__A070",
+      "member": "g1/csv/221118/turn_walk_360_004__A070.csv",
+      "name": "turn_walk_360_R",
+      "category": "turn",
+      "metadata_frames": 594,
+      "capture_take": "turn_walk_360_004",
+      "source_group": "A070",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_090_L_003__A030",
+      "member": "g1/csv/220720/turn_start_walk_090_003__A030.csv",
+      "name": "turn_walk_090_L",
+      "category": "turn",
+      "metadata_frames": 593,
+      "capture_take": "turn_start_walk_090_003",
+      "source_group": "A030",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_045_L_003__A034",
+      "member": "g1/csv/220721/turn_start_walk_045_003__A034.csv",
+      "name": "turn_walk_045_L",
+      "category": "turn",
+      "metadata_frames": 593,
+      "capture_take": "turn_start_walk_045_003",
+      "source_group": "A034",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    },
+    {
+      "clip_id": "turn_walk_135_L_001__A039",
+      "member": "g1/csv/220727/turn_start_walk_135_001__A039.csv",
+      "name": "turn_walk_135_L",
+      "category": "turn",
+      "metadata_frames": 607,
+      "capture_take": "turn_start_walk_135_001",
+      "source_group": "A039",
+      "source_revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66"
+    }
+  ]
+}

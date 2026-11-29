@@ -1,0 +1,261 @@
+{
+  "protocol": "bones-seed-g1-fs0-data-v2",
+  "revision": "2f59b2077b9da34dd4e43618e705c7cb962c9a66",
+  "dataset": "bones-studio/seed",
+  "source_profile": "configs/data/bones_seed_g1.json",
+  "robot_control_reference": "configs/robot/g1_backpack_control_contract.json",
+  "robot_xml": "../g1_backpack_mjlab/xmls/g1.xml",
+  "source_metadata_columns": [
+    "move_g1_path",
+    "move_name",
+    "filename",
+    "move_duration_frames",
+    "package",
+    "category",
+    "take_actor",
+    "actor_uid",
+    "take_org_name",
+    "take_name",
+    "take_date",
+    "take_day_part",
+    "is_mirror",
+    "content_name",
+    "content_type_of_movement",
+    "content_body_position",
+    "content_props",
+    "content_horizontal_move",
+    "content_vertical_move",
+    "content_uniform_style",
+    "content_technical_description",
+    "content_short_description"
+  ],
+  "segment_record_fields": [
+    "stable_id",
+    "revision",
+    "member_path",
+    "member_ordinal",
+    "member_bytes",
+    "metadata_record_number",
+    "actor_uid",
+    "original_take_key",
+    "published_take_name",
+    "is_mirror",
+    "mirror_parent_id",
+    "source_frame_index_inclusive",
+    "original_take_frame_range_if_documented",
+    "category",
+    "movement_tags",
+    "source_frames",
+    "source_hz",
+    "source_span_s",
+    "output_frames",
+    "target_hz",
+    "output_span_s",
+    "control_duration_s",
+    "source_sha256",
+    "screening_version",
+    "screen_status",
+    "reasons",
+    "review_evidence",
+    "component_id",
+    "split",
+    "output_path",
+    "output_sha256"
+  ],
+  "time_and_arrays": {
+    "source_hz": 120,
+    "target_hz": 50,
+    "control_step_s": 0.02,
+    "physics_step_s": 0.005,
+    "physics_steps_per_control": 4,
+    "root_input_translation_unit": "cm",
+    "root_input_rotation": "extrinsic xyz Euler degrees",
+    "joint_input_unit": "degrees",
+    "root_output_orientation": "unit continuous wxyz quaternion",
+    "root_and_joint_output_units": "m, rad, m/s, rad/s",
+    "named_csv_columns": 36,
+    "joint_count": 29,
+    "maximum_metadata_frame_disagreement_frames": 0,
+    "minimum_target_frames": 2,
+    "max_output_quaternion_norm_error": 2e-06,
+    "source_span_s": "(source_frames - 1) / 120",
+    "target_frames": "floor((source_frames - 1) * 50 / 120) + 1",
+    "target_span_s": "(target_frames - 1) / 50",
+    "control_duration_s": "target_frames / 50",
+    "converter": "data_tools/bones_seed.py",
+    "interpolation": "段内根平移和关节角线性插值，根姿态沿最短弧球面插值，速度作中心差分和端点单侧差分，角速度采用世界坐标系。",
+    "motion_ends": "按打包片段顺序累计末帧后一位置，使用 int64。各段速度在打包前独立计算。",
+    "float32_widths": {
+      "root_pos_w": 3,
+      "root_quat_w": 4,
+      "root_lin_vel_w": 3,
+      "root_ang_vel_w": 3,
+      "joint_pos": 29,
+      "joint_vel": 29
+    }
+  },
+  "screening": {
+    "historical_clip_cap": null,
+    "historical_duration_window_s": null,
+    "decisions": [
+      "eligible",
+      "rejected",
+      "quarantined"
+    ],
+    "source_bases": [
+      "docs/stages/P3_bones_dataset.md",
+      "docs/stages/P9_motion_expansion.md",
+      "https://arxiv.org/pdf/2610.28480v3#page=17"
+    ],
+    "layer_1": {
+      "accept_join": "按规范化完整路径关联一个合法普通成员和一条元数据。筛选前核对 36 个具名列、有限值、连续整数帧号及原始与登记帧数一致。",
+      "review_trigger_fields": [
+        "move_name",
+        "filename",
+        "content_name",
+        "content_props",
+        "content_body_position",
+        "content_type_of_movement",
+        "content_technical_description",
+        "content_short_description"
+      ],
+      "review_triggers": [
+        "stairs",
+        "ladder",
+        "box",
+        "chair",
+        "bench",
+        "sloped terrain",
+        "wall",
+        "supported sit",
+        "jump off platform",
+        "object-supported load-bearing motion"
+      ],
+      "external_support": "确认依赖承重外物或非平地地形的片段予以拒绝。道具、地形或支撑描述有歧义时隔离复核。名称和类别用于定位待查片段。便携道具和地面动作分别核实。",
+      "quarantine": [
+        "duplicate or ambiguous paths",
+        "unsafe or non-ordinary member",
+        "unmatched path",
+        "unknown source identity",
+        "frame/column/unit validation failure",
+        "unresolved mirror/crop/duplicate relation",
+        "unresolved external support"
+      ]
+    },
+    "layer_2": {
+      "geometry": "编译平地 4.1 kg 背包 G1 场景。使用 14 个足部碰撞胶囊、启用碰撞的非足底几何体、背包碰撞体和具名关节限位。原始与输出网格分别检查。",
+      "hard_reject_either_grid": {
+        "foot_min_ground_distance_m_lt": -0.035,
+        "deepest_backpack_penetration_m_gt": 0.02,
+        "joint_limit_excess_rad_gt": 0.05,
+        "source": "沿用 P3 足部胶囊几何和 P2 关节限位。FS0 在两种帧率复现 P9 A021 足底和 P3 A062 背包的拒绝。"
+      },
+      "grounded_pose_checks": {
+        "non_foot_ground_penetration_m_gt": 0.0,
+        "both_feet_clearance_m_gt": 0.08,
+        "fraction_of_grounded_walk_or_stance_samples_gt": 0.05,
+        "decision": "确认的着地站立或步行出现非预期穿地或异常浮空时拒绝。有意地面支撑、腾空及几何体或姿态含混时转人工复核。",
+        "source": "来自 P3 的平地站立和步行几何检查。在各帧率下仅统计有依据的着地段。"
+      },
+      "review_only": {
+        "elevated_foot_clearance_m_gt": 0.2,
+        "elevated_min_span_s": 0.6,
+        "stationary_clearance_m_gt": 0.02,
+        "stationary_min_span_s": 0.5,
+        "source": "将论文附录 E 的高度与时长信号用于带包几何的复核提示。根据轨迹与标注确认静止直立或外部支撑，再作处置。",
+        "flight": "结合原始位姿和标签核实起跳、腾空轨迹和落地。已确认的腾空帧从着地浮脚分母中排除。未明确的阶段先隔离。几何查询只产生参考触地候选。"
+      },
+      "manual_review": {
+        "intentional_non_foot_floor_support": {
+          "accept_if": "原始位姿与动作说明可确认有意在平地支撑，且其他适用几何检查通过。记录支撑部位和帧范围。",
+          "reject_if": "确认出现非预期穿地或依赖承重外物。",
+          "otherwise": "quarantined",
+          "automatic_threshold": null
+        },
+        "airborne_phase": {
+          "accept_if": "原始连续位姿与标注可确认合理的腾空阶段，且其他适用几何检查通过。记录阶段起止帧，确认段排除在着地浮脚统计之外。",
+          "otherwise": "quarantined",
+          "automatic_threshold": null
+        }
+      }
+    }
+  },
+  "split": {
+    "status": "rules-published-final-lists-pending",
+    "stable_id": "源版本 + ':' + 规范化的归档成员完整路径",
+    "original_take_key": [
+      "take_actor",
+      "take_date",
+      "take_day_part",
+      "take_org_name"
+    ],
+    "actor_rule": "匹配 A 前缀的采集者编号，且 take_actor 与 actor_uid 相同。take_name 保留发布名称，另保留 take_org_name 作为原始名称。片内 Frame 表仅用于该片段。",
+    "component_edges": [
+      "同一已核实采集者",
+      "相同原始 take 复合键",
+      "已核实的镜像或裁剪关系",
+      "内容完全相同或已核实的跨来源近重复"
+    ],
+    "component_id": "取联合连通组中按字典序最小的片段稳定标识",
+    "history_manifests": [
+      "configs/data/bones_seed_subset_manifest.json",
+      "configs/data/bones_seed_p9_manifest.json"
+    ],
+    "history_eval_inputs": [
+      "configs/train/p5_refine.json",
+      "configs/eval/p9_long_set.json",
+      "configs/eval/p9_added_set.json",
+      "configs/eval/p9_expanded_set.json"
+    ],
+    "history_additional_conservative_exclusion": [
+      "runs/p3-official-20261124/review.json",
+      "runs/p9-data-20261125/review.json",
+      "runs/p9-data-20261125/review-transitions.json"
+    ],
+    "historic_category": "历史验证来源（含 A022）及所属完整联合组只供历史回归或验证。独立测试排除历史训练、历史评测或已记录历史复核所涉的完整联合组。按完整成员路径和采集者匹配，再对联合组取闭包。",
+    "required_historical_validation_actors": [
+      "A022"
+    ],
+    "eligible_status": "eligible",
+    "holdout_group_target_fraction_each": 0.1,
+    "duration_stratum_lower_edges_s": [
+      0,
+      10,
+      15,
+      20,
+      30
+    ],
+    "walking_median_planar_speed_stratum_lower_edges_m_s": [
+      0,
+      0.5,
+      1.0
+    ],
+    "allocation": [
+      "从通过筛选的联合组开始。未知关系组隔离，历史验证组只用于历史回归和验证。",
+      "先配置独立测试，再从剩余合法组配置调参验证。两套新长走评测均选用历史未曝光组。",
+      "各集合先满足评测协议的时长、来源、步速和过渡覆盖。每次选能补齐最多未满足覆盖项的联合组，同数取组标识字典序小者。可选组耗尽时记录缺项。",
+      "随后补足合法组，目标为 floor(0.10 × 非历史专用合格组数 + 0.5)。如已预留更多组，全部保留。每次选加入后分层片段比例到合格池比例的 L1 距离最小者，同值取组标识字典序小者。分层为发布类别 × 时长段 × 已知步速段 × 已核实的起停转标签，未知值单独登记。",
+      "联合组整体划入同一集合。余下合格且允许训练的组划入训练。发布前核对各集合在采集者、原始 take、派生关系和重复片段上的交集为空，并报告计数和缺项。"
+    ],
+    "near_duplicate_detection": {
+      "status": "confirmed_edges_with_manual_review",
+      "numeric_threshold": null,
+      "confirmed_edge_action": "合并联合组",
+      "suspicious_edge_action": "隔离相关联合组待复核",
+      "missing_evidence": "v004 缺少完整原始片段范围和跨来源相似标注，基于原始轨迹的数值阈值需要带标注的正反样例对"
+    },
+    "evaluation_protocol": "configs/eval/bones_seed_fs0_v2.json"
+  },
+  "source_verification": {
+    "expected_values_from": "configs/data/bones_seed_g1.json",
+    "p3_record": "docs/stages/P3_bones_dataset.md",
+    "required_match": [
+      "revision",
+      "archive_bytes",
+      "archive_sha256",
+      "metadata_bytes",
+      "metadata_sha256"
+    ],
+    "historical_metadata_conflict_disposition": "任务中另列的 70 位文本留作历史备注，固定来源按当时的 P3 记录核对。"
+  }
+}

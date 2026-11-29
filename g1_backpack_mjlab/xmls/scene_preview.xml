@@ -1,0 +1,17 @@
+<mujoco model="g1_backpack_preview">
+  <include file="g1.xml"/>
+  <option timestep="0.005"/>
+  <visual>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.7 0.7 0.7"/>
+  </visual>
+  <asset>
+    <texture name="preview_floor" type="2d" builtin="checker"
+             rgb1="0.25 0.28 0.32" rgb2="0.35 0.38 0.42"
+             width="512" height="512"/>
+    <material name="preview_floor" texture="preview_floor" texrepeat="4 4"/>
+  </asset>
+  <worldbody>
+    <geom name="preview_ground" type="plane" size="0 0 0.1"
+          material="preview_floor" friction="0.8 0.005 0.0001"/>
+  </worldbody>
+</mujoco>

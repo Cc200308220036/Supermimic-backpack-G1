@@ -1,0 +1,5 @@
+{
+  "data_manifest": "configs/data/bones_seed_p9_manifest.json",
+  "training_list": "configs/data/bones_seed_p9_train.txt",
+  "validation_list": "configs/data/bones_seed_p9_validation.txt"
+}
