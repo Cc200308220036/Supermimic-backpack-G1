@@ -1,5 +1,9 @@
 # 背包 G1 工程当前状态
 
+2026 年 12 月 3 日，原生 MuJoCo 键盘交互入口为 `deploy/play_velocity.sh`，当前加载 `runs/bones-seed-backpack-ground-2cm-32000/formal-motion-velocity-50000-retry/checkpoints/iter-049999/actor.pt`。该权重由 32,000 轮参考动作模型接续训练 18,000 轮，累计 **50,000 轮**，包含参考动作与速度两个编码器及共享关节动作解码器，训练样本比例为 `motion/velocity=0.5/0.5`。权重及配套数据保存在本地运行目录，Git 收录代码和说明。[当前权重、运行方法与实测结果](MUJOCO_VELOCITY_INTERACTIVE.md)
+
+## 2026 年 11 月 26 日历史交接记录
+
 更新于 2026 年 11 月 26 日。两端交接快照为 `p8-20261125-v1`。5090 负责 PyTorch 训练、Warp 评测与 ONNX 导出。Mac 负责工程开发、校验和原生 MuJoCo 闭环。 [快照清单](../configs/baseline/p8_file_manifest.json)
 
 **当前开发主线** [BONES-SEED G1 全库筛选、全量训练与仿真部署](BONES_SEED_FULL_TRAIN_DEPLOY_PLAN.md)。**当前阶段为 FS3 部分完成。** 此前 FS2 在 RTX 5090 全载 53,545 段训练参考、20,835,401 个 50 Hz 帧，完成短程采样、更新和新进程重载。P10–P11 暂缓，现有部署为 P5 第 2048 轮。 [FS2 实测记录](stages/FS2_bones_seed_capacity.md)

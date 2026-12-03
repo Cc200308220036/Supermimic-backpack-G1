@@ -1,5 +1,6 @@
 """Drive the native MuJoCo controller with a trained PyTorch motion actor."""
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,40 @@ from supermimic.tasks.task_spec import TasksCfg, VelocityTaskCfg, resolve_task_s
 
 from deploy.run_motion import MotionController
 from training.fs2_capacity import read_checkpoint_metadata
+from training.p4_config import ROOT
+
+
+def controller_config(metadata, model, clips):
+    """从训练记录与原生模型建立关节控制参数。"""
+    cfg, layout = metadata["config"], metadata["layout"]
+    control = json.loads((ROOT / cfg["control_manifest"]).read_text())
+    names = [row["joint_name"] for row in control["joints"]]
+    if names != layout["joint_names"]:
+        raise ValueError("关节顺序与保存记录存在差异")
+    soft_factor = metadata["env"]["scene"]["entities"]["robot"]["articulation"]["soft_joint_pos_limit_factor"]
+    initial = model.key("init_state").qpos
+    positions = []
+    for row in control["joints"]:
+        joint = model.joint(f'robot/{row["joint_name"]}')
+        actuator = model.actuator(row["actuator_name"])
+        if ((joint.qposadr.item(), joint.dofadr.item(), actuator.id) !=
+                (row["qpos_index"], row["qvel_index"], row["actuator_ctrl_index"])
+                or model.actuator_trnid[actuator.id, 0] != joint.id):
+            raise ValueError(f"关节与驱动器对应关系存在差异：{row['joint_name']}")
+        lower, upper = model.jnt_range[joint.id]
+        center, extent = (lower + upper) / 2, (upper - lower) * soft_factor / 2
+        row["soft_joint_limit_rad"] = [center - extent, center + extent]
+        positions.append(float(initial[joint.qposadr.item()]))
+    np.testing.assert_allclose(positions, layout["action_offset"], atol=2e-7, rtol=0.0)
+    return {
+        "layout": layout, "control": control, "encoder_bias_rad": [0.0] * len(names),
+        "default_joint_position_rad": positions, "default_joint_velocity_rad_s": [0.0] * len(names),
+        "termination": {name: metadata["env"]["terminations"][name]["params"]["threshold"]
+                        for name in ("anchor_pos", "anchor_ori")},
+        "protocol": {"seed": cfg["seed"], "protocol": "nominal-button-press",
+                     "episode_limit_s": (max(clip["frames"] for clip in clips) + 1) * layout["policy_dt_s"],
+                     "torque_saturation_fraction_of_limit": 0.99},
+    }
 
 
 class NativeMotionController(MotionController):
