@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from mjlab.scene import Scene
 
-from deploy.native_actor import NativeMotionController
+from deploy.native_actor import NativeMotionController, controller_config
 from deploy.run_motion import Reference
 from evaluate import OUTPUT, ROUNDS, TRAIN
 from training.fs2_capacity import read_checkpoint_metadata
@@ -93,37 +93,6 @@ def fixture_model(cfg, clip, reference, base_model):
         "peak_reference_frame": peak, "face_center_m": face.tolist(), "direction": direction.tolist(),
         "reference_initial_gap_m": initial_distance, "reference_peak_gap_m": peak_distance,
         "pad_index": pad_index, "hand_index": hand_index, "slider_index": slider_index,
-    }
-
-
-def controller_config(metadata, model, clips):
-    cfg, layout = metadata["config"], metadata["layout"]
-    control = json.loads((ROOT / cfg["control_manifest"]).read_text())
-    names = [row["joint_name"] for row in control["joints"]]
-    assert names == layout["joint_names"]
-    soft_factor = metadata["env"]["scene"]["entities"]["robot"]["articulation"]["soft_joint_pos_limit_factor"]
-    initial = model.key("init_state").qpos
-    positions = []
-    for row in control["joints"]:
-        j = model.joint(f'robot/{row["joint_name"]}')
-        a = model.actuator(row["actuator_name"])
-        assert (j.qposadr.item(), j.dofadr.item(), a.id) == (
-            row["qpos_index"], row["qvel_index"], row["actuator_ctrl_index"],
-        )
-        assert model.actuator_trnid[a.id, 0] == j.id
-        lower, upper = model.jnt_range[j.id]
-        center, extent = (lower + upper) / 2, (upper - lower) * soft_factor / 2
-        row["soft_joint_limit_rad"] = [center - extent, center + extent]
-        positions.append(float(initial[j.qposadr.item()]))
-    np.testing.assert_allclose(positions, layout["action_offset"], atol=2e-7, rtol=0.0)
-    return {
-        "layout": layout, "control": control, "encoder_bias_rad": [0.0] * len(names),
-        "default_joint_position_rad": positions, "default_joint_velocity_rad_s": [0.0] * len(names),
-        "termination": {name: metadata["env"]["terminations"][name]["params"]["threshold"]
-                        for name in ("anchor_pos", "anchor_ori")},
-        "protocol": {"seed": cfg["seed"], "protocol": "nominal-button-press",
-                     "episode_limit_s": (max(clip["frames"] for clip in clips) + 1) * layout["policy_dt_s"],
-                     "torque_saturation_fraction_of_limit": 0.99},
     }
 
 
