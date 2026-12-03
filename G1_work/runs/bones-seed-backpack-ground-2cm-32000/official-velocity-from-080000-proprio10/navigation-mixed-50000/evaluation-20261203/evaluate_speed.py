@@ -69,12 +69,13 @@ def cruise_test(sim, actor, representation, goals, headings):
     return cases
 
 
-def main():
+def main(weights=None, output=OUT):
     device = controls.setup_device("cuda:0")
     torch.set_num_threads(1)
     actor, rep, _ = controls.evaluation_actor(controls.STANDING_POSE, controls.DISTILLATION_CHECKPOINTS/"step-080000", device)
     assert actor.history_length == 10
-    weights = paths()
+    if weights is None:
+        weights = paths()
     grid = controls.command_grid()
     heads = controls.HEADINGS
     gears = np.tile([0., .15, .30, .50, .75], len(heads))
@@ -93,7 +94,7 @@ def main():
                 else:
                     value = cruise_test(sim, actor, rep, goals, headings)
                 report["results"][name] = value
-                write_report(OUT/(mode+".json"), report)
+                write_report(output/(mode+".json"), report)
                 print(mode, name, flush=True)
         finally:
             sim.env.close()

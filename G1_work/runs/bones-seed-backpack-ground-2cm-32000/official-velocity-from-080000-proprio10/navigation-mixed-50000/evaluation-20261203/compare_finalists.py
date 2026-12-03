@@ -18,18 +18,21 @@ def main():
             graph = onnx.load(str(checkpoints[label]/"policy_velocity.onnx"))
             results[label] = gait.equal_speed(model,controller,feet,stance,ReferenceEvaluator(graph))
     write_report(OUT/"equal-speed.json",results)
-    groups = ("step-040000", "step-050000")
-    record.OUT = OUT
+    render(model, OUT, ("step-040000", "step-050000"), ("4 万轮", "5 万轮"))
+
+
+def render(model, output, groups, names):
+    record.OUT = output
     record.GROUPS = groups
-    record.NAMES = ("4 万轮", "5 万轮")
+    record.NAMES = names
     goals, phase = gait.navigation()
     raw = dict(goal=goals, phase=phase)
     paired = []
     from json import loads
-    stats = loads((OUT/(groups[1]+"-posture.json")).read_text())["paired"]
+    stats = loads((output/(groups[1]+"-posture.json")).read_text())["paired"]
     with ExitStack() as stack:
         for label in groups:
-            arr = stack.enter_context(np.load(OUT/(label+"-replay.npz")))
+            arr = stack.enter_context(np.load(output/(label+"-replay.npz")))
             for key in ("qpos","velocity","force"):
                 raw[label+"_"+key] = arr[key]
             for i in range(3):

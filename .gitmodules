@@ -1,0 +1,8 @@
+[submodule "mjlab_research"]
+	path = official-upstream/mjlab_research
+	url = ../Supermimic-backpack-G1.git
+	branch = sources/mjlab-research
+[submodule "supermimic"]
+	path = official-upstream/supermimic
+	url = ../Supermimic-backpack-G1.git
+	branch = sources/supermimic

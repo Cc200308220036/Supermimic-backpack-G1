@@ -1,4 +1,4 @@
-"""从机载彩色与深度图选择按钮，用视觉目标生成 14 万步 motion 权重的参考动作。"""
+"""从机载彩色与深度图选择按钮，用视觉目标生成动作分支的参考动作。"""
 
 import argparse
 from functools import partial
@@ -72,11 +72,13 @@ class ButtonCamera:
             # 键帽周围墙面的深度给出接近方向。
             radius = max(3, int(max(np.ptp(xx), np.ptp(yy))))
             a = np.arange(20) * np.pi / 10
-            u = np.rint(xx.mean() + radius*np.cos(a)).astype(int)
-            v = np.rint(yy.mean() + radius*np.sin(a)).astype(int)
+            # 在键帽轴座外侧取两圈墙面深度，保留低位目标的平面观测。
+            rings = radius * np.array([1.5, 2.0])[:, None]
+            u = np.rint(xx.mean() + rings*np.cos(a)).astype(int).ravel()
+            v = np.rint(yy.mean() + rings*np.sin(a)).astype(int).ravel()
             valid = (u >= 0) & (v >= 0) & (u < WIDTH) & (v < HEIGHT)
             rim = unproject(u[valid], v[valid])
-            rim = rim[np.linalg.norm(rim - center, axis=1) < .16]
+            rim = rim[np.linalg.norm(rim - center, axis=1) < .24]
             normal = None
             if len(rim) >= 8:
                 _, singular, axes = np.linalg.svd(rim - rim.mean(0), full_matrices=False)
@@ -96,6 +98,7 @@ class Reach:
     """按测得的键面位置修改右臂未来参考帧。运动学计算使用独立的机器人状态。"""
 
     def __init__(self, c, ref):
+        squatting = np.min(ref.pose[:, 2]) < ref.pose[0, 2] - .25
         self.c, self.ref = c, ref
         self.d = mujoco.MjData(c.model)
         self.arm = np.array([i for i, name in enumerate(c.layout["joint_names"])
@@ -104,14 +107,42 @@ class Reach:
         self.body = c.model.geom_bodyid[self.hand]
         self.jac = np.empty((3, c.model.nv))
         self.tips = []
+        body_front = -np.inf
+        geoms = [g for g in range(c.model.ngeom) if c.model.geom(g).name.startswith("robot/")
+                 and c.model.geom_contype[g] and g != self.hand]
         for pose in ref.pose:
             self.d.qpos[:7], self.d.qpos[c.qpos] = pose[:7], pose[7:]
             self.tips.append(self.tip())
+            if squatting:
+                for geom in geoms:
+                    size = c.model.geom_size[geom]
+                    direction = self.d.geom_xmat[geom].reshape(3, 3)[0]
+                    kind = c.model.geom_type[geom]
+                    if kind == mujoco.mjtGeom.mjGEOM_CAPSULE:
+                        extent = size[0] + size[1]*abs(direction[2])
+                    elif kind == mujoco.mjtGeom.mjGEOM_BOX:
+                        extent = abs(direction) @ size
+                    elif kind == mujoco.mjtGeom.mjGEOM_SPHERE:
+                        extent = size[0]
+                    else:
+                        extent = c.model.geom_rbound[geom]
+                    body_front = max(body_front, self.d.geom_xpos[geom, 0]+extent-ref.pose[0, 0])
         self.tips = np.asarray(self.tips)
         self.peak = int(np.argmax(self.tips[:, 0]))
         self.height = self.tips[self.peak, 2]
         self.hand_y = float(self.tips[self.peak, 1] - ref.pose[0, 1])
+        self.stand_off = float(self.tips[self.peak, 0] - ref.pose[0, 0]
+                               + c.model.geom_size[self.hand, 0] - .020)
+        if squatting:
+            # 给整段身体碰撞形状留 4 厘米墙面间隔，并扣除键面凸出距离。
+            self.stand_off = float(body_front + .04 - (wall.WALL_X-wall.FACE_X))
+        self.start_joints = None
+        self.joint_correction = np.zeros(29)
+        self.rotation_correction = np.eye(3)
         self.bias = np.zeros(3)
+
+    def begin(self, data):
+        self.start_joints = data.qpos[self.c.qpos].copy()
 
     def tip(self):
         mujoco.mj_kinematics(self.c.model, self.d)
@@ -130,6 +161,9 @@ class Reach:
         if w == 0:
             return ref.pose[frame, 7:][self.arm]
         d.qpos[:7], d.qpos[c.qpos] = ref.pose[frame, :7], ref.pose[frame, 7:]
+        d.qpos[c.qpos] = np.clip(d.qpos[c.qpos] + self.joint_correction, *c.soft_limits.T)
+        matrix = self.rotation_correction @ ref.rotations[frame]
+        mujoco.mju_mat2Quat(d.qpos[3:7], matrix.ravel())
         address = c.qpos[self.arm]
         desired = (1-w)*self.tips[frame] + w*(target + bias)
         for _ in range(7):
@@ -144,6 +178,8 @@ class Reach:
     def goal(self, data, frame, observed, normal, *, align_first=False):
         ref, c = self.ref, self.c
         rot = rotation_z(np.arctan2(normal[1], normal[0]))
+        self.joint_correction = data.qpos[c.qpos] - ref.pose[frame, 7:]
+        self.rotation_correction = rot.T @ wall.rotation(data.qpos[3:7]) @ ref.rotations[frame].T
         # 预测参考窗口内的骨盆运动，并用本帧实测骨盆修正整个窗口。
         desired = ref.pose[frame, :3] + (observed - data.qpos[:3]) @ rot
         desired[0] += .020 - c.model.geom_size[self.hand, 0]
@@ -168,6 +204,14 @@ class Reach:
             if self.weight(ix) > 0:
                 q1 = self.solution(min(ix+1, len(ref.pose)-1), desired, self.bias)
                 joints[i, 29+self.arm] = np.clip((q1-q)/wall.DT, -8, 8)
+        if self.start_joints is not None:
+            # 用半秒多的连续参考连接实际停步姿态和示范首帧。
+            phase = np.clip(idx / 30., 0., 1.)
+            blend = phase**2 * (3 - 2*phase)
+            rate = 6*phase*(1-phase) / (30*wall.DT)
+            delta = self.start_joints - ref.joints[0, :29]
+            joints[:, :29] += (1-blend[:, None])*delta
+            joints[:, 29:] -= rate[:, None]*delta
         relative = (wall.rotation(data.qpos[3:7]).T @ rot @ ref.rotations[idx])[..., :2]
         return np.r_[joints.ravel(), relative.ravel()].astype(np.float32)
 
@@ -184,11 +228,10 @@ def episode_steps(c, rep, refs, decimation, lib, camera, label, start, instructi
                   buttons=TARGETS, align_first=False):
     """每个控制周期给出真实状态和最近一次相机采样，结束时返回接触评测。"""
     from evaluation.reference_walk import CommandWalk, heading
-    from evaluation.walk_stop import full_state
-    from supermimic.tasks.task_spec import build_actor_obs_td
     from PIL import Image, ImageDraw
 
     d = ready_pose(c, refs, start)
+    driver = wall.MotionDriver(c, rep)
     initial = d.qpos[:2].copy()
     yaw0 = heading(wall.rotation(d.qpos[3:7]))
     walk = CommandWalk(c, lib, refs["middle"])
@@ -202,7 +245,7 @@ def episode_steps(c, rep, refs, decimation, lib, camera, label, start, instructi
     wall_id, hand = c.model.geom("wall").id, c.model.geom("robot/right_hand_collision").id
     name = f"{label}-{instruction}"
     reason = "行走超时"
-    for t in range(1100):
+    for t in range(max(1100, round((abs(start[0])/.13 + 12)/wall.DT))):
         if t % 5 == 0:
             rgb, objects = camera.read(d)
             chosen = None
@@ -233,12 +276,13 @@ def episode_steps(c, rep, refs, decimation, lib, camera, label, start, instructi
         if press is None:
             lateral = np.array([-normal[1], normal[0]])
             reach = min(reaches, key=lambda r: abs(r.height-estimate[2]))
-            waypoint = estimate[:2] - .37*normal - reach.hand_y*lateral
+            waypoint = estimate[:2] - reach.stand_off*normal - reach.hand_y*lateral
             delta = waypoint-d.qpos[:2]
             ex, ey = delta@normal, delta@lateral
-            if stop is None and ex <= .045 and abs(ey) <= .17:
+            stopping_distance = .035 + .20*max(0., d.qvel[:2]@normal)
+            if stop is None and ex <= stopping_distance and abs(ey) <= .10:
                 stop = t
-            speed = 0. if stop is not None else float(np.clip(.95*ex, .13, .50))
+            speed = 0. if stop is not None else float(np.clip(.95*ex, .08, .50))
             bearing = np.arctan2(normal[1], normal[0])
             if stop is None:
                 bearing += np.clip(np.arctan2(ey, max(.22, ex)), -.65, .65)
@@ -246,24 +290,25 @@ def episode_steps(c, rep, refs, decimation, lib, camera, label, start, instructi
             goal = walk.goal(d, (speed, 0., 0.), heading_cmd-yaw0)
             quiet = quiet+1 if stop is not None and np.linalg.norm(d.qvel[:2]) < .12 else 0
             if quiet >= 25:
-                if abs(ex) > .18 or abs(ey) > .20:
+                if ex > .08:
+                    stop, quiet = None, 0
+                elif abs(ex) > .12 or abs(ey) > .15:
                     reason = "停步位置超出手臂操作范围"
                     break
-                press = t
+                else:
+                    press = t
+                    reach.begin(d)
         if press is not None:
-            frame = t-press
+            frame = t - press
             if frame >= len(reach.ref.pose) and (max(speeds[-25:]) < .1 or frame >= len(reach.ref.pose)+75):
                 reason = "动作结束"
                 break
-            goal = reach.goal(d, min(frame, len(reach.ref.pose)-1), estimate, normal, align_first=align_first)
+            goal = reach.goal(d, min(frame, len(reach.ref.pose)-1), estimate, normal,
+                              align_first=align_first)
         stage = "按键" if press is not None else ("停步" if stop is not None else "行走")
         yield d, rgb, pixel, stage, TARGETS[reaches.index(reach)]
-        state = torch.tensor(full_state(c, d)[None], dtype=torch.float32)
-        action = c.session(build_actor_obs_td({"motion": torch.as_tensor(goal[None], dtype=torch.float32)},
-                                               rep.represent(state)[:,None]))
-        if not torch.isfinite(action).all():
-            raise ValueError("模型输出异常")
-        d.ctrl[c.ctrl] = c.offset + c.scale*action[0].numpy()
+        action = driver.action(d, goal)
+        d.ctrl[c.ctrl] = c.offset + c.scale*action
         for _ in range(decimation):
             mujoco.mj_step(c.model, d)
             mujoco.mj_forward(c.model, d)
@@ -297,6 +342,7 @@ def episode_steps(c, rep, refs, decimation, lib, camera, label, start, instructi
                 forward_m=float((p[press if press is not None else -1, :2]-initial)@normal) if normal is not None else None,
                 stop_s=None if stop is None else stop*wall.DT, switch_s=None if press is None else press*wall.DT,
                 stop_xy=p[press,:2].tolist() if press is not None else None,
+                reference_stand_off_m=reach.stand_off if reach is not None else None,
                 end_xy=p[-1,:2].tolist(), target_xyz=face.tolist(),
                 peak_mm=float(travel[:, rank].max()*1000) if len(log) else 0.,
                 peak_hand_force_n=float(force[:,rank].max()) if len(log) else 0.,

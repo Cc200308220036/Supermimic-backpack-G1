@@ -38,11 +38,13 @@ def paired_inputs(model, controller):
         yield row["source"], arr, start, command, reference
 
 
-def main():
+def main(weights=None, output=OUT):
     model,c,feet = gait.scene()
     goals, phases = gait.navigation()
     inputs = list(paired_inputs(model,c))
-    for label,p in paths().items():
+    if weights is None:
+        weights = paths()
+    for label,p in weights.items():
         graph = onnx.load(str(p/"policy_velocity.onnx"))
         onnx.checker.check_model(graph)
         props = {v.key:v.value for v in graph.metadata_props}
@@ -67,8 +69,8 @@ def main():
                 tilt_deg=float(trial["tilt"].mean())))
             if i<3:
                 saved[f"reference{i}"],saved[f"clip{i}"]=ref,posture
-        np.savez_compressed(OUT/(label+"-replay.npz"), **saved)
-        write_report(OUT/(label+"-posture.json"), result)
+        np.savez_compressed(output/(label+"-replay.npz"), **saved)
+        write_report(output/(label+"-posture.json"), result)
         print(label, "导航和步态完成", flush=True)
 
 
