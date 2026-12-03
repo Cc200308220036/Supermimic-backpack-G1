@@ -210,7 +210,9 @@ class MotionCommand(CommandTerm):
     )
     self.body_quat_relative_w[:, :, 0] = 1.0
 
-    self.bin_count = int(self.motion.time_step_total // (0.2 / env.step_dt)) + 1
+    self.bin_count = int(
+      self.motion.time_step_total // (cfg.sampling_bin_seconds / env.step_dt)
+    ) + 1
     self.bin_failed_count = torch.zeros(
       self.bin_count, dtype=torch.float, device=self.device
     )
@@ -780,6 +782,7 @@ class MotionCommandCfg(CommandTermCfg):
   adaptive_uniform_ratio: float = 0.1
   adaptive_alpha: float = 0.001
   sampling_mode: Literal["adaptive", "uniform", "start", "external"] = "adaptive"
+  sampling_bin_seconds: float = 0.2
 
   @dataclass
   class VizCfg:
