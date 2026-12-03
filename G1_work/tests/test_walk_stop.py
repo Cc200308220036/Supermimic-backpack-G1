@@ -58,3 +58,40 @@ class WalkStopTest(unittest.TestCase):
         loss.sum().backward()
         self.assertTrue(any(p.grad is not None and p.grad.norm() > 0 for p in actor.encoders["velocity"].parameters()))
         self.assertTrue(all(p.grad is None for p in [*actor.decoder.parameters(), *actor.encoders["motion"].parameters()]))
+
+
+class GaitSupervisionTest(unittest.TestCase):
+    def test_cycle_requires_both_feet_to_lead(self):
+        import numpy as np
+        from training.gait_teacher import cycle_speeds
+        t = np.arange(41) * .1
+        alternate = .1 * np.sin(2 * np.pi * t)
+        speed = np.full_like(t, .30)
+        measured = cycle_speeds(alternate, speed, .1)
+        self.assertGreater(np.isfinite(measured).sum(), 20)
+        np.testing.assert_allclose(measured[np.isfinite(measured)], .30)
+        self.assertFalse(np.isfinite(cycle_speeds(np.abs(alternate), speed, .1)).any())
+
+    def test_external_action_supervision_only_updates_paired_rows(self):
+        from types import SimpleNamespace
+        from training.velocity_training import WalkStopLearner
+        actor = MultiEncoderAE(3, 2, [TaskSpec("motion", 4, None), TaskSpec("velocity", 3, None)],
+                               {"motion": .5, "velocity": .5}, hidden_dims=(8,), latent_dim=4,
+                               latent_bc_weight=.1, history_length=2)
+        actor.requires_grad_(False)
+        actor.encoders["velocity"].requires_grad_(True)
+        state = SimpleNamespace(teacher=True, actor=actor, gait_action_weight=.05, cfg=SimpleNamespace(horizon=32))
+        start = TensorDict({"sensor_window": torch.randn(8, 2, 3), "velocity_target": torch.randn(8, 3),
+                            "gait_target": torch.randn(8, 2), "gait_valid": torch.ones(8, dtype=torch.bool),
+                            "gait_phase": torch.full((8,), 2)}, batch_size=[8])
+        start["gait_valid"][-1] = False
+        loss, logs = WalkStopLearner._start_loss(state, start)
+        self.assertEqual(logs["gait_pairs_hold"], 1)
+        loss.backward()
+        self.assertTrue(any(p.grad is not None and p.grad.norm() > 0 for p in actor.encoders["velocity"].parameters()))
+        self.assertTrue(all(p.grad is None for p in actor.decoder.parameters()))
+        start["gait_target"][:6] += 100
+        start["gait_target"][-1] += 100
+        torch.testing.assert_close(WalkStopLearner._start_loss(state, start)[0], loss)
+        start["gait_valid"].zero_()
+        self.assertEqual(WalkStopLearner._start_loss(state, start)[0], 0.)

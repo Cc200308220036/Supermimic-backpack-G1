@@ -192,3 +192,27 @@ PYTHONPATH="$PWD/G1_work:$PWD/supermimic-main/src:$PWD/mjlab_research/src" \
   --cache "$run/cache" --walk-stop --velocity-fraction 0.5 \
   --velocity-encoder-lr 5e-5 --max-iterations 80000
 ```
+
+## 7. 从 50,000 轮训练参考步态速度控制
+
+本组从同一份 `iter-049999` 初始化，使用相同的 129,296 段动作、4,096 个环境、速度编码器学习率和走停指令。累计训练至 80,000 轮，保存间隔 1,000 轮，末轮目录为 `checkpoints/iter-079999`。与第 6 节对照组的训练差别是新增 `--gait-action-weight 0.05`，默认值为零。
+
+每次动作更新都使用回放中的真实外部指令起点，在相同的观测历史上比较参考分支和速度分支输出的 29 维动作。根据当前双脚的位置和速度、起步或刹停阶段、接下来 0.9 秒的指令选择直行动作窗口。恒速样本还按左右脚交替的完整步态周期筛选。候选窗口使用原速及 0.8、0.6 倍速，关节速度随播放速率调整。机器人已静止时以复位站姿为参考。配对失败的样本继续参与走停奖励训练。动作网络仅更新速度编码器。部署沿用外部三维速度指令和原有参考动作入口。
+
+动作模仿项使用 29 个动作分量的均方差，按整批起点取平均，乘以 32 步展开长度和给定权重，每次更新只在物理起点计算一次。参考速度样本继续使用原有的编码对齐项。输出目录的 `gait-windows.json` 记录各档各阶段候选数量。`training.jsonl` 中的 `Policy/gait_pairs_*` 记录每次更新实际用到的配对数，`Policy/gait_action_mse` 记录配对动作误差。
+
+```bash
+cd /home/jeir/cyw/SuperMimic_ws && \
+source G1_work/.venv/Supermimic/bin/activate && \
+run=G1_work/runs/bones-seed-backpack-ground-2cm-32000 && \
+PYTHONPATH="$PWD/G1_work:$PWD/supermimic-main/src:$PWD/mjlab_research/src" \
+"$VIRTUAL_ENV/bin/python" -u -m training.fs2_capacity paper \
+  "$run/formal-reference-gait-80000" --dataset "$run/data" \
+  --initialize-from "$run/formal-motion-velocity-50000-retry/checkpoints/iter-049999" \
+  --cache "$run/cache" --walk-stop --velocity-fraction 0.5 \
+  --velocity-encoder-lr 5e-5 --gait-action-weight 0.05 --max-iterations 80000
+```
+
+固定轮数对照使用两组的 `native/round-080000`。按相同起始站姿和指令比较各档保持段速度误差、连续停稳次数、肩部姿态、双脚承重变化和参考动作复现情况。
+
+用相同的正式批量从 50,000 轮短训至 50,320 轮后，速度编码器单参数最大变化为 0.00610，参考编码器、解码器及共享观测统计量逐值一致。原生 MuJoCo 重载完成了 12 段参考动作，连续起停达到 27/30 次停稳；50,000 轮起点为 29/30。原始站姿的 0.30 米/秒保持段实测均速为 0.192 米/秒。这次短训验证了配对监督进入更新，最终效果按累计 80,000 轮实测比较。[短训动作更新](../runs/bones-seed-backpack-ground-2cm-32000/gait-action-check-50320/training.jsonl) · [原生评测](../runs/bones-seed-backpack-ground-2cm-32000/gait-action-check-50320/native/round-050320/results.json)

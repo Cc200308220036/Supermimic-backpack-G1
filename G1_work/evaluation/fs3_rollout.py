@@ -80,7 +80,8 @@ def rollouts(runner, clips):
     recorder = env.recorder_manager.get_term("p4_terminal")
     command = runner.motion_cmd
     runner.policy_learner.actor.eval()
-    runner._representation._proprio_noise_bounds.zero_()
+    if runner.cfg.actor_obs == "proprio":
+        runner._representation._proprio_noise_bounds.zero_()
 
     starts = torch.tensor([c["start"] for c in clips], device=runner.device)
     ends = torch.tensor([c["end"] for c in clips], device=runner.device)

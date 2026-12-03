@@ -103,6 +103,37 @@ class WalkStopLearner(PaperActorCriticPolicyLearner):
         self.critic = TaskValues(critic, wm_env.representation.rep_state_dim + ctx_dim + 10, device)
         self.speed_limit = REWARD_CEILING * wm_env.representation.dt / (1 - cfg.gamma)
 
+    teacher = None
+
+    def update(self, starts):
+        if self.teacher is None:
+            return super().update(starts)
+        starts = list(starts)
+        for start in starts:
+            external = slice(3 * len(start) // 4, None)
+            target, valid, phase = self.teacher.targets(self.actor, start[external])
+            actions = torch.zeros_like(start["action"])
+            mask = torch.zeros_like(start["source"], dtype=torch.bool)
+            phases = torch.zeros_like(start["source"])
+            actions[external], mask[external], phases[external] = target, valid, phase.to(phases.dtype)
+            start.set("gait_target", actions).set("gait_valid", mask).set("gait_phase", phases)
+        return super().update(starts)
+
+    def _start_loss(self, start):
+        if self.teacher is None:
+            return super()._start_loss(start)
+        ext = start[3 * len(start) // 4:]
+        student = self.actor.forward_task("velocity", ext["sensor_window"], ext["velocity_target"])
+        error = (student - ext["gait_target"]).square().mean(-1)
+        valid = ext["gait_valid"]
+        mse = (error * valid).sum() / valid.sum().clamp_min(1)
+        # 每批只有一个真实起点；与按控制步累加的 32 步任务损失采用相同尺度。
+        loss = self.gait_action_weight * self.cfg.horizon * (error * valid).sum() / len(start)
+        logs = {"gait_action_mse": mse.detach(), "gait_action_loss": loss.detach()}
+        for p, name in enumerate(("initial", "start", "hold", "brake", "rest")):
+            logs["gait_pairs_" + name] = (valid & (ext["gait_phase"] == p)).sum().float()
+        return loss, logs
+
     def value_limit(self, obs):
         return torch.where(obs[..., -1:] > 0, self.speed_limit, self._v_max)
 
@@ -216,6 +247,12 @@ class WalkStopRunner(PaperRunner):
 
     def configure_collection(self, output, metadata):
         super().configure_collection(output, metadata)
+        options = metadata["config"]["walk_stop"]
+        if options.get("gait_action_weight", 0.):
+            from training.gait_teacher import GaitTeacher
+            self.policy_learner.teacher = GaitTeacher(self.motion_cmd)
+            self.policy_learner.gait_action_weight = options["gait_action_weight"]
+            put_json(output / "gait-windows.json", self.policy_learner.teacher.counts)
         self.speed_lr = metadata["config"]["walk_stop"]["encoder_lr"]
         self.paper_optimizers["actor"].param_groups[0]["lr"].fill_(self.speed_lr)
         self.physical_counts = torch.zeros(3, dtype=torch.long, device=self.device)

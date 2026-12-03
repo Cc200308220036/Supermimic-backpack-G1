@@ -97,7 +97,7 @@ def phase_errors(wm, states, actions, phases, contact):
     return errors, summary
 
 
-def rollout(c, ref, pose, gear, repeats, wm, trace_file=None):
+def rollout(c, ref, pose, gear, repeats, wm, trace_file=None, *, reference_action=None):
     data = c.reset(ref)
     if pose == "adjusted":
         # A two-degree bilateral knee bend, with compensating hip and ankle pitch.
@@ -121,7 +121,8 @@ def rollout(c, ref, pose, gear, repeats, wm, trace_file=None):
     torso = c.model.body("robot/torso_link").id
     fall = None
     for t, goal in enumerate(goals):
-        action = c.velocity_action(history, goal)
+        action = (c.velocity_action(history, goal) if reference_action is None
+                  else reference_action(data, history, goal))
         data.ctrl[c.ctrl] = c.offset + c.scale * action - c.bias
         for _ in range(c.layout["decimation"]):
             mujoco.mj_step(c.model, data)

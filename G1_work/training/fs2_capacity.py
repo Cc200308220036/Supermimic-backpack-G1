@@ -100,7 +100,7 @@ def reload_checkpoint(checkpoint, output, *, directed_pack=None):
 
 def run_capacity(
     output, dataset, checkpoint, live_video_path=None, *, paper=False, check=False,
-    max_iterations=None, velocity_fraction=None, walk_stop=False, velocity_encoder_lr=5e-5, velocity_check=False,
+    max_iterations=None, velocity_fraction=None, walk_stop=False, velocity_encoder_lr=5e-5, velocity_check=False, gait_action_weight=0.0,
 ):
     import torch
     from mjlab.tasks.tracking.mdp.commands import MotionLoader
@@ -221,6 +221,8 @@ def run_capacity(
             stance = (dataset.parent / "evaluation/static-hold/reference.npz").resolve(strict=True)
             config["walk_stop"] = {"standing_reference": str(stance), "encoder_lr": velocity_encoder_lr,
                                    "external_fraction_of_velocity": 0.5}
+            if gait_action_weight:
+                config["walk_stop"]["gait_action_weight"] = gait_action_weight
             budget = config["profiles"]["multi"]
             budget["save_interval"] = 1000
             if velocity_check:
@@ -267,6 +269,7 @@ def main():
     parser.add_argument("--velocity-fraction", type=float, help="Fraction of actor samples using velocity goals")
     parser.add_argument("--walk-stop", action="store_true", help="Train the velocity encoder with half external speed commands")
     parser.add_argument("--velocity-encoder-lr", type=float, default=5e-5)
+    parser.add_argument("--gait-action-weight", type=float, default=0., help="Paired reference-action loss on physical external-command samples")
     parser.add_argument("--velocity-check", action="store_true", help="Use smaller batches and 32 physical environments")
     parser.add_argument("--check", action="store_true", help="Use the paper configuration for a 48-round check")
     parser.add_argument("--directed-pack", type=Path)
@@ -275,6 +278,8 @@ def main():
     args = parser.parse_args()
     if args.walk_stop and (args.mode != "paper" or args.velocity_fraction != 0.5 or not args.initialize_from):
         parser.error("--walk-stop requires paper, --velocity-fraction 0.5 and --initialize-from")
+    if not math.isfinite(args.gait_action_weight) or args.gait_action_weight < 0 or (args.gait_action_weight and not args.walk_stop):
+        parser.error("--gait-action-weight requires a finite nonnegative weight and --walk-stop when enabled")
     if args.velocity_check and not args.walk_stop:
         parser.error("--velocity-check requires --walk-stop")
     if not math.isfinite(args.velocity_encoder_lr) or args.velocity_encoder_lr <= 0:
@@ -314,7 +319,7 @@ def main():
         run_capacity(
             output, dataset, checkpoint, video_path, paper=args.mode == "paper", check=args.check,
             max_iterations=args.max_iterations, velocity_fraction=args.velocity_fraction, walk_stop=args.walk_stop,
-            velocity_encoder_lr=args.velocity_encoder_lr, velocity_check=args.velocity_check,
+            velocity_encoder_lr=args.velocity_encoder_lr, velocity_check=args.velocity_check, gait_action_weight=args.gait_action_weight,
         )
     else:
         os.chdir(output)

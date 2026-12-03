@@ -115,15 +115,22 @@ class BpttPolicyLearner:
       obs = next_obs
     ret = ret + self._bootstrap(obs, survival, term_prob)
     loss = (-ret + aux_loss).mean()
+    start_loss, start_logs = self._start_loss(start)
+    loss = loss + start_loss
     grad_norm = _optimize_step(
       self.actor_optimizers, loss, self.actor_params, 1.0, cfg.grad_clip_value
     )
     return {
+      **start_logs,
       "return": ret.mean().detach(),
       "grad_norm": grad_norm,
       **self._fit_critic(rollout, obs),
       **getattr(self.actor, "auxiliary_stats", lambda: {})(),
     }
+
+  def _start_loss(self, start: TensorDict):
+    """Optional supervision on measured replay states, outside the imagined rollout."""
+    return 0.0, {}
 
   def _bootstrap(
     self, obs: TensorDict, survival: torch.Tensor, term_prob: torch.Tensor
