@@ -36,6 +36,19 @@ def build_optimizers(
   return [adam, torch.optim.Muon(hidden, lr=lr, adjust_lr_fn="match_rms_adamw")]
 
 
+def build_adam(module: nn.Module, lr: float, device, betas=(0.9, 0.999)):
+  cuda = torch.device(device).type == "cuda"
+  return [
+    torch.optim.Adam(
+      (p for p in module.parameters() if p.requires_grad),
+      lr=torch.tensor(lr, device=device),
+      betas=betas,
+      fused=cuda,
+      capturable=cuda,
+    )
+  ]
+
+
 def _optimize_step(
   optimizers: Sequence[torch.optim.Optimizer],
   loss: torch.Tensor,
@@ -47,6 +60,16 @@ def _optimize_step(
   for optimizer in optimizers:
     optimizer.zero_grad(set_to_none=True)
   loss.backward()
+  return step_optimizers(optimizers, params, max_norm, clip_value)
+
+
+def step_optimizers(
+  optimizers: Sequence[torch.optim.Optimizer],
+  params: Iterable[torch.Tensor] | None = None,
+  max_norm: float | None = None,
+  clip_value: float = 0.0,
+) -> torch.Tensor | None:
+  """Clip already accumulated gradients and take a single optimizer step."""
   grad_norm = None
   if params is not None and max_norm is not None:
     # Don't set error_if_nonfinite=True: it forces a per-step CPU<->GPU sync.

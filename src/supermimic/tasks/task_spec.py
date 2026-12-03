@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import torch
-from mjlab.utils.lab_api.math import quat_apply_inverse
+from mjlab.utils.lab_api.math import quat_apply_inverse, yaw_quat
 from tensordict import TensorDict
 
 from supermimic.representations import actor_goal_dim
@@ -96,6 +96,24 @@ def make_motion_task(representation: "StateRepresentation", num_goals: int) -> T
   )
 
 
+def reference_velocity(motion: MotionLoader, frames: torch.Tensor) -> torch.Tensor:
+  """Centered 25-frame command, using only frames of the current reference clip."""
+  ends = motion.motion_ends
+  clips = torch.searchsorted(ends, frames, right=True)
+  starts = torch.where(clips > 0, ends[(clips - 1).clamp_min(0)], 0)
+  offsets = torch.arange(-12, 13, device=frames.device)
+  samples = (frames[:, None] + offsets).clamp(starts[:, None], ends[clips, None] - 1)
+  return mean_heading_velocity(motion, samples)
+
+
+def mean_heading_velocity(motion: MotionLoader, samples: torch.Tensor) -> torch.Tensor:
+  """Rotate each sampled frame into its own heading, then average the command."""
+  heading = yaw_quat(motion.root_quat_w[samples])
+  linear = quat_apply_inverse(heading, motion.root_lin_vel_w[samples])
+  yaw_rate = motion.root_ang_vel_w[samples, 2:3]
+  return torch.cat((linear[..., :2], yaw_rate), dim=-1).mean(dim=1)
+
+
 def make_velocity_task(
   lin_vel_x_range: tuple[float, float],
   lin_vel_y_range: tuple[float, float],
@@ -103,6 +121,8 @@ def make_velocity_task(
   window_frames: int,
   command_noise: tuple[float, float, float],
   device: str = "cpu",
+  *,
+  velocity_distillation: bool = False,
 ) -> TaskSpec:
   """Velocity-command task: 3D body-frame ``[vx_b, vy_b, wz_b]``.
 
@@ -148,6 +168,8 @@ def make_velocity_task(
     return torch.stack([v_b[:, 0], v_b[:, 1], w_b[:, 2]], dim=-1)
 
   def extract(motion, motion_times, aux_state):
+    if velocity_distillation:
+      return reference_velocity(motion, motion_times)
     cmd = _body_frame_cmd(motion, motion_times, aux_state[:, 3:7])
     noise = (torch.rand_like(cmd) * 2 - 1) * noise_half.to(cmd.device)
     return _clamp(cmd + noise)
@@ -160,6 +182,8 @@ def make_velocity_task(
     """
     device = motion.root_lin_vel_w.device
     times = torch.arange(motion.root_lin_vel_w.shape[0], device=device)
+    if velocity_distillation:
+      return torch.cat([reference_velocity(motion, frames) for frames in times.split(16384)])
     cmd = _body_frame_cmd(motion, times, motion.root_quat_w)
     return _clamp(cmd)
 
@@ -204,6 +228,8 @@ def resolve_task_specs(
   representation: "StateRepresentation",
   num_goals: int,
   device: str = "cpu",
+  *,
+  velocity_distillation: bool = False,
 ) -> list[TaskSpec]:
   return [
     make_motion_task(representation, num_goals),
@@ -214,5 +240,6 @@ def resolve_task_specs(
       tasks.velocity.window_frames,
       tasks.velocity.command_noise,
       device,
+      velocity_distillation=velocity_distillation,
     ),
   ]

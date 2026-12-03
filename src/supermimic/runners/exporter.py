@@ -30,6 +30,7 @@ from mjlab.tasks.tracking.mdp import MotionCommand
 
 from supermimic.models import MultiEncoderAE
 from supermimic.representations import term_major_to_temporal
+from supermimic.tasks.velocity import SPEED_COORDINATES
 
 
 def _export_onnx(
@@ -80,7 +81,7 @@ class _SingleEncoderOnnx(nn.Module):
   The obs part of the input is the TERM-MAJOR ``history_length``-frame stack —
   mjlab's native layout, ``[term0_t0..tH-1, term1_t0..tH-1, ...]`` — converted
   internally to the frame-major window the decoder consumes; the encoder
-  consumes only the goal.
+  consumes the goal and, for velocity distillation, the normalized window.
   """
 
   def __init__(
@@ -90,6 +91,7 @@ class _SingleEncoderOnnx(nn.Module):
     self.obs_normalizer = actor.obs_normalizer
     self.goal_normalizer = actor.goal_normalizers[task_name]
     self.encoder = actor.encoders[task_name]
+    self.encoder_uses_history = actor.encoder_uses_history(task_name)
     self.decoder = actor.decoder
     self.history_length = actor.history_length
     self.hist_size = actor.history_length * actor.obs_dim
@@ -102,9 +104,12 @@ class _SingleEncoderOnnx(nn.Module):
       x[..., : self.hist_size], self.term_widths, self.history_length
     )
     goal = x[..., self.hist_size :]
-    history_n = self.obs_normalizer(history)
-    z = torch.tanh(self.encoder(self.goal_normalizer(goal)))
-    return self.decoder(torch.cat([z, history_n.flatten(start_dim=1)], dim=-1))
+    history_n = self.obs_normalizer(history).flatten(start_dim=1)
+    goal_n = self.goal_normalizer(goal)
+    if self.encoder_uses_history:
+      goal_n = torch.cat((goal_n, history_n), dim=-1)
+    z = torch.tanh(self.encoder(goal_n))
+    return self.decoder(torch.cat([z, history_n], dim=-1))
 
 
 _MOTION_OUTPUT_NAMES = [
@@ -259,13 +264,14 @@ def _export_velocity_replay(
   return onnx_path
 
 
-def _export_velocity(
+def export_velocity_as_onnx(
   actor: MultiEncoderAE,
   env: ManagerBasedRlEnv,
   path: str,
   run_name: str,
   filename: str,
   term_widths: list[int],
+  *, training_history: list[dict] | None = None,
 ) -> None:
   wrapper = _SingleEncoderOnnx(actor, "velocity", term_widths)
   onnx_path = _export_module(
@@ -277,18 +283,26 @@ def _export_velocity(
     filename,
   )
   metadata = get_base_metadata(env, run_name)
+  if training_history is not None:
+    import json
+    metadata["training_history"] = json.dumps(training_history, ensure_ascii=False)
   actor_terms = list(metadata["observation_names"])
   metadata["observation_names"] = actor_terms + ["command"]
   metadata["command_names"] = ["twist"]
-  metadata["observation_history_lengths"] = [actor.history_length] * len(
-    actor_terms
-  ) + [1]
+  lengths = [actor.history_length] * len(actor_terms) + [1]
+  if actor.encoder_uses_history("velocity"):
+    metadata["velocity_coordinates"] = SPEED_COORDINATES
+    metadata["observation_terms_history_length"] = lengths
+    metadata["observation_terms_scale"].append(1.0)
+    metadata["observation_terms_flatten_history_dim"].append(True)
+    metadata["observation_terms_clip"].append([float("-inf"), float("inf")])
+  metadata["observation_history_lengths"] = lengths
   attach_metadata_to_onnx(onnx_path, metadata)
 
 
 _TASK_EXPORTERS = {
   "motion": _export_motion,
-  "velocity": _export_velocity,
+  "velocity": export_velocity_as_onnx,
 }
 
 

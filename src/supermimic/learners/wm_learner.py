@@ -12,6 +12,7 @@ from tensordict import TensorDict
 from supermimic.learners.learner_utils import (
   CapturedUpdate,
   _optimize_step,
+  build_adam,
   build_optimizers,
   graph_state,
 )
@@ -52,6 +53,8 @@ class WorldModelLearner:
     representation: StateRepresentation,
     cfg: WorldModelLearnerCfg,
     device: str = "cpu",
+    *,
+    adam: bool = False,
   ) -> None:
     self.dynamics = dynamics
     self.representation = representation
@@ -59,7 +62,11 @@ class WorldModelLearner:
     self.device = device
 
     self._all_params = list(dynamics.parameters())
-    self.optimizers = build_optimizers([dynamics], self.cfg.lr, device=self.device)
+    self.optimizers = (
+      build_adam(dynamics, self.cfg.lr, device)
+      if adam
+      else build_optimizers([dynamics], self.cfg.lr, device=device)
+    )
 
     # Bryson's rule: each named channel group is weighted 1 / nominal_error^2.
     self.loss_group_weights = {
@@ -102,7 +109,12 @@ class WorldModelLearner:
     self.dynamics.train()
     for p in self._all_params:
       p.requires_grad_(True)
-    batches = torch.stack([td.select("state", "action", "sim_ctx") for td in data])
+    batches = torch.stack(
+      [
+        td.select("state", "action", "sim_ctx", "next_state", strict=False)
+        for td in data
+      ]
+    )
     return self._captured_update(batches)
 
   def _update_from(self, batches: TensorDict) -> dict[str, torch.Tensor]:
@@ -112,24 +124,24 @@ class WorldModelLearner:
       full_states = td["state"]
       actions = td["action"]
 
-      all_rep_states = self._compiled_represent(full_states)
-
-      all_aux_states = self.representation.extract_aux_state(full_states)
-      init_rep_state = all_rep_states[:, 0, :]
-      init_aux = all_aux_states[:, 0, :]
-
-      sim_ctx = td["sim_ctx"][:, 0]
+      init = full_states[:, 0]
+      init_rep_state = self._compiled_represent(init)
+      init_aux = self.representation.extract_aux_state(init)
+      targets = td.get("next_state", None)
+      if targets is None:
+        targets = full_states[:, 1:]
+        actions = actions[:, :-1]
 
       pred_rep_states, pred_aux_states = self._compiled_rollout(
-        init_rep_state, actions, init_aux, sim_ctx
+        init_rep_state, actions, init_aux, td["sim_ctx"][:, 0]
       )
 
       # 2. Vectorized Loss Calculation (always FP32, compiled for kernel fusion)
       loss_state, group_mse = self._compiled_compute_losses(
         pred_rep_states,
         pred_aux_states,
-        all_rep_states[:, 1:],
-        all_aux_states[:, 1:],
+        self._compiled_represent(targets),
+        self.representation.extract_aux_state(targets),
       )
 
       # 3. Backprop
@@ -151,16 +163,13 @@ class WorldModelLearner:
   ) -> tuple[torch.Tensor, torch.Tensor]:
     """Autoregressive rollout over the window's actions.
 
-    The prediction from the last action is never scored, so the rollout stops
-    one step short.
-
     Returns:
       (pred_rep_states, pred_aux_states), stacked on dim 1.
     """
     rep_state, aux = init_rep_state, init_aux
     pred_rep_states: list[torch.Tensor] = []
     pred_aux_states: list[torch.Tensor] = []
-    for k in range(actions.shape[1] - 1):
+    for k in range(actions.shape[1]):
       aux, rep_state = self.dynamics(rep_state, actions[:, k], aux, sim_ctx)
       pred_rep_states.append(rep_state)
       pred_aux_states.append(aux)

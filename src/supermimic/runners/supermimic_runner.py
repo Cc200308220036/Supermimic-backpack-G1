@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import json
+import math
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
+from tempfile import mkdtemp
 from typing import TYPE_CHECKING, Annotated, Literal
 
 import torch
@@ -12,6 +15,7 @@ import tyro
 import wandb
 from tensordict import TensorDict
 
+from supermimic.envs.velocity_world_model_env import VelocityWorldModelEnv
 from supermimic.envs.world_model_env import WorldModelEnv, sample_start
 from supermimic.learners.policy_learner import (
   ActorCriticPolicyLearner,
@@ -19,17 +23,27 @@ from supermimic.learners.policy_learner import (
   BpttPolicyLearner,
   BpttPolicyLearnerCfg,
 )
+from supermimic.learners.velocity_values import TaskValues, VelocityActorCritic
 from supermimic.learners.wm_learner import WorldModelLearner, WorldModelLearnerCfg
 from supermimic.models import Dynamics, MultiEncoderAE, build_mlp
 from supermimic.replay_buffer import FieldSpec, ReplayBuffer
 from supermimic.representations import StateRepresentation, create_representation
-from supermimic.runners.exporter import export_actor_as_onnx
+from supermimic.runners.exporter import export_actor_as_onnx, export_velocity_as_onnx
 from supermimic.runners.reset_sampling import ReturnSampler, ReturnSamplerCfg
+from supermimic.runners.training_history import current_stage, parent_history, write_history
 from supermimic.sim_context import SimContext
 from supermimic.tasks.task_spec import (
   TasksCfg,
   build_actor_obs_td,
   resolve_task_specs,
+)
+from supermimic.tasks.velocity import (
+  COMMAND_FIELDS,
+  COMMAND_STEPS,
+  EXTERNAL,
+  REFERENCE,
+  SPEED_COORDINATES,
+  VelocityMotionCommand,
 )
 from supermimic.utils.helpers import (
   extract_action_scale_offset,
@@ -72,6 +86,19 @@ class SuperMimicRunnerCfg:
   anchor encoder's latent on the same state. 0 disables."""
   tasks: TasksCfg = field(default_factory=TasksCfg)
   """Per-task hyperparameters."""
+  velocity_distillation: bool = False
+  """Train the reference-velocity interface and motion tracker jointly."""
+  velocity_gait_weight: float = 0.0
+  navigation_commands: bool = False
+  mixed_navigation: bool = False
+  straight_heading_weight: float = 0.0
+  parent_training_record: str | None = None
+  external_motion_manifest: str | None = None
+  external_motion_holdout: str | None = None
+  velocity_history_encoder: tyro.conf.Suppress[bool] = False
+  """Set by ten-frame velocity reward continuation; saved for actor reconstruction."""
+  velocity_history_backward_batch_size: int = 512
+  """Total motion and velocity trajectories per backward pass with the history encoder."""
   slot_mix: dict[str, float] = field(
     default_factory=lambda: {"motion": 1.0, "velocity": 0.0}
   )
@@ -184,12 +211,17 @@ def build_actor(
   return MultiEncoderAE(
     obs_dim=obs_dim,
     action_dim=wm.num_actions,
-    task_specs=resolve_task_specs(cfg.tasks, representation, wm.num_goals, device),
+    task_specs=resolve_task_specs(
+      cfg.tasks, representation, wm.num_goals, device,
+      velocity_distillation=cfg.velocity_distillation or cfg.velocity_history_encoder,
+    ),
     slot_mix=cfg.slot_mix,
     latent_dim=cfg.latent_dim,
     hidden_dims=cfg.actor_hidden_dims,
     latent_bc_weight=cfg.latent_bc_weight,
     history_length=cfg.history_length,
+    velocity_distillation=cfg.velocity_distillation,
+    velocity_history_encoder=cfg.velocity_history_encoder,
   ).to(device)
 
 
@@ -229,6 +261,7 @@ class SuperMimicRunner:
   """
 
   cfg: SuperMimicRunnerCfg
+  _initialize_from: Path | None = None
 
   def __init__(
     self,
@@ -237,21 +270,100 @@ class SuperMimicRunner:
     task_id: str,
     registry_name: str | None = None,
     device: str = "cuda:0",
+    initialize_from: str | None = None,
   ):
     self.env = env
     self.cfg = cfg
     self.task_id = task_id
     self.registry_name = registry_name
     self.device = device
+    if cfg.velocity_distillation:
+      self._validate_distillation(initialize_from)
+    if initialize_from is not None:
+      self._initialize_from = Path(initialize_from).expanduser().resolve(strict=True)
+      self._validate_continuation()
+      self._motion_probe = None
+      self._verified_first_update = False
+      self._source_counts = torch.zeros(2, dtype=torch.long, device=device)
 
     self._init_common()
     self._init_policy()
+    self.external_matcher = None
+    if cfg.external_motion_manifest:
+      from supermimic.tasks.external_motion import ExternalMotionMatcher
+
+      self.external_matcher = ExternalMotionMatcher(
+        self.motion_cmd, env.unwrapped.sim.mj_model, cfg.external_motion_manifest,
+        cfg.external_motion_holdout, cfg.policy.horizon, env.unwrapped.cfg.seed,
+      )
 
     self.logger = Logger(
       run_name=cfg.run_name,
       num_envs=env.num_envs,
       max_episode_length=env.max_episode_length,
       device=device,
+    )
+
+  def _validate_continuation(self) -> None:
+    cmd = self.env.unwrapped.command_manager.get_term("motion")
+    if not isinstance(cmd, VelocityMotionCommand) or self.cfg.wandb_run_path:
+      raise ValueError(
+        "Velocity continuation requires a local motion index and checkpoint"
+      )
+    cfg = self.cfg
+    layout = (cfg.actor_obs, cfg.history_length)
+    if cfg.representation != "gencoord" or layout not in {("rep_state", 1), ("proprio", 10)}:
+      raise ValueError("Velocity continuation expects rep_state/1 or proprio/10 on gencoord")
+    cfg.velocity_history_encoder = layout == ("proprio", 10)
+    self._initial_step = 140000  # Original single-frame initialization predates metadata.
+    self._restore_velocity_value = False
+    metadata_file = self._initialize_from / "metadata.json"
+    if cfg.velocity_history_encoder or metadata_file.is_file():
+      metadata = json.loads(metadata_file.read_text())
+      if metadata["velocity_coordinates"] != SPEED_COORDINATES:
+        raise ValueError("Checkpoint velocity coordinates differ from the training commands")
+      if cfg.velocity_history_encoder:
+        source = metadata["runner"]
+        if (source["actor_obs"], source["history_length"]) != layout or not (
+          source["velocity_distillation"] or source.get("velocity_history_encoder")
+        ):
+          raise ValueError("Expected a ten-frame checkpoint with a history-conditioned velocity encoder")
+      distill = metadata.get("training_mode") == "velocity_distillation"
+      self._initial_step = metadata["initial_step"] + metadata[
+        "training_steps" if distill else "continuation_steps"
+      ]
+      self._restore_velocity_value = not distill
+    if cfg.slot_mix != {"motion": 0.5, "velocity": 0.5}:
+      raise ValueError("Velocity continuation requires equal motion and velocity slots")
+    if self.env.num_envs % 2 or cfg.policy.batch_size % 2:
+      raise ValueError(
+        "Velocity continuation requires even environment and policy batch sizes"
+      )
+    if not isinstance(cfg.policy, ActorCriticPolicyLearnerCfg):
+      raise ValueError("Velocity continuation requires an actor-critic learner")
+    if not 0 < cfg.policy.horizon <= COMMAND_STEPS:
+      raise ValueError("Velocity rollout must fit the current and next command periods")
+    if not math.isclose(self.env.unwrapped.step_dt, 0.02):
+      raise ValueError("Velocity continuation requires a 20 ms control step")
+
+  def _validate_distillation(self, initialize_from: str | None) -> None:
+    cfg = self.cfg
+    if initialize_from is not None or cfg.wandb_run_path is not None:
+      raise ValueError("Velocity distillation initializes a new run")
+    if (cfg.representation, cfg.actor_obs, cfg.history_length) != ("gencoord", "proprio", 10):
+      raise ValueError("Velocity distillation uses generalized coordinates and ten proprioceptive frames")
+    if cfg.slot_mix != {"motion": 0.5, "velocity": 0.5} or cfg.latent_bc_weight != 0:
+      raise ValueError("Velocity distillation uses equal task slots and zero latent alignment weight")
+    if not isinstance(cfg.policy, ActorCriticPolicyLearnerCfg):
+      raise ValueError("Velocity distillation requires an actor-critic learner")
+    if self.env.num_envs % 2 or cfg.policy.batch_size % 2:
+      raise ValueError("Velocity distillation requires even environment and policy batch sizes")
+    if not math.isclose(self.env.unwrapped.step_dt, 0.02):
+      raise ValueError("Velocity distillation requires a 20 ms control step")
+
+  def _load_initial(self, name: str):
+    return torch.load(
+      self._initialize_from / name, map_location=self.device, weights_only=True
     )
 
   def _init_common(self) -> None:
@@ -263,7 +375,15 @@ class SuperMimicRunner:
     self._num_goals = wm.num_goals
     self._num_actions = wm.num_actions
 
-    if self.cfg.wandb_run_path is not None:
+    if self._initialize_from is not None:
+      bundle = self._load_initial("world_model.pt")
+      for name in ("action_scale", "action_offset"):
+        expected = getattr(wm.dynamics, name, None)
+        stored = bundle["dynamics"].get(name)
+        if expected is not None and stored is not None:
+          torch.testing.assert_close(stored, expected, rtol=0, atol=0)
+      wm.load_bundle(bundle)
+    elif self.cfg.wandb_run_path is not None:
       load_wandb_checkpoint(self.cfg.wandb_run_path, wm, self.device)
 
     self.action_manager = self.env.unwrapped.action_manager
@@ -277,7 +397,11 @@ class SuperMimicRunner:
       device=self.device,
     )
     self.world_model_learner = WorldModelLearner(
-      self._dynamics, self._representation, self.cfg.wm, device=self.device
+      self._dynamics,
+      self._representation,
+      self.cfg.wm,
+      device=self.device,
+      adam=self._initialize_from is not None or self.cfg.velocity_distillation,
     )
 
     self._pending_norm_updates: list[tuple] = []
@@ -334,6 +458,14 @@ class SuperMimicRunner:
         self._representation.proprio_obs_dim(self._num_actions)
       )
     schema["sim_ctx"] = FieldSpec(self._sim_context.output_dim)
+    if self._initialize_from is not None:
+      schema.update(COMMAND_FIELDS)
+      if self.cfg.mixed_navigation:
+        schema["velocity_period"] = FieldSpec(dtype=torch.long)
+      if self.cfg.straight_heading_weight:
+        schema["straight_count"] = FieldSpec(dtype=torch.long)
+        schema["straight_origin"] = FieldSpec(2)
+      schema["next_state"] = FieldSpec(self._representation.full_state_dim)
     return schema
 
   def _step_and_store(
@@ -368,6 +500,10 @@ class SuperMimicRunner:
       "truncated": truncated,
       **extra_fields,
     }
+    if self._initialize_from is not None:
+      fields["next_state"] = torch.where(
+        dones.bool()[:, None], motion_cmd.post_state, next_obs["full_state"]
+      )
     self.replay_buffer.insert(TensorDict(fields, batch_size=[self.env.num_envs]))
 
     self._pending_norm_updates.append(
@@ -388,7 +524,10 @@ class SuperMimicRunner:
     """Create and return a timestamped log directory."""
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     log_dir = Path("logs", self.task_id, timestamp)
-    log_dir.mkdir(parents=True, exist_ok=True)
+    try:
+      log_dir.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+      log_dir = Path(mkdtemp(prefix=timestamp + "_", dir=log_dir.parent))
     print(f"[INFO] Logging to {log_dir}")
     return log_dir
 
@@ -447,13 +586,36 @@ class SuperMimicRunner:
 
     policy_cfg = self.cfg.policy
 
-    self.wm_env = WorldModelEnv(
+    world_env = WorldModelEnv
+    if self._initialize_from is not None:
+      actor.load_state_dict(self._load_initial("actor.pt"))
+      if not self.cfg.velocity_history_encoder:
+        actor.requires_grad_(False)
+        actor.encoders["velocity"].requires_grad_(True)
+      critic.load_state_dict(self._load_initial("critic.pt"))
+      world_env = VelocityWorldModelEnv
+    if self._initialize_from is not None or self.cfg.velocity_distillation:
+      critic = TaskValues(
+        critic,
+        self._representation.rep_state_dim,
+        self._sim_context.output_dim,
+        self.cfg.critic_hidden_dims,
+        self.device,
+      )
+      if self._initialize_from is not None and self._restore_velocity_value:
+        critic.velocity.load_state_dict(self._load_initial("velocity_critic.pt"))
+
+    self.wm_env = world_env(
       dynamics=self._dynamics,
       representation=self._representation,
       env=self.env,
-      task_specs=self._active_task_specs,
+      task_specs=self._active_task_specs
+      if world_env is WorldModelEnv
+      else self._active_task_specs[:1],
       history_length=self.cfg.history_length,
       termination_softness=self.cfg.termination_softness,
+      velocity_distillation=self.cfg.velocity_distillation,
+      sim_context=self._sim_context if actor.encoder_uses_history("velocity") else None,
     )
     if torch.cuda.is_available():
       self.wm_env.step = torch.compile(self.wm_env.step)
@@ -461,7 +623,21 @@ class SuperMimicRunner:
 
     self._configure_reset_sampling()
 
-    if isinstance(policy_cfg, ActorCriticPolicyLearnerCfg):
+    if self._initialize_from is not None or self.cfg.velocity_distillation:
+      self.policy_learner = VelocityActorCritic(
+        actor,
+        critic,
+        self.wm_env,
+        policy_cfg,
+        device=self.device,
+        adam=True,
+      )
+      if actor.encoder_uses_history("velocity"):
+        size = self.cfg.velocity_history_backward_batch_size
+        if size < 2 or size % 2:
+          raise ValueError("Velocity history backward batch size must be positive and even")
+        self.policy_learner.max_rows_per_task_backward = size // 2
+    elif isinstance(policy_cfg, ActorCriticPolicyLearnerCfg):
       self.policy_learner = ActorCriticPolicyLearner(
         actor, critic, self.wm_env, policy_cfg, device=self.device
       )
@@ -489,8 +665,14 @@ class SuperMimicRunner:
     goals = {
       ts.name: ts.extract_training_goal(self.motion, motion_times, aux_state)
       for ts in self._active_task_specs
+      if self._initialize_from is None or ts.name == "motion"
     }
-    return build_actor_obs_td(goals, self._collection_history(sensor))
+    obs = build_actor_obs_td(goals, self._collection_history(sensor))
+    if self._initialize_from is not None:
+      return self.motion_cmd.apply_velocity(
+        obs, self._representation.compute_wm_goal, aux_state
+      )
+    return obs
 
   def _configure_reset_sampling(self) -> None:
     self._sampler: ReturnSampler | None = None
@@ -511,7 +693,11 @@ class SuperMimicRunner:
       cfg=self.cfg.return_sampler,
       bin_count=self.motion_cmd.bin_count,
       frame_count=self.motion.time_step_total,
-      num_envs=self.env.num_envs,
+      num_envs=(
+        self.motion_cmd.motion_count
+        if self._initialize_from is not None
+        else self.env.num_envs
+      ),
       max_step_reward=self.wm_env.max_step_reward,
       device=self.device,
     )
@@ -535,6 +721,19 @@ class SuperMimicRunner:
       actions = self.policy_learner.actor(actor_td)
 
       extra_fields = {"sim_ctx": sim_ctx}
+      if self._initialize_from is not None:
+        self._record_motion_probe(actor_td, actions)
+      if self._initialize_from is not None or self.cfg.velocity_distillation:
+        actions = actions + 0.1 * torch.randn_like(actions)
+      if self._initialize_from is not None:
+        extra_fields.update(self.motion_cmd.replay_fields())
+        source = extra_fields["velocity_source"][:, 0]
+        if self.cfg.mixed_navigation:
+          nav = self.motion_cmd.navigation
+          nav.external_steps.scatter_add_(0, nav.family, (source[self.motion_cmd.motion_count:] == EXTERNAL).long())
+        self._source_counts += torch.stack(
+          ((source == REFERENCE).sum(), (source == EXTERNAL).sum())
+        )
       if self._stores_actor_obs:
         extra_fields["actor_obs"] = sim_actor_obs
 
@@ -553,12 +752,15 @@ class SuperMimicRunner:
         manager = self.env.unwrapped.termination_manager
         truncated = manager.time_outs.to(self.device, torch.bool)
         clip_end = manager.get_term("motion_end").to(self.device, torch.bool)
+        motion_rows = slice(
+          self.motion_cmd.motion_count if self._initialize_from is not None else None
+        )
         weights = self._sampler.record(
-          motion_times,
-          rewards,
-          terminated.to(self.device, torch.bool) & ~truncated,
-          clip_end,
-          truncated & ~clip_end,
+          motion_times[motion_rows],
+          rewards[motion_rows],
+          (terminated.to(self.device, torch.bool) & ~truncated)[motion_rows],
+          clip_end[motion_rows],
+          (truncated & ~clip_end)[motion_rows],
         )
         if weights is not None:
           self.motion_cmd.set_sampling_distribution(weights)
@@ -568,11 +770,141 @@ class SuperMimicRunner:
 
   def _update_actor_normalization(self, actor_inputs: tuple[TensorDict, ...]) -> None:
     self.policy_learner.actor.train()
+    if self._initialize_from is not None and not self.cfg.velocity_history_encoder:
+      speed = slice(self.motion_cmd.motion_count, None)
+      normalizer = self.policy_learner.actor.goal_normalizers["velocity"]
+      for actor_td in actor_inputs:
+        normalizer.update(actor_td["goal_velocity"][speed])
+      return
     for actor_td in actor_inputs:
       self.policy_learner.actor.update_normalization(actor_td)
 
+  def _record_motion_probe(self, inputs: TensorDict, actions: torch.Tensor) -> None:
+    if self._motion_probe is None and not self._verified_first_update:
+      speed_parameters = self.policy_learner.actor.encoders["velocity"].parameters()
+      self._motion_probe = (
+        inputs.clone(),
+        actions[: self.motion_cmd.motion_count].clone(),
+        [param.detach().clone() for param in speed_parameters],
+      )
+
+  @torch.no_grad()
+  def _verify_first_update(self) -> None:
+    if self._verified_first_update:
+      return
+    inputs, expected, initial = self._motion_probe
+    actor = self.policy_learner.actor
+    if not self.cfg.velocity_history_encoder:
+      actual = actor(inputs)[: self.motion_cmd.motion_count]
+      torch.testing.assert_close(actual, expected, atol=0, rtol=0)
+    current = list(actor.encoders["velocity"].parameters())
+    if not all(torch.isfinite(param).all().item() for param in current):
+      raise RuntimeError("Non-finite velocity encoder parameters after first update")
+    if all(torch.equal(old, new) for old, new in zip(initial, current, strict=True)):
+      raise RuntimeError("Velocity encoder did not update")
+    self._motion_probe = None
+    self._verified_first_update = True
+    print("[INFO] First velocity encoder update verified")
+
+  def _policy_start(self) -> TensorDict:
+    batch = self.cfg.policy.batch_size
+    if self._initialize_from is None and not self.cfg.velocity_distillation:
+      return sample_start(self.replay_buffer, self.cfg.history_length, batch)
+    half = batch // 2
+    num_motion = self.env.num_envs // 2
+    indices = torch.randint(num_motion, (batch,), device=self.device)
+    indices[half:] += num_motion
+    start = sample_start(self.replay_buffer, self.cfg.history_length, batch, indices)
+    if self.cfg.velocity_distillation:
+      start["distillation_velocity"] = indices >= num_motion
+    if self.external_matcher is not None:
+      self.external_matcher.attach(start)
+    return start
+
+  def _update_paper_lr(self, step: int) -> None:
+    phase = min(step / 250_000, 1.0)
+    multiplier = 0.03 + 0.97 * (1 + math.cos(math.pi * phase)) / 2
+    optimizers = (
+      (self.cfg.wm.lr, self.world_model_learner.optimizers),
+      (self.cfg.policy.lr, self.policy_learner.actor_optimizers),
+      (self.cfg.policy.lr, self.policy_learner.critic_optimizers),
+    )
+    for initial, group in optimizers:
+      for optimizer in group:
+        for params in optimizer.param_groups:
+          params["lr"].fill_(initial * multiplier)
+
+  def _save_velocity_checkpoint(self, log_dir: Path, step: int, updates: int) -> None:
+    root = log_dir / "checkpoints"
+    root.mkdir(exist_ok=True)
+    final = root / f"step-{step:06d}"
+    write_dir = root / f"step-{step:06d}.pending"
+    write_dir.mkdir()
+    torch.save(self._wm.bundle(), write_dir / "world_model.pt")
+    torch.save(self.policy_learner.actor.state_dict(), write_dir / "actor.pt")
+    critic = self.policy_learner.critic
+    torch.save(critic.motion.state_dict(), write_dir / "critic.pt")
+    torch.save(critic.velocity.state_dict(), write_dir / "velocity_critic.pt")
+    distill = self.cfg.velocity_distillation
+    reference, external = (
+      (step * (self.env.num_envs // 2), 0) if distill else self._source_counts.tolist()
+    )
+    count = reference + external
+    metadata = {
+      "initial_step": 0 if distill else self._initial_step,
+      ("training_steps" if distill else "continuation_steps"): step,
+      "physical_control_steps": step * self.env.num_envs,
+      "updates": {
+        "world_model": updates,
+        "motion_critic": updates,
+        "velocity_critic": updates,
+        "velocity_encoder": updates,
+      },
+      "source_counts": {"reference": reference, "external": external},
+      "source_fractions": {
+        "reference": reference / count,
+        "external": external / count,
+      },
+      "velocity_coordinates": SPEED_COORDINATES,
+    }
+    if distill or self.cfg.velocity_history_encoder:
+      metadata["training_mode"] = "velocity_distillation" if distill else "velocity_reward"
+      metadata["runner"] = asdict(self.cfg)
+    stage = dict(self._current_stage, steps=step, total_steps=metadata["initial_step"]+step,
+                 checkpoint=str(final.resolve()))
+    history = [*self._parent_history, stage]
+    metadata["training_history"] = history
+    write_history(write_dir / "训练历程.md", history)
+    if self.cfg.velocity_history_encoder:
+      metadata["initialize_from"] = str(self._initialize_from)
+      if self.external_matcher is not None:
+        metadata["external_motion_matches"] = self.external_matcher.report()
+      if self.cfg.mixed_navigation:
+        metadata["external_command_steps"] = dict(zip(
+          ("walk_stop", "combined", "long_straight"), self.motion_cmd.navigation.external_steps.tolist(), strict=True
+        ))
+      if self.cfg.velocity_gait_weight:
+        metadata["gait_targets"] = self.motion_cmd.cfg.gait_targets
+        metadata["gait_matched_physical_steps"] = self.motion_cmd.gait.physical_matches.item()
+      if self.cfg.straight_heading_weight:
+        metadata["straight_heading_physical_windows"] = self.motion_cmd.heading_windows.item()
+      export_velocity_as_onnx(
+        self.policy_learner.actor, self.env.unwrapped, str(write_dir),
+        self.cfg.run_name or self.task_id, "policy_velocity.onnx",
+        self._representation.proprio_term_widths(self._num_actions),
+        training_history=history,
+      )
+    (write_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    write_dir.rename(final)
+    print(f"[INFO] Saved velocity checkpoint: {final}")
+
   def run(self) -> None:
     log_dir = self._create_log_dir()
+    if self._initialize_from is not None or self.cfg.velocity_distillation:
+      self._parent_history = parent_history(self._initialize_from, self.cfg.parent_training_record)
+      self._current_stage = current_stage(asdict(self.cfg), self._initialize_from,
+                                          getattr(self, "_initial_step", 0), log_dir)
+      write_history(log_dir / "本次启动.md", [*self._parent_history,self._current_stage])
     self._init_wandb(log_dir)
 
     self.env.reset()
@@ -594,6 +926,9 @@ class SuperMimicRunner:
     policy_learn_time = 0.0
     loss_dict: dict[str, torch.Tensor] = {}
     log_count = 0
+    velocity_updates = 0
+    paper_velocity_run = self._initialize_from is not None or self.cfg.velocity_distillation
+    model_window = self.cfg.wm.horizon + int(self.cfg.velocity_distillation)
     uploader = ThreadPoolExecutor(max_workers=1)
     upload: Future | None = None
 
@@ -601,19 +936,16 @@ class SuperMimicRunner:
       num_collected_steps += self.step()
 
       for _ in range(should_train(step)):
-        if self.replay_buffer.num_transitions < self.cfg.wm.horizon:
+        if self.replay_buffer.num_transitions < model_window:
           continue
 
         data = (
-          self.replay_buffer.sample(self.cfg.wm.horizon, self.cfg.wm.batch_size)
+          self.replay_buffer.sample(model_window, self.cfg.wm.batch_size)
           for _ in range(self.cfg.wm.num_batches)
         )
-        starts = (
-          sample_start(
-            self.replay_buffer, self.cfg.history_length, self.cfg.policy.batch_size
-          )
-          for _ in range(self.cfg.policy.num_batches)
-        )
+        starts = (self._policy_start() for _ in range(self.cfg.policy.num_batches))
+        if paper_velocity_run:
+          self._update_paper_lr(step)
 
         start_wm_time = time.time()
         wm_logs = self.world_model_learner.update(data)
@@ -622,6 +954,12 @@ class SuperMimicRunner:
         start_policy_time = time.time()
         policy_logs = self.policy_learner.update(starts)
         policy_learn_time += time.time() - start_policy_time
+        if paper_velocity_run:
+          velocity_updates += 1
+          if self.external_matcher is not None and (velocity_updates == 1 or velocity_updates % 100 == 0):
+            print(f"[INFO] External motion update {velocity_updates}: {json.dumps(self.external_matcher.report())}", flush=True)
+        if self._initialize_from is not None:
+          self._verify_first_update()
 
         loss_dict.update(wm_logs)
         loss_dict.update(policy_logs)
@@ -646,6 +984,15 @@ class SuperMimicRunner:
         wm_learn_time = 0
         policy_learn_time = 0
         num_collected_steps = 0
+
+      if paper_velocity_run:
+        completed = step + 1
+        if (
+          completed % self.cfg.save_interval == 0
+          or completed == self.cfg.max_iterations
+        ):
+          self._save_velocity_checkpoint(log_dir, completed, velocity_updates)
+        continue
 
       if step % self.cfg.save_interval == 0:
         assert wandb.run is not None  # _init_wandb ran before the loop

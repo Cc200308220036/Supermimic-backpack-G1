@@ -13,6 +13,7 @@ from supermimic.envs.world_model_env import WorldModelEnv
 from supermimic.learners.learner_utils import (
   CapturedUpdate,
   _optimize_step,
+  build_adam,
   build_optimizers,
   graph_state,
 )
@@ -67,13 +68,18 @@ class BpttPolicyLearner:
     wm_env: WorldModelEnv,
     cfg: BpttPolicyLearnerCfg,
     device: str = "cpu",
+    *,
+    adam: bool = False,
   ):
     self.actor = policy
     self.wm_env = wm_env
     self.cfg = cfg
-    self.actor_params = list(self.actor.parameters())
-    self.actor_optimizers = build_optimizers(
-      [self.actor], self.cfg.lr, betas=(0.9, self.cfg.beta2), device=device
+    self.actor_params = [p for p in self.actor.parameters() if p.requires_grad]
+    betas = (0.9, self.cfg.beta2)
+    self.actor_optimizers = (
+      build_adam(self.actor, self.cfg.lr, device, betas)
+      if adam
+      else build_optimizers([self.actor], self.cfg.lr, betas, device)
     )
     self._rollout_actor = (
       torch.compile(self.actor) if torch.device(device).type == "cuda" else self.actor
@@ -85,7 +91,10 @@ class BpttPolicyLearner:
     for module in (self.wm_env.dynamics, self.wm_env.representation):
       module.eval()
       module.requires_grad_(False)
-    return self._captured_update(torch.stack(list(starts)))
+    return self._update_batches(torch.stack(list(starts)))
+
+  def _update_batches(self, starts: TensorDict) -> dict[str, torch.Tensor]:
+    return self._captured_update(starts)
 
   def _update_from(self, starts: TensorDict) -> dict[str, torch.Tensor]:
     totals: dict[str, torch.Tensor] = {}
@@ -96,8 +105,9 @@ class BpttPolicyLearner:
     reward = totals.pop("return") / self.cfg.horizon / n / self.wm_env.representation.dt
     return {"Policy/reward": reward} | {f"Policy/{k}": v / n for k, v in totals.items()}
 
-  def _train_batch(self, start: TensorDict) -> dict[str, torch.Tensor]:
-    """Imagine one rollout from ``start`` and take one actor step on its return."""
+  def _rollout_loss(
+    self, start: TensorDict
+  ) -> tuple[torch.Tensor, torch.Tensor, list[TensorDict], TensorDict]:
     cfg = self.cfg
     obs = self.wm_env.reset(start)
     ret, aux_loss, survival = 0.0, 0.0, 1.0
@@ -114,9 +124,12 @@ class BpttPolicyLearner:
         survival = survival * (1 - term_prob)
       obs = next_obs
     ret = ret + self._bootstrap(obs, survival, term_prob)
-    loss = (-ret + aux_loss).mean()
+    return ret, (-ret + aux_loss).mean(), rollout, obs
+
+  def _train_batch(self, start: TensorDict) -> dict[str, torch.Tensor]:
+    ret, loss, rollout, obs = self._rollout_loss(start)
     grad_norm = _optimize_step(
-      self.actor_optimizers, loss, self.actor_params, 1.0, cfg.grad_clip_value
+      self.actor_optimizers, loss, self.actor_params, 1.0, self.cfg.grad_clip_value
     )
     return {
       "return": ret.mean().detach(),
@@ -156,27 +169,42 @@ class ActorCriticPolicyLearner(BpttPolicyLearner):
     wm_env: WorldModelEnv,
     cfg: ActorCriticPolicyLearnerCfg,
     device: str = "cpu",
+    *,
+    adam: bool = False,
   ):
-    super().__init__(policy, wm_env, cfg, device)
+    super().__init__(policy, wm_env, cfg, device, adam=adam)
     self.critic = critic
-    self.critic_optimizers = build_optimizers([critic], self.cfg.lr, device=device)
+    self._shuffle_each_epoch = adam
+    self.critic_optimizers = (
+      build_adam(critic, self.cfg.lr, device)
+      if adam
+      else build_optimizers([critic], self.cfg.lr, device=device)
+    )
     self._v_max = self.wm_env.max_step_reward / (1 - self.cfg.gamma)
 
   def _bootstrap(
     self, obs: TensorDict, survival: torch.Tensor, term_prob: torch.Tensor
   ) -> torch.Tensor:
     self.critic.requires_grad_(False)
-    value = self.critic(obs["critic"]).clamp(max=self._v_max).squeeze(-1)
+    critic_obs = obs["critic"]
+    value = self.critic(critic_obs).clamp(max=self._value_limit(critic_obs)).squeeze(-1)
     alive = survival if self.cfg.survival_masking else 1.0 - term_prob
     return self.cfg.gamma**self.cfg.horizon * value * alive
+
+  def _value_limit(self, obs: torch.Tensor) -> float | torch.Tensor:
+    return self._v_max
 
   def _fit_critic(
     self, rollout: list[TensorDict], last_obs: TensorDict
   ) -> dict[str, torch.Tensor]:
-    steps = torch.stack(rollout)
+    return self._fit_values(torch.stack(rollout), last_obs["critic"])
+
+  def _fit_values(
+    self, steps: TensorDict, last_critic_input: torch.Tensor
+  ) -> dict[str, torch.Tensor]:
     with torch.no_grad():
       values = self.critic(steps["critic"])
-      last_value = self.critic(last_obs["critic"])
+      last_value = self.critic(last_critic_input)
     returns = gae_returns(
       values,
       last_value,
@@ -184,12 +212,14 @@ class ActorCriticPolicyLearner(BpttPolicyLearner):
       steps["done"].unsqueeze(-1),
       self.cfg.gamma,
       self.cfg.lam,
-    ).clamp(max=self._v_max)
+    ).clamp(max=self._value_limit(steps["critic"]))
     obs, returns = steps["critic"].flatten(0, 1), returns.flatten(0, 1)
     perm = torch.randperm(len(returns) // 4 * 4, device=returns.device)
     self.critic.requires_grad_(True)
     losses = []
-    for _ in range(5):
+    for epoch in range(5):
+      if epoch and self._shuffle_each_epoch:
+        perm = torch.randperm(len(perm), device=returns.device)
       for idx in perm.view(4, -1):
         loss = (returns[idx] - self.critic(obs[idx])).pow(2).mean()
         _optimize_step(

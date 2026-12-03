@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass
+from functools import partial
+from pathlib import Path
 
 import mjlab.tasks  # noqa: F401
+import mujoco
 import tyro
 from mjlab.envs import ManagerBasedRlEnvCfg
 from mjlab.tasks.registry import list_tasks, load_env_cfg
@@ -17,6 +21,7 @@ from supermimic.scripts.train_utils import (
   download_registry_motions,
   setup_device,
 )
+from supermimic.tasks.velocity import configure_velocity_env
 
 
 @dataclass
@@ -29,6 +34,10 @@ class TrainConfig:
   device: str | None = None
   registry_name: str | None = "supermimic/wandb-registry-motions/lafan_run1_subject5"
   motion_file: str | None = None
+  robot_xml: str | None = None
+  initialize_from: str | None = None
+  velocity_reference_index: str | None = None
+  velocity_gait_targets: str | None = None
 
   @staticmethod
   def from_task(task_id: str) -> "TrainConfig":
@@ -81,6 +90,46 @@ def main() -> None:
   args.env.commands["motion"].sampling_mode = (
     "external" if args.runner.sampling_mode == "return" else args.runner.sampling_mode
   )
+  if args.runner.velocity_distillation:
+    args.env.commands["motion"].sampling_bin_seconds = 1.0
+
+  if args.robot_xml:
+    xml = Path(args.robot_xml).expanduser().resolve(strict=True)
+    args.env.scene.entities["robot"].spec_fn = partial(
+      mujoco.MjSpec.from_file, str(xml)
+    )
+  if (args.initialize_from is None) != (args.velocity_reference_index is None):
+    raise ValueError("Use --initialize-from and --velocity-reference-index together")
+  weight = args.runner.velocity_gait_weight
+  heading = args.runner.straight_heading_weight
+  if not math.isfinite(heading) or heading < 0 or (heading and not args.runner.mixed_navigation):
+    raise ValueError("Straight-heading weight must be finite, nonnegative and used with mixed navigation")
+  if args.runner.mixed_navigation and not args.runner.navigation_commands:
+    raise ValueError("Mixed navigation requires scheduled navigation commands")
+  if bool(args.runner.external_motion_manifest) != bool(args.runner.external_motion_holdout):
+    raise ValueError("External motion matching needs a source manifest and holdout list")
+  if args.runner.external_motion_manifest and not (
+    args.runner.navigation_commands and args.runner.latent_bc_weight > 0
+  ):
+    raise ValueError("External motion matching requires navigation commands and latent alignment")
+  if args.runner.navigation_commands and not (
+    args.velocity_reference_index and args.runner.actor_obs == "proprio" and args.runner.history_length == 10
+    and args.env.seed is not None and args.runner.max_iterations > 0
+  ):
+    raise ValueError("Navigation commands require seeded ten-frame velocity continuation")
+  if not math.isfinite(weight) or weight < 0:
+    raise ValueError("Velocity gait weight must be finite and nonnegative")
+  if weight and not (args.velocity_reference_index and args.velocity_gait_targets and args.runner.history_length == 10):
+    raise ValueError("Gait supervision requires ten-frame velocity continuation and gait targets")
+  if args.velocity_reference_index:
+    reference = Path(args.velocity_reference_index).expanduser().resolve(strict=True)
+    configure_velocity_env(
+      args.env, str(reference), per_frame_heading=args.runner.history_length == 10,
+      gait_targets=args.velocity_gait_targets, gait_weight=weight,
+      navigation_steps=args.runner.max_iterations if args.runner.navigation_commands else 0,
+      mixed_navigation=args.runner.mixed_navigation,
+      straight_heading_weight=heading,
+    )
 
   env = create_env(args.env, args.num_envs, device)
 
@@ -91,6 +140,7 @@ def main() -> None:
     task_id=chosen_task,
     registry_name=args.registry_name,
     device=device,
+    initialize_from=args.initialize_from,
   )
 
   runner.run()

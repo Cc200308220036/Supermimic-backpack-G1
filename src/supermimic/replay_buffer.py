@@ -52,7 +52,11 @@ class ReplayBuffer:
     self.num_transitions = min(self.buffer_size, self.num_transitions + 1)
 
   def sample_causal(
-    self, sequence_length: int, batch_size: int
+    self,
+    sequence_length: int,
+    batch_size: int,
+    *,
+    env_indices: torch.Tensor | None = None,
   ) -> tuple[TensorDict, torch.Tensor]:
     """Sample a window of ``L`` frames ENDING at a uniformly-drawn filled frame.
 
@@ -74,7 +78,7 @@ class ReplayBuffer:
     if n < 1:
       raise RuntimeError("sample_causal on empty buffer")
     base = self._step if n == T else 0
-    env_idx = torch.randint(E, (B,), device=dev)
+    env_idx = env_indices if env_indices is not None else torch.randint(E, (B,), device=dev)
     current_age = torch.randint(n, (B,), device=dev)
     ages = current_age[:, None] + (
       torch.arange(L, device=dev) - (L - 1)
@@ -93,7 +97,13 @@ class ReplayBuffer:
     slot = (base + torch.where(reachable, ages, first_age)) % T
     return self._storage[env_idx[:, None], slot], ~reachable
 
-  def sample(self, sequence_length: int, batch_size: int) -> TensorDict:
+  def sample(
+    self,
+    sequence_length: int,
+    batch_size: int,
+    *,
+    env_indices: torch.Tensor | None = None,
+  ) -> TensorDict:
     L, B, E, T = sequence_length, batch_size, self.num_envs, self.buffer_size
     dev, n = self.device, self.num_transitions
     if L > T:
@@ -101,6 +111,14 @@ class ReplayBuffer:
     # Index by age (0 = oldest filled, n-1 = newest); slot = (base + age) % T.
     # In age-space windows are linear, so wrap and warm-up collapse into one predicate.
     base = self._step if n == T else 0
+    if L == 1 and n:
+      env_idx = (
+        env_indices if env_indices is not None else torch.randint(E, (B,), device=dev)
+      )
+      slot = (base + torch.randint(n, (B, 1), device=dev)) % T
+      return self._storage[env_idx[:, None], slot]
+    if env_indices is not None:
+      raise ValueError("Task-specific sampling requires one frame")
     ages = torch.arange(T, device=dev)
     ended = (self._storage["terminated"] | self._storage["truncated"])[
       :, (base + ages) % T

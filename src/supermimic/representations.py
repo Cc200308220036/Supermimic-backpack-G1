@@ -171,7 +171,7 @@ def _assemble_goal(
 
 
 def goal_window_indices(
-  motion: MotionLoader, motion_times: torch.Tensor
+  motion: MotionLoader, motion_times: torch.Tensor, last_frame: torch.Tensor | None = None
 ) -> torch.Tensor:
   """Clamped windowed frame indices ``[t, t+stride, ..., t+(N-1)*stride]``, ``(E, N)``.
 
@@ -179,14 +179,14 @@ def goal_window_indices(
   window never bleeds into the next concatenated clip — matching how the env
   advances ``motion_times``.
   """
-  clip = torch.searchsorted(motion.motion_ends, motion_times, right=True)
-  # Past-the-end guard: searchsorted returns numel() at the final frame.
-  clip = clip.clamp(max=motion.motion_ends.numel() - 1)
-  last_valid = motion.motion_ends[clip] - 1
+  if last_frame is None:
+    clip = torch.searchsorted(motion.motion_ends, motion_times, right=True)
+    clip = clip.clamp(max=motion.motion_ends.numel() - 1)
+    last_frame = motion.motion_ends[clip] - 1
   offsets = (
     torch.arange(NUM_GOAL_FRAMES, device=motion_times.device) * GOAL_FRAME_STRIDE
   )
-  return torch.minimum(motion_times[:, None] + offsets, last_valid[:, None])
+  return torch.minimum(motion_times[:, None] + offsets, last_frame[:, None])
 
 
 def motion_goal_window(
@@ -196,6 +196,10 @@ def motion_goal_window(
   ``[joint_pos(J), joint_vel(J)]``.
   """
   idx = goal_window_indices(motion, motion_times)
+  return _joint_goal_at(motion, idx)
+
+
+def _joint_goal_at(motion: MotionLoader, idx: torch.Tensor) -> torch.Tensor:
   frames = torch.cat([motion.joint_pos[idx], motion.joint_vel[idx]], dim=-1)
   return frames.reshape(frames.shape[0], -1)
 
@@ -387,14 +391,16 @@ class StateRepresentation(nn.Module, ABC):
     motion: MotionLoader,
     motion_times: torch.Tensor,
     aux_state: torch.Tensor,
+    *, last_frame: torch.Tensor | None = None,
   ) -> tuple[torch.Tensor, torch.Tensor]:
     """Build ``(wm_goal, actor_goal)`` from the motion window at ``motion_times``.
 
     The single goal-build path shared by the WM env, the task goal extractor, and
     the viewer so every site produces an identical layout.
     """
-    content = motion_goal_window(motion, motion_times)
-    target_pos, target_quat = motion_anchor_window(motion, motion_times)
+    idx = goal_window_indices(motion, motion_times, last_frame)
+    content = _joint_goal_at(motion, idx)
+    target_pos, target_quat = motion.root_pos_w[idx], motion.root_quat_w[idx]
     root_pos, root_quat = aux_state[..., :3], aux_state[..., 3:7]
     return _compiled_assemble_goal(
       content, root_pos, root_quat, target_pos, target_quat
