@@ -53,7 +53,11 @@ class VelocityCommand:
 
 
 class VelocitySession:
-    def __init__(self, controller, reference):
+    def __init__(self, controller, reference, alternate=None):
+        if alternate is not None and (alternate.model is not controller.model or alternate.layout != controller.layout):
+            raise ValueError("切换权重应共用同一场景和观测布局")
+        self.controllers = [controller] if alternate is None else [controller, alternate]
+        self.active_index = 0
         self.controller = controller
         self.reference = reference
         self.model = controller.model
@@ -72,7 +76,11 @@ class VelocitySession:
         self.failure = ""
 
     def key(self, key):
-        if key == ord("R"):
+        if key == ord("B") and len(self.controllers) > 1:
+            self.active_index = (self.active_index + 1) % len(self.controllers)
+            self.controller = self.controllers[self.active_index]
+            self.reset()
+        elif key == ord("R"):
             self.reset()
         elif key == ord("P") and not self.failure:
             self.paused = not self.paused
@@ -103,12 +111,32 @@ class VelocitySession:
             self.command.target[:] = 0
         return True
 
+    @property
+    def label(self):
+        checkpoint = getattr(self.controller, "checkpoint", Path("当前权重"))
+        return f"{self.active_index + 1}/{len(self.controllers)} · {checkpoint.name}"
+
+    @property
+    def heading_coordinates(self):
+        return getattr(self.controller, "velocity_coordinates", "body") == "heading_xy_world_yaw"
+
+    def command_frame(self):
+        base = rotation(self.data.qpos[3:7])
+        if not self.heading_coordinates:
+            return base
+        yaw = np.arctan2(base[1, 0], base[0, 0])
+        c, s = np.cos(yaw), np.sin(yaw)
+        return np.array([[c, -s, 0.], [s, c, 0.], [0., 0., 1.]])
+
     def velocity(self):
-        local = rotation(self.data.qpos[3:7]).T @ self.data.qvel[:3]
-        return np.r_[local[:2], self.data.qvel[5]]
+        local = self.command_frame().T @ self.data.qvel[:3]
+        angular = self.data.qvel[5]
+        if self.heading_coordinates:
+            angular = (rotation(self.data.qpos[3:7]) @ self.data.qvel[3:6])[2]
+        return np.r_[local[:2], angular]
 
 
-def load_session(checkpoint, reference_path=None, device="cuda:0"):
+def load_session(checkpoint, reference_path=None, device="cuda:0", compare_checkpoint=None):
     checkpoint = Path(checkpoint).resolve(strict=True)
     if checkpoint.name == "actor.pt":
         checkpoint = checkpoint.parent
@@ -140,4 +168,8 @@ def load_session(checkpoint, reference_path=None, device="cuda:0"):
     if (reference.pose.shape[1] != model.nq or not np.isfinite(reference.joints).all()
             or not np.allclose(np.linalg.norm(reference.pose[:, 3:7], axis=1), 1., atol=1e-4)):
         raise ValueError("初始站姿的姿态数据存在差异")
-    return VelocitySession(controller, reference)
+    alternate = None
+    if compare_checkpoint is not None:
+        alternate = NativeMotionController.from_velocity_checkpoint(
+            checkpoint, config, model, compare_checkpoint, device)
+    return VelocitySession(controller, reference, alternate)

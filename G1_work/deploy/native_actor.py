@@ -8,7 +8,7 @@ import torch
 from mjlab.utils.torch import configure_torch_backends
 from supermimic.models import MultiEncoderAE
 from supermimic.representations import GenCoordRepresentation
-from supermimic.tasks.task_spec import TasksCfg, VelocityTaskCfg, resolve_task_specs
+from supermimic.tasks.task_spec import TaskSpec, TasksCfg, VelocityTaskCfg, resolve_task_specs
 
 from deploy.run_motion import MotionController
 from training.fs2_capacity import read_checkpoint_metadata
@@ -75,6 +75,8 @@ class NativeMotionController(MotionController):
         actor.load_state_dict(torch.load(checkpoint / "actor.pt", map_location="cpu", weights_only=True), strict=True)
         controller = cls(bundle, config, model, actor.to(device).eval())
         controller.device = torch.device(device)
+        controller.checkpoint = checkpoint
+        controller.velocity_coordinates = "body"
         saved_io = torch.load(checkpoint / "fixed_io.pt", map_location="cpu", weights_only=True)
         fixed = saved_io["inputs"]["actor"]
         received = controller._actions(fixed["history"], fixed["goal_motion"])
@@ -97,6 +99,48 @@ class NativeMotionController(MotionController):
             expected_velocity = saved_io["outputs"]["actor_velocity"].numpy()
             np.testing.assert_allclose(velocity, expected_velocity, rtol=1e-5, atol=1e-6)
             controller.parity["velocity_max_abs_error"] = float(np.abs(velocity - expected_velocity).max())
+        return controller
+
+    @classmethod
+    def from_velocity_checkpoint(cls, bundle, config, model, checkpoint, device):
+        """读取包含本体历史速度编码器的接续权重，复用当前 G1 场景。"""
+        configure_torch_backends()
+        checkpoint = Path(checkpoint).resolve(strict=True)
+        if checkpoint.name == "actor.pt":
+            checkpoint = checkpoint.parent
+        if not (checkpoint / "metadata.json").is_file():
+            return cls.from_checkpoint(bundle, config, model, checkpoint, device)
+        metadata = json.loads((checkpoint / "metadata.json").read_text())
+        cfg, layout = metadata["runner"], config["layout"]
+        if (cfg["representation"], cfg["actor_obs"], cfg["history_length"]) != (
+                "gencoord", "proprio", layout["history_length"]):
+            raise ValueError("新权重的观测格式与当前场景存在差异")
+        if metadata["velocity_coordinates"] != "heading_xy_world_yaw":
+            raise ValueError("新权重的速度坐标格式需要进一步适配")
+        if cfg["slot_mix"].get("velocity", 0) <= 0:
+            raise ValueError("请选择包含速度编码器的权重")
+        state = torch.load(checkpoint / "actor.pt", map_location="cpu", weights_only=True)
+        if state["obs_normalizer._mean"].shape != (1, layout["sensor_dim"]):
+            raise ValueError("新权重的单帧观测维度与当前场景存在差异")
+        if state["goal_normalizers.velocity._mean"].shape != (1, 3):
+            raise ValueError("新权重应使用三维速度指令")
+        if any(not torch.isfinite(value).all() for value in state.values()):
+            raise ValueError("新权重包含异常数值")
+        tasks = [TaskSpec("motion", state["goal_normalizers.motion._mean"].shape[-1], None),
+                 TaskSpec("velocity", 3, None)]
+        actor = MultiEncoderAE(
+            obs_dim=layout["sensor_dim"], action_dim=len(layout["joint_names"]),
+            task_specs=tasks, slot_mix=cfg["slot_mix"], latent_dim=cfg["latent_dim"],
+            hidden_dims=cfg["actor_hidden_dims"], latent_bc_weight=cfg["latent_bc_weight"],
+            history_length=cfg["history_length"],
+            velocity_history_encoder=cfg.get("velocity_history_encoder", False) or cfg.get("velocity_distillation", False),
+        )
+        actor.load_state_dict(state, strict=True)
+        controller = cls(bundle, config, model, actor.to(device).eval())
+        controller.device = torch.device(device)
+        controller.checkpoint = checkpoint
+        controller.velocity_coordinates = metadata["velocity_coordinates"]
+        controller.has_velocity = True
         return controller
 
     @torch.inference_mode()

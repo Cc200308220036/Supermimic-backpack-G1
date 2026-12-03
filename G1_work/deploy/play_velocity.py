@@ -25,10 +25,11 @@ class VelocityOverlay:
 
     def images(self, viewport, session, actual, realtime, following):
         width, height = viewport.width, viewport.height
-        panel = Image.new("RGB", (620, 304), (18, 27, 40))
+        panel = Image.new("RGB", (620, 344), (18, 27, 40))
         draw = ImageDraw.Draw(panel)
         draw.text((20, 12), "背包 G1 · 速度交互", font=self.title_font, fill="#edf4fc")
-        draw.text((20, 62), "机身坐标", font=self.font, fill="#9aaec5")
+        draw.text((20, 62), "水平朝向坐标" if session.heading_coordinates else "机身坐标",
+                  font=self.font, fill="#9aaec5")
         draw.text((200, 62), "前进 m/s    侧移 m/s    转向 rad/s", font=self.font, fill="#9aaec5")
         for y, label, value, color in (
             (102, "目标", session.command.target, "#44acff"),
@@ -43,11 +44,12 @@ class VelocityOverlay:
                   font=self.font, fill="#edf4fc")
         draw.text((20, 264), f"{'跟随视角' if following else '固定侧视'}    {width}×{height}    前进范围 0～2 m/s",
                   font=self.font, fill="#9aaec5")
+        draw.text((20, 304), f"权重 {session.label}    B 切换", font=self.font, fill="#edf4fc")
         help_image = Image.new("RGB", (1160, 96), (18, 27, 40))
         help_draw = ImageDraw.Draw(help_image)
         help_draw.text((18, 12), "W / S 调速    A / D 转向    Q / E 侧移    Z 直行    空格 减速到零", font=self.font, fill="#edf4fc")
-        help_draw.text((18, 53), "P 暂停    R 复位    C 视角    F11 全屏    Esc 退出    蓝色：目标    橙色：实际", font=self.font, fill="#9aaec5")
-        scale = min(1., max(1, width - 32) / help_image.width, max(1, height - 32) / 420)
+        help_draw.text((18, 53), "B 切换权重    P 暂停    R 复位    C 视角    F11 全屏    Esc 退出    蓝色：目标    橙色：实际", font=self.font, fill="#9aaec5")
+        scale = min(1., max(1, width - 32) / help_image.width, max(1, height - 32) / 460)
         images = []
         for picture, top in ((panel, True), (help_image, False)):
             if scale < 1:
@@ -143,7 +145,7 @@ class NativeWindow:
     def on_key(self, window, key, scancode, action, mods):
         if action not in (glfw.PRESS, glfw.REPEAT):
             return
-        if key in (glfw.KEY_P, glfw.KEY_R, glfw.KEY_C, glfw.KEY_F11) and action == glfw.REPEAT:
+        if key in (glfw.KEY_B, glfw.KEY_P, glfw.KEY_R, glfw.KEY_C, glfw.KEY_F11) and action == glfw.REPEAT:
             return
         if key == glfw.KEY_ESCAPE:
             glfw.set_window_should_close(window, True)
@@ -162,9 +164,12 @@ class NativeWindow:
             setup_camera(self.camera, self.session.data, side=not self.following)
         else:
             self.session.key(key)
-            self.clock_reset |= key in (glfw.KEY_P, glfw.KEY_R)
-            if key == glfw.KEY_R:
+            reset = key == glfw.KEY_R or (key == glfw.KEY_B and len(self.session.controllers) > 1)
+            self.clock_reset |= reset or key == glfw.KEY_P
+            if reset:
                 setup_camera(self.camera, self.session.data, side=not self.following)
+            if key == glfw.KEY_B and reset:
+                print(f"当前权重 {self.session.label}，已回到初始站姿。", flush=True)
         self.next_overlay = 0.
 
     def on_focus(self, window, focused):
@@ -189,11 +194,11 @@ class NativeWindow:
         else:
             move = mujoco.mjtMouse.mjMOUSE_ZOOM
         height = max(1, glfw.get_window_size(window)[1])
-        mujoco.mjv_moveCamera(self.session.model, move, dx / height, dy / height, self.scene, self.camera)
+        mujoco.mjv_moveCamera(self.session.model, move, dx / height, dy / height, self.camera)
 
     def on_scroll(self, window, xoffset, yoffset):
         mujoco.mjv_moveCamera(self.session.model, mujoco.mjtMouse.mjMOUSE_ZOOM,
-                             0, -.05 * yoffset, self.scene, self.camera)
+                             0, -.05 * yoffset, self.camera)
 
     def render(self, realtime):
         session = self.session
@@ -205,7 +210,7 @@ class NativeWindow:
             self.camera.lookat[:] = (*session.data.qpos[:2], .8)
         mujoco.mjv_updateScene(session.model, session.data, self.options, None, self.camera,
                               mujoco.mjtCatBit.mjCAT_ALL, self.scene)
-        base = rotation(session.data.qpos[3:7])
+        base = session.command_frame()
         for z, velocity, color in (
             (.06, base @ np.r_[session.command.target[:2], 0.], [.15, .6, 1., 1.]),
             (.10, np.r_[session.data.qvel[:2], 0.], [1., .5, .12, 1.]),
@@ -227,6 +232,7 @@ class NativeWindow:
 def play(session):
     print("W/S 调速 0～2 m/s；A/D 调转向；Q/E 调侧移；Z 恢复直行；空格减速到零。", flush=True)
     print("每次按键调整 0.1。P 暂停；R 复位；C 切换跟随/固定侧视。", flush=True)
+    print(f"当前权重 {session.label}；B 切换权重并复位。", flush=True)
     print("F11 全屏；Esc 退出；鼠标拖动旋转，滚轮缩放。窗口失去焦点时目标归零。", flush=True)
     with NativeWindow(session) as view:
         next_step = next_frame = measured_at = monotonic()
@@ -263,12 +269,15 @@ def main():
     parser.add_argument("checkpoint", type=Path, help="包含速度编码器的检查点目录或 actor.pt")
     parser.add_argument("--reference", type=Path, help="初始站姿文件，默认使用该训练目录的静止参考")
     parser.add_argument("--device", default="cuda:0", help="动作计算设备，默认 cuda:0")
+    parser.add_argument("--compare-checkpoint", type=Path, help="按 B 切换的另一份权重")
     args = parser.parse_args()
     if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         parser.error("请从桌面终端启动原生窗口")
     torch.set_num_threads(2)
-    session = load_session(args.checkpoint, args.reference, args.device)
+    session = load_session(args.checkpoint, args.reference, args.device, args.compare_checkpoint)
     print(f"已载入 {args.checkpoint}，设备 {args.device}。", flush=True)
+    if args.compare_checkpoint:
+        print(f"已载入切换权重 {args.compare_checkpoint}。", flush=True)
     play(session)
 
 

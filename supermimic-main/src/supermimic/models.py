@@ -130,6 +130,8 @@ class MultiEncoderAE(nn.Module):
     hidden_dims: tuple[int, ...],
     latent_bc_weight: float,
     history_length: int,
+    *,
+    velocity_history_encoder: bool = False,
   ):
     super().__init__()
     if not task_specs:
@@ -138,6 +140,7 @@ class MultiEncoderAE(nn.Module):
     self.history_length = history_length
     self.latent_dim = latent_dim
     self.latent_bc_weight = latent_bc_weight
+    self.velocity_history_encoder = velocity_history_encoder
     self.task_specs = task_specs
     self._task_names = [ts.name for ts in task_specs]
     # Anchor: the first task. The aux-loss hook regularizes each non-anchor
@@ -151,7 +154,11 @@ class MultiEncoderAE(nn.Module):
     )
     self.encoders = nn.ModuleDict(
       {
-        ts.name: build_mlp(ts.goal_dim, hidden_dims, output_dim=latent_dim)
+        ts.name: build_mlp(
+          ts.goal_dim + (history_length * obs_dim if self.encoder_uses_history(ts.name) else 0),
+          (256, 256) if self.encoder_uses_history(ts.name) else hidden_dims,
+          output_dim=latent_dim,
+        )
         for ts in task_specs
       }
     )
@@ -187,13 +194,22 @@ class MultiEncoderAE(nn.Module):
       off = hi
     return ranges
 
+  def encoder_uses_history(self, task: str) -> bool:
+    return self.velocity_history_encoder and task == "velocity"
+
+  def _encoder_input(self, task: str, goal: torch.Tensor, history: torch.Tensor) -> torch.Tensor:
+    goal_n = self.goal_normalizers[task](goal)
+    if self.encoder_uses_history(task):
+      return torch.cat((goal_n, self.obs_normalizer(history).flatten(start_dim=1)), dim=-1)
+    return goal_n
+
   def forward(self, obs_td: TensorDict) -> torch.Tensor:
     slots = self.slot_ranges(obs_td.shape[0])
     enc_outs: list[torch.Tensor] = []
     for name, (lo, hi) in zip(self._task_names, slots, strict=True):
       if lo == hi:
         continue
-      goal_n = self.goal_normalizers[name](obs_td[f"goal_{name}"][lo:hi])
+      goal_n = self._encoder_input(name, obs_td[f"goal_{name}"][lo:hi], obs_td["history"][lo:hi])
       enc_outs.append(self.encoders[name](goal_n))
 
     self._aux_loss = self._compute_aux_loss(obs_td, slots)
@@ -205,7 +221,7 @@ class MultiEncoderAE(nn.Module):
     self, task: str, history: torch.Tensor, goal: torch.Tensor
   ) -> torch.Tensor:
     """Evaluate a single goal encoder independently of the training batch allocation."""
-    z = torch.tanh(self.encoders[task](self.goal_normalizers[task](goal)))
+    z = torch.tanh(self.encoders[task](self._encoder_input(task, goal, history)))
     return self._decode(z, history)
 
   def _decode(self, z: torch.Tensor, history: torch.Tensor) -> torch.Tensor:
@@ -233,7 +249,7 @@ class MultiEncoderAE(nn.Module):
     for name, (lo, hi) in zip(self._task_names, slots, strict=True):
       if name == anchor or lo == hi:
         continue
-      goal_n_d = self.goal_normalizers[name](obs_td[f"goal_{name}"][lo:hi]).detach()
+      goal_n_d = self._encoder_input(name, obs_td[f"goal_{name}"][lo:hi], obs_td["history"][lo:hi]).detach()
       z = torch.tanh(self.encoders[name](goal_n_d))
       with torch.no_grad():
         z_anchor = torch.tanh(self.encoders[anchor](anchor_goal_d[lo:hi]))
