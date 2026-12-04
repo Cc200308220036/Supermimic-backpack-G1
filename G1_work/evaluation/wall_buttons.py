@@ -133,7 +133,10 @@ def load_motion_actor(checkpoint, controller, representation):
     from supermimic.runners.supermimic_runner import build_actor
 
     checkpoint = Path(checkpoint).resolve(strict=True)
-    metadata = json.loads((checkpoint / "metadata.json").read_text())
+    config_path = checkpoint / "metadata.json"
+    if not config_path.is_file():
+        config_path = checkpoint / "configuration.json"
+    metadata = json.loads(config_path.read_text())
     cfg = load_runner_cfg({"runner_cfg": metadata["runner"]})
     wm = SimpleNamespace(representation=representation, num_actions=len(controller.qpos),
                          num_goals=controller.config["control"]["observation_widths"]["goal"])

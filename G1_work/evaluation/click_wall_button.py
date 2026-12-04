@@ -1,4 +1,4 @@
-"""原生 MuJoCo 窗口：选取墙面按钮，切换两份动作权重执行走停和按键。"""
+"""原生 MuJoCo 窗口：选取墙面按钮，切换动作权重执行走停和按键。"""
 
 import argparse
 from contextlib import ExitStack
@@ -460,6 +460,30 @@ class NativeWindow:
         GL.glEnable(GL.GL_DEPTH_TEST)
 
 
+def load_click_actors(controller, representation):
+    from deploy.play_official_comparison import RUN
+
+    motion = (
+        RUN / "official-motion-only-proprio10-150000/logs/SuperMimic-GenCoord-G1-Backpack"
+        / "2026-12-03_23-52-39-2544276/checkpoints/iter-075999"
+    )
+    navigation = (
+        RUN / "official-velocity-from-080000-proprio10/navigation-mixed-50000/logs"
+        / "SuperMimic-GenCoord-G1/2026-12-03_00-44-21/checkpoints/step-050000"
+    )
+    return [
+        (
+            "纯动作 7.6 万轮 · 十帧观测",
+            visual.wall.load_motion_actor(motion, controller, representation),
+        ),
+        ("纯动作 14 万轮", controller.session),
+        (
+            "导航接续 5 万轮 · 累计 20.5 万",
+            visual.wall.load_motion_actor(navigation, controller, representation),
+        ),
+    ]
+
+
 def main():
     from deploy.play_official_comparison import RUN
     from evaluation.reference_walk import WalkingLibrary
@@ -474,17 +498,7 @@ def main():
     args = parser.parse_args()
     torch.set_num_threads(2)
     c, rep, refs, decimation = visual.wall.setup(click_scene)
-    latest = (
-        RUN
-        / "official-velocity-from-080000-proprio10/navigation-mixed-50000/logs/SuperMimic-GenCoord-G1/2026-12-03_00-44-21/checkpoints/step-050000"
-    )
-    actors = [
-        (
-            "导航接续 5 万轮 · 累计 20.5 万",
-            visual.wall.load_motion_actor(latest, c, rep),
-        ),
-        ("纯动作 14 万轮", c.session),
-    ]
+    actors = load_click_actors(c, rep)
     library = WalkingLibrary(c, RUN / "data/motions.jsonl")
     with ExitStack() as cleanup:
         cleanup.callback(glfw.terminate)
@@ -503,7 +517,7 @@ def main():
         )
         with NativeWindow(session) as window:
             print(
-                "1920×1080 原生 MuJoCo 窗口。B 切换两份 motion 权重；[ / ] 调墙距；Enter 开始。",
+                "1920×1080 原生 MuJoCo 窗口。B 切换权重，[ / ] 调墙距，Enter 开始。",
                 flush=True,
             )
             due = monotonic()

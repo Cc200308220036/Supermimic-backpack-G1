@@ -1,0 +1,2625 @@
+{
+  "conditions": {
+    "clips": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-paper-129514-20261127/task-evaluation-20-20261128/tracking/clips.json",
+    "clip_counts": {
+      "walk": 12,
+      "run": 12,
+      "weight_shift": 8,
+      "button": 16
+    },
+    "training_slot_mix": {
+      "official-motion-velocity-100000": {
+        "motion": 0.5,
+        "velocity": 0.5
+      },
+      "official-motion-only-150000": {
+        "motion": 1.0,
+        "velocity": 0.0
+      }
+    },
+    "actor_obs": "rep_state",
+    "observation_history_frames": 1,
+    "foot_friction": 1.0,
+    "reference_start_frame": 0,
+    "control_step_s": 0.02,
+    "mujoco_solver": {
+      "iterations": 30,
+      "ls_iterations": 50
+    },
+    "maximum_reward_per_step": 0.1,
+    "evaluation_slot_mix": {
+      "motion": 1.0,
+      "velocity": 0.0
+    },
+    "candidate_count": 50,
+    "ranking": [
+      "最低类别完成率",
+      "四类平均完成率",
+      "四类等权归一化回报",
+      "较早保存步骤"
+    ],
+    "button_evaluation": "参考动作跟踪"
+  },
+  "best_overall": {
+    "group": "official-motion-only-150000",
+    "step": 140000,
+    "completed_rounds": 140001,
+    "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpz_wuyzjr",
+    "round": 140001,
+    "seconds": 21.46693417080678,
+    "groups": {
+      "walk": {
+        "complete": 12,
+        "total": 12,
+        "return": 0.9471765148184353,
+        "pelvis_xy_mean_m": 0.1470611204891929,
+        "speed_abs_mean_m_s": 0.04446394776065836,
+        "lateral_com_error_m": null,
+        "palm_at_peak_m": null
+      },
+      "run": {
+        "complete": 12,
+        "total": 12,
+        "return": 0.9478955016166379,
+        "pelvis_xy_mean_m": 0.06984324241714307,
+        "speed_abs_mean_m_s": 0.05792829864545576,
+        "lateral_com_error_m": null,
+        "palm_at_peak_m": null
+      },
+      "weight_shift": {
+        "complete": 8,
+        "total": 8,
+        "return": 0.9915519232666556,
+        "pelvis_xy_mean_m": 0.02424438613982225,
+        "speed_abs_mean_m_s": 0.021516689732917184,
+        "lateral_com_error_m": 0.012735779598198734,
+        "palm_at_peak_m": null
+      },
+      "button": {
+        "complete": 16,
+        "total": 16,
+        "return": 0.9899111234273306,
+        "pelvis_xy_mean_m": 0.019501639507011774,
+        "speed_abs_mean_m_s": 0.022395244291687877,
+        "lateral_com_error_m": null,
+        "palm_at_peak_m": 0.03520602484544527
+      }
+    }
+  },
+  "best_through_100000": {
+    "group": "official-motion-only-150000",
+    "step": 95000,
+    "completed_rounds": 95001,
+    "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpxma59k04",
+    "round": 95001,
+    "seconds": 15.089840758126229,
+    "groups": {
+      "walk": {
+        "complete": 12,
+        "total": 12,
+        "return": 0.9544428358341195,
+        "pelvis_xy_mean_m": 0.10219631316238931,
+        "speed_abs_mean_m_s": 0.04505604482104026,
+        "lateral_com_error_m": null,
+        "palm_at_peak_m": null
+      },
+      "run": {
+        "complete": 12,
+        "total": 12,
+        "return": 0.9435325072826389,
+        "pelvis_xy_mean_m": 0.1049049657587088,
+        "speed_abs_mean_m_s": 0.06688475060797917,
+        "lateral_com_error_m": null,
+        "palm_at_peak_m": null
+      },
+      "weight_shift": {
+        "complete": 8,
+        "total": 8,
+        "return": 0.9903871983528951,
+        "pelvis_xy_mean_m": 0.02630977141832655,
+        "speed_abs_mean_m_s": 0.02169129336567001,
+        "lateral_com_error_m": 0.010803119295209898,
+        "palm_at_peak_m": null
+      },
+      "button": {
+        "complete": 16,
+        "total": 16,
+        "return": 0.9875888723576323,
+        "pelvis_xy_mean_m": 0.0212236683348428,
+        "speed_abs_mean_m_s": 0.02733008729685269,
+        "lateral_com_error_m": null,
+        "palm_at_peak_m": 0.030644850496142604
+      }
+    }
+  },
+  "best_through_95000": {
+    "official-motion-velocity-100000": {
+      "group": "official-motion-velocity-100000",
+      "step": 95000,
+      "completed_rounds": 95001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpxnw1kyoz",
+      "round": 95001,
+      "seconds": 47.326452567009255,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.924907936768327,
+          "pelvis_xy_mean_m": 0.1249914774556249,
+          "speed_abs_mean_m_s": 0.04307468761333129,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9090665079884165,
+          "pelvis_xy_mean_m": 0.09451902233118473,
+          "speed_abs_mean_m_s": 0.059283823669669916,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9818000593278082,
+          "pelvis_xy_mean_m": 0.022210458226136917,
+          "speed_abs_mean_m_s": 0.014377949214914941,
+          "lateral_com_error_m": 0.00890907009883143,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.969788132464589,
+          "pelvis_xy_mean_m": 0.01965382090990661,
+          "speed_abs_mean_m_s": 0.017323059217352027,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04826557368877351
+        }
+      }
+    },
+    "official-motion-only-150000": {
+      "group": "official-motion-only-150000",
+      "step": 95000,
+      "completed_rounds": 95001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpxma59k04",
+      "round": 95001,
+      "seconds": 15.089840758126229,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9544428358341195,
+          "pelvis_xy_mean_m": 0.10219631316238931,
+          "speed_abs_mean_m_s": 0.04505604482104026,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9435325072826389,
+          "pelvis_xy_mean_m": 0.1049049657587088,
+          "speed_abs_mean_m_s": 0.06688475060797917,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9903871983528951,
+          "pelvis_xy_mean_m": 0.02630977141832655,
+          "speed_abs_mean_m_s": 0.02169129336567001,
+          "lateral_com_error_m": 0.010803119295209898,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9875888723576323,
+          "pelvis_xy_mean_m": 0.0212236683348428,
+          "speed_abs_mean_m_s": 0.02733008729685269,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.030644850496142604
+        }
+      }
+    }
+  },
+  "best_per_group": {
+    "official-motion-velocity-100000": {
+      "group": "official-motion-velocity-100000",
+      "step": 95000,
+      "completed_rounds": 95001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpxnw1kyoz",
+      "round": 95001,
+      "seconds": 47.326452567009255,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.924907936768327,
+          "pelvis_xy_mean_m": 0.1249914774556249,
+          "speed_abs_mean_m_s": 0.04307468761333129,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9090665079884165,
+          "pelvis_xy_mean_m": 0.09451902233118473,
+          "speed_abs_mean_m_s": 0.059283823669669916,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9818000593278082,
+          "pelvis_xy_mean_m": 0.022210458226136917,
+          "speed_abs_mean_m_s": 0.014377949214914941,
+          "lateral_com_error_m": 0.00890907009883143,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.969788132464589,
+          "pelvis_xy_mean_m": 0.01965382090990661,
+          "speed_abs_mean_m_s": 0.017323059217352027,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04826557368877351
+        }
+      }
+    },
+    "official-motion-only-150000": {
+      "group": "official-motion-only-150000",
+      "step": 140000,
+      "completed_rounds": 140001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpz_wuyzjr",
+      "round": 140001,
+      "seconds": 21.46693417080678,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9471765148184353,
+          "pelvis_xy_mean_m": 0.1470611204891929,
+          "speed_abs_mean_m_s": 0.04446394776065836,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9478955016166379,
+          "pelvis_xy_mean_m": 0.06984324241714307,
+          "speed_abs_mean_m_s": 0.05792829864545576,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9915519232666556,
+          "pelvis_xy_mean_m": 0.02424438613982225,
+          "speed_abs_mean_m_s": 0.021516689732917184,
+          "lateral_com_error_m": 0.012735779598198734,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9899111234273306,
+          "pelvis_xy_mean_m": 0.019501639507011774,
+          "speed_abs_mean_m_s": 0.022395244291687877,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03520602484544527
+        }
+      }
+    }
+  },
+  "ranking": [
+    {
+      "group": "official-motion-only-150000",
+      "step": 140000,
+      "completed_rounds": 140001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpz_wuyzjr",
+      "round": 140001,
+      "seconds": 21.46693417080678,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9471765148184353,
+          "pelvis_xy_mean_m": 0.1470611204891929,
+          "speed_abs_mean_m_s": 0.04446394776065836,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9478955016166379,
+          "pelvis_xy_mean_m": 0.06984324241714307,
+          "speed_abs_mean_m_s": 0.05792829864545576,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9915519232666556,
+          "pelvis_xy_mean_m": 0.02424438613982225,
+          "speed_abs_mean_m_s": 0.021516689732917184,
+          "lateral_com_error_m": 0.012735779598198734,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9899111234273306,
+          "pelvis_xy_mean_m": 0.019501639507011774,
+          "speed_abs_mean_m_s": 0.022395244291687877,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03520602484544527
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 95000,
+      "completed_rounds": 95001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpxma59k04",
+      "round": 95001,
+      "seconds": 15.089840758126229,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9544428358341195,
+          "pelvis_xy_mean_m": 0.10219631316238931,
+          "speed_abs_mean_m_s": 0.04505604482104026,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9435325072826389,
+          "pelvis_xy_mean_m": 0.1049049657587088,
+          "speed_abs_mean_m_s": 0.06688475060797917,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9903871983528951,
+          "pelvis_xy_mean_m": 0.02630977141832655,
+          "speed_abs_mean_m_s": 0.02169129336567001,
+          "lateral_com_error_m": 0.010803119295209898,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9875888723576323,
+          "pelvis_xy_mean_m": 0.0212236683348428,
+          "speed_abs_mean_m_s": 0.02733008729685269,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.030644850496142604
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 60000,
+      "completed_rounds": 60001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpk9iuk6_z",
+      "round": 60001,
+      "seconds": 21.32874755980447,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9541906641942267,
+          "pelvis_xy_mean_m": 0.09334638827242475,
+          "speed_abs_mean_m_s": 0.043696932655333184,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9428747635982625,
+          "pelvis_xy_mean_m": 0.06424392118935363,
+          "speed_abs_mean_m_s": 0.0640353057963044,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9903633644372429,
+          "pelvis_xy_mean_m": 0.02917303806514989,
+          "speed_abs_mean_m_s": 0.024467150512262434,
+          "lateral_com_error_m": 0.010961063713093237,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9876345273654168,
+          "pelvis_xy_mean_m": 0.023701488818676623,
+          "speed_abs_mean_m_s": 0.02432777523012125,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.0426827724813737
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 75000,
+      "completed_rounds": 75001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpgjtk2a25",
+      "round": 75001,
+      "seconds": 22.319873243104666,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9515849181379693,
+          "pelvis_xy_mean_m": 0.12123251688591097,
+          "speed_abs_mean_m_s": 0.0473069689890315,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.94418766566083,
+          "pelvis_xy_mean_m": 0.07907684192936792,
+          "speed_abs_mean_m_s": 0.06079097936516377,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9913011454603993,
+          "pelvis_xy_mean_m": 0.02605930902546333,
+          "speed_abs_mean_m_s": 0.02062297747580053,
+          "lateral_com_error_m": 0.014183988114038874,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.987662102849191,
+          "pelvis_xy_mean_m": 0.0316059314435754,
+          "speed_abs_mean_m_s": 0.029862865581393727,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03414455429151844
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 125000,
+      "completed_rounds": 125001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmp5zr2uhlo",
+      "round": 125001,
+      "seconds": 20.03261962812394,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.948245488616073,
+          "pelvis_xy_mean_m": 0.09922872191446186,
+          "speed_abs_mean_m_s": 0.046033226393062995,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9453286682239846,
+          "pelvis_xy_mean_m": 0.09242568113056458,
+          "speed_abs_mean_m_s": 0.06365260986775692,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9894190689359039,
+          "pelvis_xy_mean_m": 0.03141614148580411,
+          "speed_abs_mean_m_s": 0.02416174407627175,
+          "lateral_com_error_m": 0.013432381846821589,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9889709094423431,
+          "pelvis_xy_mean_m": 0.024411905312591443,
+          "speed_abs_mean_m_s": 0.024284214986066394,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.029997305153681653
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 85000,
+      "completed_rounds": 85001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpa2bjj_d8",
+      "round": 85001,
+      "seconds": 20.909277406986803,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9474239355081419,
+          "pelvis_xy_mean_m": 0.12956557201703028,
+          "speed_abs_mean_m_s": 0.04653428077589136,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9445217143312429,
+          "pelvis_xy_mean_m": 0.07363151316614927,
+          "speed_abs_mean_m_s": 0.061735463247156966,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9911440765321633,
+          "pelvis_xy_mean_m": 0.024234482604859407,
+          "speed_abs_mean_m_s": 0.023696978459612536,
+          "lateral_com_error_m": 0.009386335624554102,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9882300074823425,
+          "pelvis_xy_mean_m": 0.028347518962163427,
+          "speed_abs_mean_m_s": 0.028267734601970157,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03241139507578007
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 110000,
+      "completed_rounds": 110001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmp30zw71jh",
+      "round": 110001,
+      "seconds": 20.846495266072452,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9473066520331682,
+          "pelvis_xy_mean_m": 0.14241605152139358,
+          "speed_abs_mean_m_s": 0.05140536299732948,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9484053716473185,
+          "pelvis_xy_mean_m": 0.060268010207151654,
+          "speed_abs_mean_m_s": 0.058315036521022504,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.988034638236725,
+          "pelvis_xy_mean_m": 0.0245069799828445,
+          "speed_abs_mean_m_s": 0.024179216125607198,
+          "lateral_com_error_m": 0.008937589878816463,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.987338617731296,
+          "pelvis_xy_mean_m": 0.029358588258898477,
+          "speed_abs_mean_m_s": 0.027543007896309743,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03259739062173499
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 70000,
+      "completed_rounds": 70001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpb0p3kkkm",
+      "round": 70001,
+      "seconds": 22.832411840790883,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9469241210694852,
+          "pelvis_xy_mean_m": 0.10227870843821021,
+          "speed_abs_mean_m_s": 0.04872948389395297,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9444576770709747,
+          "pelvis_xy_mean_m": 0.08563880771223313,
+          "speed_abs_mean_m_s": 0.0615998949503167,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9912970001989798,
+          "pelvis_xy_mean_m": 0.021830710670825225,
+          "speed_abs_mean_m_s": 0.02111934316378305,
+          "lateral_com_error_m": 0.010041008666731965,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9875653412603099,
+          "pelvis_xy_mean_m": 0.024903899941268532,
+          "speed_abs_mean_m_s": 0.023689815120067615,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04870007397910853
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 115000,
+      "completed_rounds": 115001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmp53ixabh_",
+      "round": 115001,
+      "seconds": 20.965168768074363,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9405503246170274,
+          "pelvis_xy_mean_m": 0.15266667821936872,
+          "speed_abs_mean_m_s": 0.043847366977867806,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9503305789324825,
+          "pelvis_xy_mean_m": 0.07776881395750357,
+          "speed_abs_mean_m_s": 0.06610737864584273,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9891549234282615,
+          "pelvis_xy_mean_m": 0.02783794933666155,
+          "speed_abs_mean_m_s": 0.019334804589713248,
+          "lateral_com_error_m": 0.012903326570643484,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9889653078920708,
+          "pelvis_xy_mean_m": 0.022456534559689732,
+          "speed_abs_mean_m_s": 0.026163747005073228,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03499238930638533
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 130000,
+      "completed_rounds": 130001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpvw11lb4h",
+      "round": 130001,
+      "seconds": 19.703125281026587,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9437081669930504,
+          "pelvis_xy_mean_m": 0.13611269933132625,
+          "speed_abs_mean_m_s": 0.05335173892663264,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.947678460505684,
+          "pelvis_xy_mean_m": 0.07859551496700853,
+          "speed_abs_mean_m_s": 0.06103829651751186,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9897173299746258,
+          "pelvis_xy_mean_m": 0.027073923611784484,
+          "speed_abs_mean_m_s": 0.02379784596084166,
+          "lateral_com_error_m": 0.007258243603203344,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9877693209248228,
+          "pelvis_xy_mean_m": 0.02491297137724277,
+          "speed_abs_mean_m_s": 0.031347001444295745,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.035940580792787766
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 145000,
+      "completed_rounds": 145001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmp15yia7jo",
+      "round": 145001,
+      "seconds": 25.180494846077636,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.943518103397011,
+          "pelvis_xy_mean_m": 0.2091027931649245,
+          "speed_abs_mean_m_s": 0.04576204326253919,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9465485492336296,
+          "pelvis_xy_mean_m": 0.09264957520275394,
+          "speed_abs_mean_m_s": 0.05805779940242822,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.987333704580724,
+          "pelvis_xy_mean_m": 0.025347444682157168,
+          "speed_abs_mean_m_s": 0.01915497179559893,
+          "lateral_com_error_m": 0.013287772019236614,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9892123331055489,
+          "pelvis_xy_mean_m": 0.01971660837210476,
+          "speed_abs_mean_m_s": 0.02262925097380521,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.02324675463012002
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 65000,
+      "completed_rounds": 65001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpas78vy1e",
+      "round": 65001,
+      "seconds": 20.624979564920068,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9420559370644573,
+          "pelvis_xy_mean_m": 0.1589078443024869,
+          "speed_abs_mean_m_s": 0.04155062590772764,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9460264265775876,
+          "pelvis_xy_mean_m": 0.06788396582698324,
+          "speed_abs_mean_m_s": 0.05940760650275499,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9901182933615105,
+          "pelvis_xy_mean_m": 0.027780355545273944,
+          "speed_abs_mean_m_s": 0.023238241381472246,
+          "lateral_com_error_m": 0.008108691613282839,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9878320575574208,
+          "pelvis_xy_mean_m": 0.029057000514321633,
+          "speed_abs_mean_m_s": 0.02628182089019073,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.02649039904332797
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 50000,
+      "completed_rounds": 50001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpa71e0vv3",
+      "round": 50001,
+      "seconds": 20.48265873803757,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9465891858210999,
+          "pelvis_xy_mean_m": 0.13259838991499345,
+          "speed_abs_mean_m_s": 0.051038167204015765,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9420302379032345,
+          "pelvis_xy_mean_m": 0.08808301060296683,
+          "speed_abs_mean_m_s": 0.058727113775413356,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9904123457267117,
+          "pelvis_xy_mean_m": 0.030775952937286327,
+          "speed_abs_mean_m_s": 0.019938172889012406,
+          "lateral_com_error_m": 0.01502485698586909,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9856306566924509,
+          "pelvis_xy_mean_m": 0.03666316914507701,
+          "speed_abs_mean_m_s": 0.03152681599786075,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04190464984164052
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 105000,
+      "completed_rounds": 105001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpyrh1_c7m",
+      "round": 105001,
+      "seconds": 22.398161308839917,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9450658288764452,
+          "pelvis_xy_mean_m": 0.1542227934329808,
+          "speed_abs_mean_m_s": 0.05467744750190241,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.944168541832714,
+          "pelvis_xy_mean_m": 0.07837442629564867,
+          "speed_abs_mean_m_s": 0.06324343724928251,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9876777805607885,
+          "pelvis_xy_mean_m": 0.03211682044146964,
+          "speed_abs_mean_m_s": 0.025404110175956424,
+          "lateral_com_error_m": 0.015372533418734936,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9870834720391894,
+          "pelvis_xy_mean_m": 0.025933611097751857,
+          "speed_abs_mean_m_s": 0.028870446495287493,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03338213079711341
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 120000,
+      "completed_rounds": 120001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpftmrfdxm",
+      "round": 120001,
+      "seconds": 21.44561875704676,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9473946677871141,
+          "pelvis_xy_mean_m": 0.12317093651588194,
+          "speed_abs_mean_m_s": 0.04530202832991061,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9393118773970529,
+          "pelvis_xy_mean_m": 0.1086744995778278,
+          "speed_abs_mean_m_s": 0.0639834433415051,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9905351314512106,
+          "pelvis_xy_mean_m": 0.030732989110867248,
+          "speed_abs_mean_m_s": 0.023809429054075647,
+          "lateral_com_error_m": 0.016208861042535057,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9865519316447711,
+          "pelvis_xy_mean_m": 0.027878499084705237,
+          "speed_abs_mean_m_s": 0.029608284617292844,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.037549070625731575
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 100000,
+      "completed_rounds": 100001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmp4igssgyi",
+      "round": 100001,
+      "seconds": 14.924973975168541,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9392695133098264,
+          "pelvis_xy_mean_m": 0.1696503550948789,
+          "speed_abs_mean_m_s": 0.052214138413949576,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9506165241644561,
+          "pelvis_xy_mean_m": 0.06727996683623721,
+          "speed_abs_mean_m_s": 0.05859450151327959,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9883926063061284,
+          "pelvis_xy_mean_m": 0.03794374959288514,
+          "speed_abs_mean_m_s": 0.029045474435344353,
+          "lateral_com_error_m": 0.021475364574531745,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9853956866544347,
+          "pelvis_xy_mean_m": 0.03438008181203099,
+          "speed_abs_mean_m_s": 0.028274380345161262,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03857231800335038
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 90000,
+      "completed_rounds": 90001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpxh0shv6v",
+      "round": 90001,
+      "seconds": 21.137401953805238,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9337575070409868,
+          "pelvis_xy_mean_m": 0.3476791583400902,
+          "speed_abs_mean_m_s": 0.051495725345424875,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9435239212901919,
+          "pelvis_xy_mean_m": 0.08078550743311011,
+          "speed_abs_mean_m_s": 0.060988191493512076,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9916415284666598,
+          "pelvis_xy_mean_m": 0.02387516722468444,
+          "speed_abs_mean_m_s": 0.021994780947522843,
+          "lateral_com_error_m": 0.010088506149466436,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9885049046267093,
+          "pelvis_xy_mean_m": 0.022975551318823367,
+          "speed_abs_mean_m_s": 0.02546173473714569,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03685700256996877
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 135000,
+      "completed_rounds": 135001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmplqe5p7n4",
+      "round": 135001,
+      "seconds": 21.21825123904273,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9327655491634134,
+          "pelvis_xy_mean_m": 0.1605675680621746,
+          "speed_abs_mean_m_s": 0.04875404015632445,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9443963968633926,
+          "pelvis_xy_mean_m": 0.08544724525409514,
+          "speed_abs_mean_m_s": 0.06048673254344833,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9891373892794555,
+          "pelvis_xy_mean_m": 0.028220668077158787,
+          "speed_abs_mean_m_s": 0.021771252265431057,
+          "lateral_com_error_m": 0.015804052485454124,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.989148996146483,
+          "pelvis_xy_mean_m": 0.02159732717552748,
+          "speed_abs_mean_m_s": 0.02465989019571,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.02953411016694885
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 80000,
+      "completed_rounds": 80001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpuplt9cnl",
+      "round": 80001,
+      "seconds": 21.28690424701199,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9336365335780316,
+          "pelvis_xy_mean_m": 0.1664931210784476,
+          "speed_abs_mean_m_s": 0.05397010698993034,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9418147817562518,
+          "pelvis_xy_mean_m": 0.07260668356931851,
+          "speed_abs_mean_m_s": 0.06727269244289502,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9900970445776498,
+          "pelvis_xy_mean_m": 0.03088992859651997,
+          "speed_abs_mean_m_s": 0.022906129616855467,
+          "lateral_com_error_m": 0.015122796056838366,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9858965767983985,
+          "pelvis_xy_mean_m": 0.028423190028811062,
+          "speed_abs_mean_m_s": 0.03477818807803365,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.03354406802152279
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 55000,
+      "completed_rounds": 55001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmp0nimc7ap",
+      "round": 55001,
+      "seconds": 23.53407573304139,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9462520131523613,
+          "pelvis_xy_mean_m": 0.1396371962138253,
+          "speed_abs_mean_m_s": 0.046337572600649427,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9279997192104212,
+          "pelvis_xy_mean_m": 0.14950085531829482,
+          "speed_abs_mean_m_s": 0.06678388462597575,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9856995824507511,
+          "pelvis_xy_mean_m": 0.03636518780552315,
+          "speed_abs_mean_m_s": 0.02558915791136891,
+          "lateral_com_error_m": 0.010366701289759927,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9856957485237792,
+          "pelvis_xy_mean_m": 0.02740819787363807,
+          "speed_abs_mean_m_s": 0.027735714439710367,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04748686167332153
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 35000,
+      "completed_rounds": 35001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpqbrf_kk1",
+      "round": 35001,
+      "seconds": 21.331510797142982,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9325485150714662,
+          "pelvis_xy_mean_m": 0.15751701342622004,
+          "speed_abs_mean_m_s": 0.05995470102282522,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9380417332493876,
+          "pelvis_xy_mean_m": 0.08968797723961977,
+          "speed_abs_mean_m_s": 0.06394140672811473,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9906112564709112,
+          "pelvis_xy_mean_m": 0.02855888307529929,
+          "speed_abs_mean_m_s": 0.019285146559752095,
+          "lateral_com_error_m": 0.009393122345286933,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9844138854127202,
+          "pelvis_xy_mean_m": 0.030384277106085114,
+          "speed_abs_mean_m_s": 0.02621618427219362,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.02989261431648354
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 45000,
+      "completed_rounds": 45001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmp5__tisa6",
+      "round": 45001,
+      "seconds": 21.985828327015042,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9321316275387644,
+          "pelvis_xy_mean_m": 0.2115613523811023,
+          "speed_abs_mean_m_s": 0.05188975694376623,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9367595757166557,
+          "pelvis_xy_mean_m": 0.0868994557968629,
+          "speed_abs_mean_m_s": 0.06332010412648739,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9889232334931164,
+          "pelvis_xy_mean_m": 0.028544076337987334,
+          "speed_abs_mean_m_s": 0.02428247083878874,
+          "lateral_com_error_m": 0.012471046181572716,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.986376870568106,
+          "pelvis_xy_mean_m": 0.03235922438509016,
+          "speed_abs_mean_m_s": 0.026076459583455638,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04068443631905702
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 25000,
+      "completed_rounds": 25001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpjcr86nw2",
+      "round": 25001,
+      "seconds": 21.997942361049354,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9380663110053623,
+          "pelvis_xy_mean_m": 0.140151363890978,
+          "speed_abs_mean_m_s": 0.052219094236587715,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9296047132768427,
+          "pelvis_xy_mean_m": 0.08917604717121609,
+          "speed_abs_mean_m_s": 0.07098217917656542,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9891433536745813,
+          "pelvis_xy_mean_m": 0.026890974397617562,
+          "speed_abs_mean_m_s": 0.017224800446793247,
+          "lateral_com_error_m": 0.01024791680565117,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9853676036577886,
+          "pelvis_xy_mean_m": 0.02818281917915924,
+          "speed_abs_mean_m_s": 0.025877246398289436,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04788155115851495
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 20000,
+      "completed_rounds": 20001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpbaht4149",
+      "round": 20001,
+      "seconds": 18.095998947974294,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9445858479039795,
+          "pelvis_xy_mean_m": 0.11625027426857898,
+          "speed_abs_mean_m_s": 0.05220869457963298,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9254168166951832,
+          "pelvis_xy_mean_m": 0.10056170604726769,
+          "speed_abs_mean_m_s": 0.06535828305736266,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9875183030949948,
+          "pelvis_xy_mean_m": 0.038080042618800575,
+          "speed_abs_mean_m_s": 0.018723639153420228,
+          "lateral_com_error_m": 0.016782009292968022,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9839013183302445,
+          "pelvis_xy_mean_m": 0.04434555915382882,
+          "speed_abs_mean_m_s": 0.0270340098301249,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04577313645015845
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 30000,
+      "completed_rounds": 30001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpb7sy67di",
+      "round": 30001,
+      "seconds": 22.00728213880211,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9442250923526458,
+          "pelvis_xy_mean_m": 0.13621506130134506,
+          "speed_abs_mean_m_s": 0.05323866494672348,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9262308592421536,
+          "pelvis_xy_mean_m": 0.145161377538835,
+          "speed_abs_mean_m_s": 0.06756094231791418,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9875345521829038,
+          "pelvis_xy_mean_m": 0.03353181443157076,
+          "speed_abs_mean_m_s": 0.021593115048151992,
+          "lateral_com_error_m": 0.014456043161535748,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9833791843201902,
+          "pelvis_xy_mean_m": 0.03493141336137813,
+          "speed_abs_mean_m_s": 0.02553576116724482,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.0496079812665553
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 40000,
+      "completed_rounds": 40001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmp5g8k35n6",
+      "round": 40001,
+      "seconds": 23.231882963096723,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9324932271336944,
+          "pelvis_xy_mean_m": 0.24448581099149896,
+          "speed_abs_mean_m_s": 0.05434467392019364,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9193662336918726,
+          "pelvis_xy_mean_m": 0.16533058839813802,
+          "speed_abs_mean_m_s": 0.07176459296328255,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.98914826799706,
+          "pelvis_xy_mean_m": 0.03108251120994369,
+          "speed_abs_mean_m_s": 0.021362527530770836,
+          "lateral_com_error_m": 0.011892186258939423,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9851741484097256,
+          "pelvis_xy_mean_m": 0.027292378574097602,
+          "speed_abs_mean_m_s": 0.02664046321700446,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04227060881973154
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 15000,
+      "completed_rounds": 15001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmp2ytbrewi",
+      "round": 15001,
+      "seconds": 16.802745022112504,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9383142321158902,
+          "pelvis_xy_mean_m": 0.13054723381847727,
+          "speed_abs_mean_m_s": 0.05167165124311334,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9111648814972545,
+          "pelvis_xy_mean_m": 0.14806379975723333,
+          "speed_abs_mean_m_s": 0.08267685077499595,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9882083061867013,
+          "pelvis_xy_mean_m": 0.03364169590177483,
+          "speed_abs_mean_m_s": 0.01873046162101528,
+          "lateral_com_error_m": 0.011620654008936077,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9816125370074136,
+          "pelvis_xy_mean_m": 0.031084619104292326,
+          "speed_abs_mean_m_s": 0.024333338244115363,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.06881035084913362
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 95000,
+      "completed_rounds": 95001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpxnw1kyoz",
+      "round": 95001,
+      "seconds": 47.326452567009255,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.924907936768327,
+          "pelvis_xy_mean_m": 0.1249914774556249,
+          "speed_abs_mean_m_s": 0.04307468761333129,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9090665079884165,
+          "pelvis_xy_mean_m": 0.09451902233118473,
+          "speed_abs_mean_m_s": 0.059283823669669916,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9818000593278082,
+          "pelvis_xy_mean_m": 0.022210458226136917,
+          "speed_abs_mean_m_s": 0.014377949214914941,
+          "lateral_com_error_m": 0.00890907009883143,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.969788132464589,
+          "pelvis_xy_mean_m": 0.01965382090990661,
+          "speed_abs_mean_m_s": 0.017323059217352027,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04826557368877351
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 70000,
+      "completed_rounds": 70001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmp0k5xo895",
+      "round": 70001,
+      "seconds": 20.384028351167217,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9273448829238653,
+          "pelvis_xy_mean_m": 0.1398477408400494,
+          "speed_abs_mean_m_s": 0.05356832674904064,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8999598851299093,
+          "pelvis_xy_mean_m": 0.13238015882560827,
+          "speed_abs_mean_m_s": 0.06275648073434992,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9834546656326193,
+          "pelvis_xy_mean_m": 0.02683243591791734,
+          "speed_abs_mean_m_s": 0.014347066958982184,
+          "lateral_com_error_m": 0.01125450677804412,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.970744107788219,
+          "pelvis_xy_mean_m": 0.028828828287775846,
+          "speed_abs_mean_m_s": 0.021194904922592975,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.05308269359101202
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 80000,
+      "completed_rounds": 80001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpq8saxegq",
+      "round": 80001,
+      "seconds": 21.13963235495612,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9191938111524572,
+          "pelvis_xy_mean_m": 0.13946472468984983,
+          "speed_abs_mean_m_s": 0.052238539103926326,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.893534683271857,
+          "pelvis_xy_mean_m": 0.15916165001080088,
+          "speed_abs_mean_m_s": 0.07716358955726382,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9804478642111158,
+          "pelvis_xy_mean_m": 0.025260186656797433,
+          "speed_abs_mean_m_s": 0.01494557914940101,
+          "lateral_com_error_m": 0.01162221046190886,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9660636637218711,
+          "pelvis_xy_mean_m": 0.02227060766801299,
+          "speed_abs_mean_m_s": 0.019321419368859533,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.061771343856823466
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 60000,
+      "completed_rounds": 60001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpvq8gaib7",
+      "round": 60001,
+      "seconds": 21.518342582974583,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9181234816711058,
+          "pelvis_xy_mean_m": 0.13299284406962253,
+          "speed_abs_mean_m_s": 0.060628182551812564,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8968433220325664,
+          "pelvis_xy_mean_m": 0.13620974841399713,
+          "speed_abs_mean_m_s": 0.08438089963663548,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9725691011285291,
+          "pelvis_xy_mean_m": 0.038069346613490436,
+          "speed_abs_mean_m_s": 0.01784107957944147,
+          "lateral_com_error_m": 0.011451811035597807,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9651092964848182,
+          "pelvis_xy_mean_m": 0.03274402371007877,
+          "speed_abs_mean_m_s": 0.02313091639261248,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.07029499984019301
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 75000,
+      "completed_rounds": 75001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmp_ge69jpe",
+      "round": 75001,
+      "seconds": 21.099190559936687,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9105067121570998,
+          "pelvis_xy_mean_m": 0.11915919403987679,
+          "speed_abs_mean_m_s": 0.05618102477800822,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9014245287558792,
+          "pelvis_xy_mean_m": 0.09680653310309534,
+          "speed_abs_mean_m_s": 0.08120321276122601,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9664588408062675,
+          "pelvis_xy_mean_m": 0.03656904458044631,
+          "speed_abs_mean_m_s": 0.016238893992262513,
+          "lateral_com_error_m": 0.015147129635189917,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9644181250185827,
+          "pelvis_xy_mean_m": 0.0233445982447704,
+          "speed_abs_mean_m_s": 0.01928107008650108,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.06453414581255273
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 10000,
+      "completed_rounds": 10001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpryxww1es",
+      "round": 10001,
+      "seconds": 15.154562166891992,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.893822542366185,
+          "pelvis_xy_mean_m": 0.3343217944720721,
+          "speed_abs_mean_m_s": 0.07949163341948012,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8849867792728037,
+          "pelvis_xy_mean_m": 0.16410596076771083,
+          "speed_abs_mean_m_s": 0.09271548575048863,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9868774634806758,
+          "pelvis_xy_mean_m": 0.019479075714116965,
+          "speed_abs_mean_m_s": 0.014109284956426611,
+          "lateral_com_error_m": 0.011680047707289705,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9770810161281166,
+          "pelvis_xy_mean_m": 0.024419481518922523,
+          "speed_abs_mean_m_s": 0.01961186545872245,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.04751192113569706
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 55000,
+      "completed_rounds": 55001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpp0frn1je",
+      "round": 55001,
+      "seconds": 21.384515753015876,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9053475388107013,
+          "pelvis_xy_mean_m": 0.2685748166061455,
+          "speed_abs_mean_m_s": 0.05764646726173107,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8882000579570856,
+          "pelvis_xy_mean_m": 0.16121184345392015,
+          "speed_abs_mean_m_s": 0.08340335112467182,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9774536875852143,
+          "pelvis_xy_mean_m": 0.03125796515649698,
+          "speed_abs_mean_m_s": 0.016836960271288698,
+          "lateral_com_error_m": 0.017139452072678297,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9673773746695475,
+          "pelvis_xy_mean_m": 0.03386648205540722,
+          "speed_abs_mean_m_s": 0.02132345484698262,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.08112114903387445
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 50000,
+      "completed_rounds": 50001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmp4t3gh8k5",
+      "round": 50001,
+      "seconds": 21.582880643894896,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.9122012431319497,
+          "pelvis_xy_mean_m": 0.11183224616495016,
+          "speed_abs_mean_m_s": 0.058105079194384034,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.883757560681559,
+          "pelvis_xy_mean_m": 0.18015207806687908,
+          "speed_abs_mean_m_s": 0.08402564141344201,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9789932230986365,
+          "pelvis_xy_mean_m": 0.016294372479074042,
+          "speed_abs_mean_m_s": 0.015176828779946642,
+          "lateral_com_error_m": 0.008172080290663802,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.961933462030851,
+          "pelvis_xy_mean_m": 0.019935380824248478,
+          "speed_abs_mean_m_s": 0.01980718200591859,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.06777123401172862
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 5000,
+      "completed_rounds": 5001,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpo_5qqf1r",
+      "round": 5001,
+      "seconds": 16.122464835178107,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8969451874140768,
+          "pelvis_xy_mean_m": 0.2542091045160672,
+          "speed_abs_mean_m_s": 0.06302265019752265,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8669953217480842,
+          "pelvis_xy_mean_m": 0.24419031738590855,
+          "speed_abs_mean_m_s": 0.0840835774982623,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9852957863809362,
+          "pelvis_xy_mean_m": 0.02746646241092189,
+          "speed_abs_mean_m_s": 0.01811471960543684,
+          "lateral_com_error_m": 0.009866809681590781,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9755672212625117,
+          "pelvis_xy_mean_m": 0.028086278625539366,
+          "speed_abs_mean_m_s": 0.021309649454814086,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.06449465724715994
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 45000,
+      "completed_rounds": 45001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmppjfezurk",
+      "round": 45001,
+      "seconds": 20.92488672118634,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8951583041883229,
+          "pelvis_xy_mean_m": 0.23968716489821879,
+          "speed_abs_mean_m_s": 0.06406219284448357,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8878130329752087,
+          "pelvis_xy_mean_m": 0.11261585887196035,
+          "speed_abs_mean_m_s": 0.08119226763771362,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9760111452428868,
+          "pelvis_xy_mean_m": 0.03049579446286774,
+          "speed_abs_mean_m_s": 0.013892009092954601,
+          "lateral_com_error_m": 0.012214832288274819,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9632021018392694,
+          "pelvis_xy_mean_m": 0.0207927222559263,
+          "speed_abs_mean_m_s": 0.020828227224657412,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.05579780183703279
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 85000,
+      "completed_rounds": 85001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpywp0vmks",
+      "round": 85001,
+      "seconds": 22.691466273972765,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.907309437728709,
+          "pelvis_xy_mean_m": 0.11892349466901059,
+          "speed_abs_mean_m_s": 0.06035546990488651,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8785025809002724,
+          "pelvis_xy_mean_m": 0.19204038665869005,
+          "speed_abs_mean_m_s": 0.08019792309929896,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9747358687353269,
+          "pelvis_xy_mean_m": 0.029849071668645845,
+          "speed_abs_mean_m_s": 0.01685826914653233,
+          "lateral_com_error_m": 0.006925276537808729,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9603080967872075,
+          "pelvis_xy_mean_m": 0.030139364155576186,
+          "speed_abs_mean_m_s": 0.017687248844394453,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.08342180071118334
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 40000,
+      "completed_rounds": 40001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmp8l6c4lk2",
+      "round": 40001,
+      "seconds": 21.459680764004588,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8919064308426495,
+          "pelvis_xy_mean_m": 0.1775413886352778,
+          "speed_abs_mean_m_s": 0.056293056218078834,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8773515994350177,
+          "pelvis_xy_mean_m": 0.14513732078076436,
+          "speed_abs_mean_m_s": 0.08080415714465047,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9717042148604744,
+          "pelvis_xy_mean_m": 0.0271585818923116,
+          "speed_abs_mean_m_s": 0.020725696386407762,
+          "lateral_com_error_m": 0.011706322506542039,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9577331878327848,
+          "pelvis_xy_mean_m": 0.023882691146432218,
+          "speed_abs_mean_m_s": 0.020256870518866286,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.05694544101276529
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 90000,
+      "completed_rounds": 90001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmp3qu5tlhy",
+      "round": 90001,
+      "seconds": 20.549325725995004,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8915385888669499,
+          "pelvis_xy_mean_m": 0.3222298703450615,
+          "speed_abs_mean_m_s": 0.07628041076776934,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8675425022462582,
+          "pelvis_xy_mean_m": 0.19611244460012067,
+          "speed_abs_mean_m_s": 0.09150823455939527,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9717683835689066,
+          "pelvis_xy_mean_m": 0.029578422236135313,
+          "speed_abs_mean_m_s": 0.013996702169795105,
+          "lateral_com_error_m": 0.014675382393083813,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9600111312528863,
+          "pelvis_xy_mean_m": 0.021787082536041065,
+          "speed_abs_mean_m_s": 0.017798099928841536,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.0538787484123897
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 65000,
+      "completed_rounds": 65001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpuyv8hmpz",
+      "round": 65001,
+      "seconds": 21.39029436488636,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8823660563346672,
+          "pelvis_xy_mean_m": 0.4858155501509038,
+          "speed_abs_mean_m_s": 0.0854472340767288,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.878527336498327,
+          "pelvis_xy_mean_m": 0.17598505241957296,
+          "speed_abs_mean_m_s": 0.07681064734730203,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9697107337764224,
+          "pelvis_xy_mean_m": 0.03158602907959683,
+          "speed_abs_mean_m_s": 0.01610272219925144,
+          "lateral_com_error_m": 0.013695540444622342,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9548867682837647,
+          "pelvis_xy_mean_m": 0.05786022536623217,
+          "speed_abs_mean_m_s": 0.024617415295893348,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.08007541204160076
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 30000,
+      "completed_rounds": 30001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpjuz0jidu",
+      "round": 30001,
+      "seconds": 21.46751027717255,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8775561172061835,
+          "pelvis_xy_mean_m": 0.1948592853822405,
+          "speed_abs_mean_m_s": 0.07837430482899989,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8747653473388234,
+          "pelvis_xy_mean_m": 0.13637683636501763,
+          "speed_abs_mean_m_s": 0.07532437481747854,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9718724310505147,
+          "pelvis_xy_mean_m": 0.0212562802254722,
+          "speed_abs_mean_m_s": 0.021429307037362146,
+          "lateral_com_error_m": 0.012736448913959973,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9526201746973615,
+          "pelvis_xy_mean_m": 0.03739623542604569,
+          "speed_abs_mean_m_s": 0.025504297523954417,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.0747382516438909
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 35000,
+      "completed_rounds": 35001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmppw6w4rug",
+      "round": 35001,
+      "seconds": 22.13997745094821,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8701851054104194,
+          "pelvis_xy_mean_m": 0.2965525416856366,
+          "speed_abs_mean_m_s": 0.054366990740518865,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8498048023712234,
+          "pelvis_xy_mean_m": 0.2870616578452907,
+          "speed_abs_mean_m_s": 0.08141085162192016,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9787693600990857,
+          "pelvis_xy_mean_m": 0.02794727832405041,
+          "speed_abs_mean_m_s": 0.019043969587478247,
+          "lateral_com_error_m": 0.020593698370986183,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9601794620919224,
+          "pelvis_xy_mean_m": 0.021399092216621098,
+          "speed_abs_mean_m_s": 0.020827715275001078,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.06952441515498373
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 25000,
+      "completed_rounds": 25001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmp51xzzvfd",
+      "round": 25001,
+      "seconds": 21.40654425090179,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8710738086837583,
+          "pelvis_xy_mean_m": 0.2809750033014105,
+          "speed_abs_mean_m_s": 0.058181156093550984,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8455363878546606,
+          "pelvis_xy_mean_m": 0.2461092042724205,
+          "speed_abs_mean_m_s": 0.11640859298299432,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9728503338178264,
+          "pelvis_xy_mean_m": 0.027837197479783242,
+          "speed_abs_mean_m_s": 0.021167637836307103,
+          "lateral_com_error_m": 0.009527167833205775,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.955179974574587,
+          "pelvis_xy_mean_m": 0.03320941538218326,
+          "speed_abs_mean_m_s": 0.02316497586496712,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.09768409135278538
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 20000,
+      "completed_rounds": 20001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpbz4qgwjz",
+      "round": 20001,
+      "seconds": 13.698685866082087,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8535379229247521,
+          "pelvis_xy_mean_m": 0.3639591136214825,
+          "speed_abs_mean_m_s": 0.08721276292669503,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8580090236404091,
+          "pelvis_xy_mean_m": 0.10964225910315838,
+          "speed_abs_mean_m_s": 0.07988251030612697,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9685640611725738,
+          "pelvis_xy_mean_m": 0.021103100235950897,
+          "speed_abs_mean_m_s": 0.02124596818061405,
+          "lateral_com_error_m": 0.01085353632464706,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9509025836639218,
+          "pelvis_xy_mean_m": 0.021168189946553624,
+          "speed_abs_mean_m_s": 0.025211962487201194,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.06563356646019057
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 15000,
+      "completed_rounds": 15001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpc39uao2o",
+      "round": 15001,
+      "seconds": 15.301279135979712,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8492411991328029,
+          "pelvis_xy_mean_m": 0.32256700552714457,
+          "speed_abs_mean_m_s": 0.06834909040790818,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8253771210314697,
+          "pelvis_xy_mean_m": 0.3653092283611835,
+          "speed_abs_mean_m_s": 0.12048167343594117,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9691555594619639,
+          "pelvis_xy_mean_m": 0.029636861121308453,
+          "speed_abs_mean_m_s": 0.021296387945153213,
+          "lateral_com_error_m": 0.012387101604726971,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9464734169408924,
+          "pelvis_xy_mean_m": 0.04553999454535961,
+          "speed_abs_mean_m_s": 0.023586166565241873,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.1024469639628768
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 10000,
+      "completed_rounds": 10001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpbbwd_5t8",
+      "round": 10001,
+      "seconds": 15.155665105907246,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8464713667144075,
+          "pelvis_xy_mean_m": 0.3921478293757057,
+          "speed_abs_mean_m_s": 0.09222494217466701,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8408203881385211,
+          "pelvis_xy_mean_m": 0.2191980114273578,
+          "speed_abs_mean_m_s": 0.09247884488213275,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9471546748559398,
+          "pelvis_xy_mean_m": 0.05538381426368785,
+          "speed_abs_mean_m_s": 0.02740922136118945,
+          "lateral_com_error_m": 0.042851020721487,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9307804735360422,
+          "pelvis_xy_mean_m": 0.042332761281248535,
+          "speed_abs_mean_m_s": 0.025925202239566875,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.12324401324443712
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 5000,
+      "completed_rounds": 5001,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmpkg2hnrnm",
+      "round": 5001,
+      "seconds": 14.554192232899368,
+      "groups": {
+        "walk": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.8050429112003633,
+          "pelvis_xy_mean_m": 0.23352244167581962,
+          "speed_abs_mean_m_s": 0.10619368960541177,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 12,
+          "total": 12,
+          "return": 0.7603849622884876,
+          "pelvis_xy_mean_m": 0.48640070363098864,
+          "speed_abs_mean_m_s": 0.13289416383093952,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 8,
+          "total": 8,
+          "return": 0.9576836836957262,
+          "pelvis_xy_mean_m": 0.02977772625278534,
+          "speed_abs_mean_m_s": 0.02590047202314814,
+          "lateral_com_error_m": 0.015107544682399623,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 16,
+          "total": 16,
+          "return": 0.9275189135945625,
+          "pelvis_xy_mean_m": 0.02919229748087812,
+          "speed_abs_mean_m_s": 0.02261239393055515,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": 0.1278094193000717
+        }
+      }
+    },
+    {
+      "group": "official-motion-velocity-100000",
+      "step": 0,
+      "completed_rounds": 1,
+      "actor": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-velocity-100000/wandb-data/artifacts/staging/tmputzw209f",
+      "round": 1,
+      "seconds": 0.8159188709687442,
+      "groups": {
+        "walk": {
+          "complete": 0,
+          "total": 12,
+          "return": 0.04093895616390541,
+          "pelvis_xy_mean_m": null,
+          "speed_abs_mean_m_s": null,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 0,
+          "total": 12,
+          "return": 0.0664690188428512,
+          "pelvis_xy_mean_m": null,
+          "speed_abs_mean_m_s": null,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 0,
+          "total": 8,
+          "return": 0.06317190889112079,
+          "pelvis_xy_mean_m": null,
+          "speed_abs_mean_m_s": null,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 0,
+          "total": 16,
+          "return": 0.08401705568108597,
+          "pelvis_xy_mean_m": null,
+          "speed_abs_mean_m_s": null,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        }
+      }
+    },
+    {
+      "group": "official-motion-only-150000",
+      "step": 0,
+      "completed_rounds": 1,
+      "actor": "/home/jeir/.local/share/wandb/artifacts/staging/tmpjfjcnhxd",
+      "round": 1,
+      "seconds": 0.6064039359334856,
+      "groups": {
+        "walk": {
+          "complete": 0,
+          "total": 12,
+          "return": 0.03889713743059801,
+          "pelvis_xy_mean_m": null,
+          "speed_abs_mean_m_s": null,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "run": {
+          "complete": 0,
+          "total": 12,
+          "return": 0.06392790191878873,
+          "pelvis_xy_mean_m": null,
+          "speed_abs_mean_m_s": null,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "weight_shift": {
+          "complete": 0,
+          "total": 8,
+          "return": 0.06367351599732682,
+          "pelvis_xy_mean_m": null,
+          "speed_abs_mean_m_s": null,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        },
+        "button": {
+          "complete": 0,
+          "total": 16,
+          "return": 0.08169796691049849,
+          "pelvis_xy_mean_m": null,
+          "speed_abs_mean_m_s": null,
+          "lateral_com_error_m": null,
+          "palm_at_peak_m": null
+        }
+      }
+    }
+  ]
+}

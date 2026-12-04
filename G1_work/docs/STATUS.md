@@ -1,6 +1,6 @@
 # 背包 G1 工程当前状态
 
-2026 年 12 月 3 日，原生 MuJoCo 键盘交互入口为 `deploy/play_velocity.sh`，当前加载 `runs/bones-seed-backpack-ground-2cm-32000/formal-motion-velocity-50000-retry/checkpoints/iter-049999/actor.pt`。该权重由 32,000 轮参考动作模型接续训练 18,000 轮，累计 **50,000 轮**，包含参考动作与速度两个编码器及共享关节动作解码器，训练样本比例为 `motion/velocity=0.5/0.5`。权重及配套数据保存在本地运行目录，Git 收录代码和说明。[当前权重、运行方法与实测结果](MUJOCO_VELOCITY_INTERACTIVE.md)
+2026 年 12 月 3 日，原生 MuJoCo 键盘交互入口为 `deploy/play_velocity.sh`，默认展示手掌对比实验 `weight-005` 的 `step-001000`。连续按 B 可依次切换到原权重 `iter-049999`、航向控制权重 `step-010000`，再回到 `step-001000`。原权重由 32,000 轮参考动作模型接续训练 18,000 轮，累计 **50,000 轮**，包含参考动作与速度两个编码器及共享关节动作解码器，训练样本比例为 `motion/velocity=0.5/0.5`。权重及配套数据保存在本地运行目录，Git 收录代码和说明。[当前权重、运行方法与实测结果](MUJOCO_VELOCITY_INTERACTIVE.md)
 
 ## 2026 年 11 月 26 日历史交接记录
 

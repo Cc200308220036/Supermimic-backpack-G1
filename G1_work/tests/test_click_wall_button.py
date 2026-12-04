@@ -18,14 +18,7 @@ class ClickControlTests(unittest.TestCase):
     def setUpClass(cls):
         torch.set_num_threads(2)
         cls.c, cls.rep, cls.refs, cls.n = visual.wall.setup(click.click_scene)
-        cls.old = cls.c.session
-        from deploy.play_official_comparison import RUN
-
-        point = (
-            RUN
-            / "official-velocity-from-080000-proprio10/navigation-mixed-50000/logs/SuperMimic-GenCoord-G1/2026-12-03_00-44-21/checkpoints/step-050000"
-        )
-        cls.new = visual.wall.load_motion_actor(point, cls.c, cls.rep)
+        cls.actors = click.load_click_actors(cls.c, cls.rep)
 
     def test_distance_input(self):
         self.assertEqual(click.valid_distance("2.5"), 2.5)
@@ -34,7 +27,7 @@ class ClickControlTests(unittest.TestCase):
                 click.valid_distance(value)
 
     def test_each_model_uses_its_observation_history(self):
-        for actor, shape in ((self.old, (1, 68)), (self.new, (10, 93))):
+        for (_, actor), shape in zip(self.actors, ((10, 93), (1, 68), (10, 93)), strict=True):
             with self.subTest(shape=shape):
                 self.c.session = actor
                 d = visual.ready_pose(self.c, self.refs, click.START)
@@ -62,19 +55,27 @@ class ClickControlTests(unittest.TestCase):
             self.n,
             None,
             camera,
-            [("new", self.new), ("old", self.old)],
+            self.actors,
             1.5,
         )
+        window = click.NativeWindow(s)
+        glfw = click.glfw
         s.select((0.05, 0.43))
-        s.switch_weight()
-        self.assertIs(self.c.session, self.old)
-        self.assertEqual(s.selection, (0.05, 0.43))
+        self.assertIn("7.6 万轮", s.label)
+        s.start()
+        self.assertEqual(s.state, "running")
+        window.on_key(None, glfw.KEY_B, 0, glfw.PRESS, 0)
+        self.assertIn("14 万轮", s.label)
+        self.assertIsNone(s.task)
+        self.assertEqual(s.data.time, 0.0)
+        self.assertEqual(s.distance, 1.5)
         s.change_distance(0.3)
-        self.assertAlmostEqual(click.WALL_X - s.data.qpos[0], 1.8)
-        self.assertEqual(s.state, "ready")
-        s.switch_weight()
-        self.assertIs(self.c.session, self.new)
-        self.assertEqual(s.selection, (0.05, 0.43))
+        for index in (2, 0):
+            window.on_key(None, glfw.KEY_B, 0, glfw.PRESS, 0)
+            self.assertIs(self.c.session, self.actors[index][1])
+            self.assertAlmostEqual(click.WALL_X - s.data.qpos[0], 1.8)
+            self.assertEqual(s.state, "ready")
+            self.assertEqual(s.selection, (0.05, 0.43))
 
     def test_press_reference_starts_at_measured_joint_pose(self):
         reach = visual.Reach(self.c, self.refs["low"])

@@ -1,0 +1,120 @@
+{
+  "configuration_source": "依据 evaluation.wall_buttons.setup 的模型构建参数和 comparison.json 整理。仅用于加载动作网络，runner 中其他字段来自代码默认值。",
+  "step": 140000,
+  "completed_rounds": 140001,
+  "original_actor_filename": "actor-best.pt",
+  "runner": {
+    "wandb_project": "supermimic",
+    "run_name": null,
+    "wandb_run_path": null,
+    "headless": true,
+    "buffer_size": 1000,
+    "representation": "gencoord",
+    "actor_obs": "rep_state",
+    "log_interval": 10,
+    "save_interval": 1000,
+    "retain_actor_rounds": [],
+    "history_length": 1,
+    "termination_softness": 0.05,
+    "dynamics_hidden_dims": [
+      2048,
+      2048,
+      2048
+    ],
+    "wm": {
+      "lr": 0.0002,
+      "num_batches": 10,
+      "batch_size": 2048,
+      "horizon": 8,
+      "nominal_error_root_pose_pos": 0.01,
+      "nominal_error_root_pose_ori": 0.02,
+      "nominal_error_joint_pos": 0.1,
+      "nominal_error_joint_vel": 3.14,
+      "nominal_error_body_pos": 0.05,
+      "nominal_error_body_rot": 0.1,
+      "nominal_error_body_vel": 1.0,
+      "nominal_error_body_avel": 3.14
+    },
+    "max_iterations": 1000000,
+    "replay_ratio": 16,
+    "latent_dim": 32,
+    "actor_hidden_dims": [
+      2048,
+      1024,
+      512,
+      256
+    ],
+    "critic_hidden_dims": [
+      256,
+      128
+    ],
+    "latent_bc_weight": 0.1,
+    "tasks": {
+      "velocity": {
+        "lin_vel_x_range": [
+          -1.5,
+          1.5
+        ],
+        "lin_vel_y_range": [
+          -0.5,
+          0.5
+        ],
+        "ang_vel_z_range": [
+          -3.14,
+          3.14
+        ],
+        "window_frames": 25,
+        "command_noise": [
+          0.5,
+          0.5,
+          0.785
+        ]
+      }
+    },
+    "velocity_distillation": false,
+    "velocity_gait_weight": 0.0,
+    "navigation_commands": false,
+    "mixed_navigation": false,
+    "straight_heading_weight": 0.0,
+    "expanded_design": null,
+    "expanded_phase": "arms",
+    "low_speed": 0.0,
+    "standing_pose": null,
+    "palm_weight": 0.0,
+    "velocity_encoder_only": false,
+    "balance_steady_sources": false,
+    "arm_weight": 0.25,
+    "parent_training_record": null,
+    "external_motion_manifest": null,
+    "external_motion_holdout": null,
+    "velocity_history_encoder": false,
+    "velocity_history_backward_batch_size": 512,
+    "slot_mix": {
+      "motion": 1.0,
+      "velocity": 0.0
+    },
+    "policy": {
+      "lr": 0.0002,
+      "num_batches": 1,
+      "batch_size": 4096,
+      "horizon": 32,
+      "gamma": 0.99,
+      "survival_masking": true,
+      "beta2": 0.95,
+      "grad_clip_value": 0.1,
+      "lam": 0.95
+    },
+    "sampling_mode": "return",
+    "return_sampler": {
+      "gamma": 0.99,
+      "horizon": 20,
+      "memory": 256,
+      "steepness": 25.0,
+      "explore": 0.5,
+      "keep": 0.1
+    }
+  },
+  "config": {
+    "control_manifest": "configs/robot/g1_backpack_control_contract.json"
+  }
+}

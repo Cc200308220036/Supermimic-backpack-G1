@@ -1,0 +1,17 @@
+{
+  "actor.pt": {
+    "bytes": 46439949
+  },
+  "configuration.json": {
+    "bytes": 56445934
+  },
+  "critic.pt": {
+    "bytes": 929269
+  },
+  "fixed_io.pt": {
+    "bytes": 24595
+  },
+  "world_model.pt": {
+    "bytes": 34990357
+  }
+}

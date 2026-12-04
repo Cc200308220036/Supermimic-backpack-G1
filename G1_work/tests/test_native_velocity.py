@@ -156,6 +156,19 @@ class CameraControlsTest(unittest.TestCase):
 
 
 class VelocitySessionTest(unittest.TestCase):
+    def test_start_with_latest_and_cycle_all_three(self):
+        first = simple_controller()
+        second, latest = copy(first), copy(first)
+        session = VelocitySession(first, None, second, latest, start_with_compare=True)
+        self.assertIs(session.controller, latest)
+        for expected in (first, second, latest):
+            session.key(ord("W"))
+            session.step()
+            session.key(ord("B"))
+            self.assertIs(session.controller, expected)
+            self.assertEqual(session.data.time, 0)
+            np.testing.assert_array_equal(session.command.target, 0)
+
     def test_switch_changes_actor_and_resets_state_history_and_command(self):
         controller = simple_controller()
         alternate = copy(controller)
@@ -181,6 +194,20 @@ class VelocitySessionTest(unittest.TestCase):
         self.assertIs(session.controller, controller)
         session.step()
         np.testing.assert_array_equal(session.data.ctrl, [0])
+
+    def test_switch_displays_distinct_labels_for_same_checkpoint_name(self):
+        first = simple_controller()
+        first.checkpoint = Path("original")
+        older, newer = copy(first), copy(first)
+        older.checkpoint = Path("slow-walk-finetune/step-000250")
+        newer.checkpoint = Path("retimed-transition-finetune/step-000250")
+        session = VelocitySession(first, None, older, newer, start_with_compare=True,
+                                  compare_labels=("步长修正", "变速匹配"))
+        self.assertEqual(session.label, "3/3 · step-000250（变速匹配）")
+        session.key(ord("B"))
+        self.assertEqual(session.label, "1/3 · original")
+        session.key(ord("B"))
+        self.assertEqual(session.label, "2/3 · step-000250（步长修正）")
 
     def test_heading_coordinates_keep_linear_velocity_horizontal(self):
         controller = simple_controller()

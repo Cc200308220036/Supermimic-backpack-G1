@@ -269,15 +269,27 @@ def main():
     parser.add_argument("checkpoint", type=Path, help="包含速度编码器的检查点目录或 actor.pt")
     parser.add_argument("--reference", type=Path, help="初始站姿文件，默认使用该训练目录的静止参考")
     parser.add_argument("--device", default="cuda:0", help="动作计算设备，默认 cuda:0")
-    parser.add_argument("--compare-checkpoint", type=Path, help="按 B 切换的另一份权重")
+    parser.add_argument("--compare-checkpoint", type=Path, action="append", default=[],
+                        help="追加一份对比权重，可多次指定，按 B 依次切换")
+    parser.add_argument("--named-compare-checkpoint", dest="compare_checkpoint", nargs=2,
+                        action="append", metavar=("检查点目录", "简称"),
+                        help="追加一份带简称的对比权重")
+    parser.add_argument("--start-with-compare", action="store_true", help="启动时展示最后追加的权重")
     args = parser.parse_args()
+    if args.start_with_compare and not args.compare_checkpoint:
+        parser.error("--start-with-compare 需要同时指定对比权重")
     if sys.platform.startswith("linux") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         parser.error("请从桌面终端启动原生窗口")
     torch.set_num_threads(2)
-    session = load_session(args.checkpoint, args.reference, args.device, args.compare_checkpoint)
+    comparisons = [(item, "") if isinstance(item, Path) else (Path(item[0]), item[1])
+                   for item in args.compare_checkpoint]
+    session = load_session(args.checkpoint, args.reference, args.device,
+                           [path for path, _ in comparisons], start_with_compare=args.start_with_compare,
+                           compare_labels=[label for _, label in comparisons])
     print(f"已载入 {args.checkpoint}，设备 {args.device}。", flush=True)
-    if args.compare_checkpoint:
-        print(f"已载入切换权重 {args.compare_checkpoint}。", flush=True)
+    for checkpoint, label in comparisons:
+        suffix = f"（{label}）" if label else ""
+        print(f"已载入切换权重 {checkpoint}{suffix}。", flush=True)
     play(session)
 
 

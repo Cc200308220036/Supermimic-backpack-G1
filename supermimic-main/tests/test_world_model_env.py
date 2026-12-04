@@ -11,6 +11,7 @@ from supermimic.representations import (
   GenCoordRepresentation,
   _assemble_goal,
 )
+from supermimic.sim_context import EncoderBiasSpec, SimContext
 from supermimic.tasks.task_spec import TaskSpec, make_motion_task
 from tests.conftest import (
   ACTION_DIM,
@@ -117,6 +118,32 @@ class TestHistoryRing:
     obs["history"][:, -2].sum().backward()
     assert a1.grad is not None
     assert torch.allclose(a1.grad, torch.full_like(a1, 2.0 * D))
+
+
+def test_gencoord_synthesized_joint_angles_include_encoder_bias():
+  default_joint_pos = torch.tensor([0.20, -0.30])
+  joint_pos = torch.tensor([[0.45, 0.10], [0.37, -0.17]])
+  encoder_bias = torch.tensor([[0.01, -0.01], [-0.004, 0.006]])
+  bias_spec = EncoderBiasSpec()
+  bias_spec.dim = default_joint_pos.numel()
+  context = SimContext([bias_spec], [(-0.01, 0.01)] * bias_spec.dim)
+  normalized_context = (encoder_bias - context.mean) / context.scale
+
+  rep = GenCoordRepresentation(bias_spec.dim, default_joint_pos)
+  rep.actor_obs_mode = "proprio"
+  rep.bind(make_mock_command_env().unwrapped, context)
+  joint_state = torch.cat((joint_pos, torch.zeros_like(joint_pos)), dim=-1)
+  sensor = rep.compute_actor_sensor(
+    torch.zeros(2, rep.rep_state_dim),
+    normalized_context,
+    aux_state=identity_aux(2),
+    joint_state=joint_state,
+    last_action=torch.zeros_like(joint_pos),
+  )
+
+  torch.testing.assert_close(
+    sensor[:, 6:8], joint_pos + encoder_bias - default_joint_pos, rtol=0, atol=1e-7
+  )
 
 
 class TestRepresentationApiContract:

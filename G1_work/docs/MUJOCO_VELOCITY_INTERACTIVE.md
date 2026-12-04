@@ -1,14 +1,14 @@
 # 背包 G1 原生 MuJoCo 速度交互
 
-启动时同时加载原 50,000 轮的 `iter-049999` 和新训航向控制 `step-010000` 权重，在原生 MuJoCo 物理仿真中实时控制前进、侧移和转向。默认从原权重开始，按 **B** 在两份权重之间切换。画面采用 MuJoCo 原生 OpenGL 渲染及 GLFW 桌面窗口，初始尺寸为 **1920×1080**，启用 4 倍抗锯齿和 4096 像素阴影贴图。
+启动时加载四份权重，依次为原 50,000 轮的 `iter-049999`、航向控制的 `step-010000`、手掌对比实验 `weight-005` 的 `step-001000`，以及慢走补训的 `step-000250`。窗口默认展示慢走补训权重，按 **B** 从头循环切换。画面采用 MuJoCo 原生 OpenGL 渲染及 GLFW 桌面窗口，初始尺寸为 **1920×1080**，启用 4 倍抗锯齿和 4096 像素阴影贴图。
 
 ## 当前权重
 
-2026 年 12 月 3 日，启动默认检查点的信息如下。路径均相对运行目录 `G1_work`。
+2026 年 12 月 3 日，用于切换对比的原 50,000 轮检查点信息如下。路径均相对运行目录 `G1_work`。
 
 | 项目 | 已核对的内容 |
 |---|---|
-| 当前检查点 | `runs/bones-seed-backpack-ground-2cm-32000/formal-motion-velocity-50000-retry/checkpoints/iter-049999/` |
+| 原检查点 | `runs/bones-seed-backpack-ground-2cm-32000/formal-motion-velocity-50000-retry/checkpoints/iter-049999/` |
 | 实际动作网络文件 | 上述目录中的 `actor.pt`，采用 PyTorch 加载 |
 | 累计训练轮数 | **50,000 轮**；保存编号从零开始，因此末轮为 `iter-049999` |
 | 初始化来源 | `runs/bones-seed-backpack-ground-2cm-32000/formal/checkpoints/iter-031999/`，已完成 32,000 轮的参考动作模型 |
@@ -19,21 +19,23 @@
 | 机器人与控制 | 29 关节背包 G1；10 帧本体观测历史，每帧 93 维；每 20 毫秒输出一次 29 维关节动作 |
 | 初始站姿 | `runs/bones-seed-backpack-ground-2cm-32000/evaluation/static-hold/reference.npz` 的首帧 |
 
-轮数、初始化来源、网络配置与数据规模来自检查点的 `configuration.json`，并与训练目录的 `initial-state.json`、`summary.json` 核对。51,000 轮走停实验和 80,000 轮训练计划另见[速度控制训练记录](G1_BACKPACK_SUPERMIMIC_VELOCITY_TRAINING.md)；本交互入口选用上表中的 50,000 轮权重。
+轮数、初始化来源、网络配置与数据规模来自检查点的 `configuration.json`，并与训练目录的 `initial-state.json`、`summary.json` 核对。51,000 轮走停实验和 80,000 轮训练计划另见[速度控制训练记录](G1_BACKPACK_SUPERMIMIC_VELOCITY_TRAINING.md)。
 
 Git 仓库收录交互代码、测试及权重说明。权重二进制、参考数据和原始验证产物由现有忽略规则保留在本地运行目录。本机默认运行目录为 `/home/jeir/cyw/SuperMimic_ws/G1_work`。加载检查点时会读取 `actor.pt`、`configuration.json`、`fixed_io.pt` 和 `files.json`，并核对 `critic.pt`、`world_model.pt` 等配套文件的大小，因此运行环境应保留完整检查点目录及上述初始站姿文件。
 
-按 B 切换的新权重位于：
+航向控制、手掌对比和慢走补训权重依次位于以下目录。
 
 ```text
 runs/bones-seed-backpack-ground-2cm-32000/official-velocity-from-080000-proprio10/navigation-heading-10000/logs/SuperMimic-GenCoord-G1/2026-12-03_10-05-30/checkpoints/step-010000
+runs/velocity-expanded-training-design/palm-comparison/weight-005/logs/SuperMimic-GenCoord-G1/2026-12-03_20-53-09/checkpoints/step-001000
+runs/velocity-expanded-training-design/slow-walk-finetune/logs/SuperMimic-GenCoord-G1/2026-12-04_09-36-08/checkpoints/step-000250
 ```
 
-该检查点从 `navigation-mixed-50000/step-050000` 的累计 205,000 轮权重继续训练 10,000 轮，累计 **215,000 轮**。`step-010000` 表示本次接续的轮数；`metadata.json` 中的 `initial_step=205000`、`continuation_steps=10000` 和 `initialize_from` 记录了这段来源。默认启动权重仍为上表的累计 50,000 轮模型。
+`step-001000` 的 `metadata.json` 记录了起点 `navigation-mixed-50000` 的 `step-040000`。`initial_step=195000`，`continuation_steps=1000`，累计训练 196,000 轮。
 
-新权重通过 `metadata.json` 和 `actor.pt` 加载。其速度编码器同时读取三维指令和归一化后的 10 帧本体历史；前进与侧移采用水平朝向坐标，转向采用世界竖轴角速度。显示数值和方向箭头随当前权重使用相应坐标。两份权重共用同一机器人场景和初始站姿。
+三份追加的权重均通过 `metadata.json` 和 `actor.pt` 加载。其速度编码器同时读取三维指令和归一化后的 10 帧本体历史，前进与侧移采用水平朝向坐标，转向采用世界竖轴角速度。显示数值和方向箭头随当前权重使用相应坐标。所有权重共用同一机器人场景和初始站姿。
 
-每次切换将速度目标、平滑指令、物理状态和历史观测一同复位，然后从零速开始。左上角显示当前权重编号及检查点名称。按住 B 只切换一次，再次松开并按下即可切回。
+每次切换将速度目标、平滑指令、物理状态和历史观测一同复位，然后从零速开始。左上角显示当前权重编号及检查点名称。按住 B 只切换一次，松开再按进入下一份。
 
 ## 启动
 
@@ -50,11 +52,13 @@ cd /home/jeir/cyw/SuperMimic_ws/G1_work
 ./deploy/play_velocity.sh
 ```
 
-启动脚本从当前工作区加载代码，默认使用 `/home/jeir/cyw/SuperMimic_ws/G1_work` 中已有的 `Supermimic` 环境、上述两份权重和静止参考。`G1_RUNTIME_ROOT` 可指定这些运行文件所在的 G1_work 目录。
+启动脚本从当前工作区加载代码，默认使用 `/home/jeir/cyw/SuperMimic_ws/G1_work` 中已有的 `Supermimic` 环境、上述权重和静止参考。`G1_RUNTIME_ROOT` 可指定这些运行文件所在的 G1_work 目录。
 
 终端缺少显示变量时，脚本从当前用户的 systemd 会话读取桌面显示地址与认证文件。窗口显示在运行机器已登录的桌面上。终端已有 `DISPLAY` 或 `WAYLAND_DISPLAY` 时沿用原设置。
 
-其他对比检查点可通过 `--compare-checkpoint` 指定；`--reference` 可指定初始站姿文件，默认查找原权重所在训练目录的 `evaluation/static-hold/reference.npz`。动作计算默认采用 `cuda:0`。原权重加载时核对固定输入输出，新权重按保存的网络结构严格加载参数。
+持续加入对比的权重，在 `deploy/play_velocity.sh` 最后一条 `--compare-checkpoint` 后追加同格式的一行。临时对比可运行 `./deploy/play_velocity.sh --compare-checkpoint <检查点目录>`。两种方式均会保留已有权重，并在启动时选中最后追加的一份。
+
+`--reference` 可指定初始站姿文件，默认查找原权重所在训练目录的 `evaluation/static-hold/reference.npz`。动作计算默认采用 `cuda:0`。原权重加载时核对固定输入输出，新权重按保存的网络结构严格加载参数。
 
 ## 操作
 
@@ -68,7 +72,7 @@ cd /home/jeir/cyw/SuperMimic_ws/G1_work
 | Z | 侧移和转向目标归零，保留前进目标 |
 | 空格 | 三维速度目标归零，观察减速及停稳 |
 | P | 暂停／继续，暂停期间保持物理状态和观测历史 |
-| B | 在原 5 万轮与新训航向控制权重之间切换，并回到零速初始站姿 |
+| B | 按列表顺序切换到下一份权重，并回到零速初始站姿 |
 | R | 回到初始站姿，速度指令与历史观测一同复位 |
 | C | 切换跟随视角和固定侧视角 |
 | F11 | 全屏／窗口 |
@@ -78,7 +82,7 @@ cd /home/jeir/cyw/SuperMimic_ws/G1_work
 
 窗口失去焦点时，目标速度自动归零。骨盆高度低于 0.48 米或躯干倾角超过 45° 时自动暂停，按 R 重新开始。
 
-原权重的目标速度使用机身坐标，新权重使用水平朝向坐标；正向均为前进、左侧移和左转。水平合速度上限为 2 米/秒。线速度按每秒最多变化 1 米/秒平滑调整，转向角速度按每秒最多变化 1.5 弧度/秒调整。物理步为 5 毫秒，每 4 步更新一次关节动作，保留 10 帧本体观测。
+原权重的目标速度使用机身坐标，两份追加权重使用水平朝向坐标；正向均为前进、左侧移和左转。水平合速度上限为 2 米/秒。线速度按每秒最多变化 1 米/秒平滑调整，转向角速度按每秒最多变化 1.5 弧度/秒调整。物理步为 5 毫秒，每 4 步更新一次关节动作，保留 10 帧本体观测。
 
 左上角显示目标值、平滑后实际送入网络的指令、实测值、仿真时间与实时倍率。蓝色地面箭头表示目标水平速度，橙色表示实际水平速度。实时倍率接近 1 表示仿真时间与真实时间同步。
 
@@ -101,7 +105,7 @@ cd /home/jeir/cyw/SuperMimic_ws/G1_work
 
 原始记录保存在执行验证的本地工作区 `G1_work/runs/velocity-interactive-50000/`：`validation.json` 为原生仿真结果，`window-check.json` 为窗口检查结果，`native-window.png` 为 1920×1080 窗口截图。
 
-## 权重切换验证
+## 历史验证（iter-049999 与 step-010000）
 
 新增切换、坐标转换、历史编码器及鼠标相机检查后，13 项交互与模型测试、4 项已有走停测试通过。新权重在四组三维指令及真实初始观测下，与训练端模型实现的输出最大绝对差为 0；原权重的固定输入输出检查也通过。
 

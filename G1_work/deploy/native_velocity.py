@@ -53,12 +53,15 @@ class VelocityCommand:
 
 
 class VelocitySession:
-    def __init__(self, controller, reference, alternate=None):
-        if alternate is not None and (alternate.model is not controller.model or alternate.layout != controller.layout):
+    def __init__(self, controller, reference, *alternates, start_with_compare=False, compare_labels=()):
+        if any(other.model is not controller.model or other.layout != controller.layout for other in alternates):
             raise ValueError("切换权重应共用同一场景和观测布局")
-        self.controllers = [controller] if alternate is None else [controller, alternate]
-        self.active_index = 0
-        self.controller = controller
+        self.controllers = [controller, *alternates]
+        if compare_labels and len(compare_labels) != len(alternates):
+            raise ValueError("简称数量与对比权重数量不同")
+        self.labels = ("", *compare_labels) if compare_labels else ("",) * len(self.controllers)
+        self.active_index = len(alternates) if start_with_compare else 0
+        self.controller = self.controllers[self.active_index]
         self.reference = reference
         self.model = controller.model
         self.dt = controller.layout["policy_dt_s"]
@@ -114,7 +117,9 @@ class VelocitySession:
     @property
     def label(self):
         checkpoint = getattr(self.controller, "checkpoint", Path("当前权重"))
-        return f"{self.active_index + 1}/{len(self.controllers)} · {checkpoint.name}"
+        label = self.labels[self.active_index]
+        suffix = f"（{label}）" if label else ""
+        return f"{self.active_index + 1}/{len(self.controllers)} · {checkpoint.name}{suffix}"
 
     @property
     def heading_coordinates(self):
@@ -136,7 +141,8 @@ class VelocitySession:
         return np.r_[local[:2], angular]
 
 
-def load_session(checkpoint, reference_path=None, device="cuda:0", compare_checkpoint=None):
+def load_session(checkpoint, reference_path=None, device="cuda:0", compare_checkpoint=None, *,
+                 start_with_compare=False, compare_labels=()):
     checkpoint = Path(checkpoint).resolve(strict=True)
     if checkpoint.name == "actor.pt":
         checkpoint = checkpoint.parent
@@ -168,8 +174,8 @@ def load_session(checkpoint, reference_path=None, device="cuda:0", compare_check
     if (reference.pose.shape[1] != model.nq or not np.isfinite(reference.joints).all()
             or not np.allclose(np.linalg.norm(reference.pose[:, 3:7], axis=1), 1., atol=1e-4)):
         raise ValueError("初始站姿的姿态数据存在差异")
-    alternate = None
-    if compare_checkpoint is not None:
-        alternate = NativeMotionController.from_velocity_checkpoint(
-            checkpoint, config, model, compare_checkpoint, device)
-    return VelocitySession(controller, reference, alternate)
+    paths = (compare_checkpoint,) if isinstance(compare_checkpoint, (str, Path)) else compare_checkpoint or ()
+    alternates = [NativeMotionController.from_velocity_checkpoint(checkpoint, config, model, path, device)
+                  for path in paths]
+    return VelocitySession(controller, reference, *alternates, start_with_compare=start_with_compare,
+                           compare_labels=compare_labels)

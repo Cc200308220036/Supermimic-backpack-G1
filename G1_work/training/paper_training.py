@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 import math
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import torch
@@ -193,6 +195,21 @@ class PaperRunner(LocalRunner):
         metadata = metadata | {"completed_rounds": self.iteration + 1, "exposure": self.exposure_report()}
         with self.checkpoint_stage(output, metadata, updates, counts, initial_relation) as stage:
             put_json(stage / "files.json", {p.name: {"bytes": p.stat().st_size} for p in sorted(stage.iterdir())})
+        budget = metadata["config"]["profiles"][metadata["profile"]]
+        if self.iteration in budget["extra_save_iterations"]:
+            saved = output / "checkpoints" / stage.name
+            retained = saved.parent / f"round-{self.iteration + 1:06d}"
+            with TemporaryDirectory(dir=saved.parent) as temp:
+                pending = Path(temp) / retained.name
+                pending.mkdir()
+                (pending / "actor.pt").hardlink_to(saved / "actor.pt")
+                put_json(pending / "metadata.json", {
+                    "completed_rounds": self.iteration + 1, "step": self.iteration,
+                    "runner": metadata["runner"], "task_id": metadata["task_id"],
+                    "configuration": f"../{saved.name}/configuration.json",
+                })
+                pending.rename(retained)
+            print(f"已保存第 {self.iteration + 1} 轮动作权重 {retained}", flush=True)
 
     def finish_recording(self, output):
         if hasattr(self, "exposed"):

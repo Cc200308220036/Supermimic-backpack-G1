@@ -18,4 +18,10 @@ export PYTHONPATH="$task_root/G1_work:$task_root/supermimic-main/src:$task_root/
 exec "$runtime_root/.venv/Supermimic/bin/python" -m deploy.play_velocity \
   "$runtime_root/runs/bones-seed-backpack-ground-2cm-32000/formal-motion-velocity-50000-retry/checkpoints/iter-049999" \
   --compare-checkpoint "$runtime_root/runs/bones-seed-backpack-ground-2cm-32000/official-velocity-from-080000-proprio10/navigation-heading-10000/logs/SuperMimic-GenCoord-G1/2026-12-03_10-05-30/checkpoints/step-010000" \
+  --compare-checkpoint "$runtime_root/runs/velocity-expanded-training-design/palm-comparison/weight-005/logs/SuperMimic-GenCoord-G1/2026-12-03_20-53-09/checkpoints/step-001000" \
+  --named-compare-checkpoint "$runtime_root/runs/velocity-expanded-training-design/slow-walk-finetune/logs/SuperMimic-GenCoord-G1/2026-12-04_09-36-08/checkpoints/step-000250" "步长修正" \
+  --named-compare-checkpoint "$runtime_root/runs/velocity-expanded-training-design/retimed-walk-finetune/logs/SuperMimic-GenCoord-G1/2026-12-04_10-47-46/checkpoints/step-000250" "时间重采" \
+  --named-compare-checkpoint "$runtime_root/runs/velocity-expanded-training-design/retimed-transition-finetune/logs/SuperMimic-GenCoord-G1/2026-12-04_11-18-23/checkpoints/step-000250" "变速匹配" \
+  --named-compare-checkpoint "$runtime_root/runs/velocity-expanded-training-design/hand-clearance-finetune/logs/SuperMimic-GenCoord-G1/2026-12-04_12-14-12/checkpoints/step-000250" "双手间距" \
+  --start-with-compare \
   "$@"

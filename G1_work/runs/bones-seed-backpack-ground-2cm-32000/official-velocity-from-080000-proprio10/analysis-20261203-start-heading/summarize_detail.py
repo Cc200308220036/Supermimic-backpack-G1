@@ -5,6 +5,7 @@ import mujoco
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 from analyze_assets import OUT, EXPERIMENT, gait, heading, write
 
 
@@ -37,11 +38,15 @@ def geometry(model, qpos):
 
 
 def main():
+    font_manager.fontManager.addfont("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
+    plt.rcParams["font.family"] = "Noto Sans CJK JP"
+    plt.rcParams["axes.unicode_minus"] = False
     model, controller, _ = gait.scene()
     allrows=[]
     footrows=[]
     figure,axes=plt.subplots(2,2,figsize=(11,8))
     colors={"mixed40000":"#598d41","mixed50000":"#2988bd","heading10000":"#d66b32"}
+    labels={"mixed40000":"上轮 4 万轮","mixed50000":"上轮 5 万轮","heading10000":"最新 1 万轮"}
     details={}
     for label,folder,key in [("mixed40000","navigation-mixed-50000/evaluation-20261203","step-040000"),
                              ("mixed50000","navigation-mixed-50000/evaluation-20261203","step-050000"),
@@ -89,21 +94,24 @@ def main():
             if raw["headings"][n]==0:
                 t=np.arange(851)*.02
                 c=colors[label]
-                axes[0,0].plot(s[:,0]-s[0,0],s[:,1]-s[0,1],label=label,color=c)
-                axes[0,1].plot(t,np.degrees(delta),color=c,label=label)
+                pos=s[:,:2]-s[0,:2]
+                forward=pos@np.array([np.cos(yaw[0]),np.sin(yaw[0])])
+                lateral=pos@np.array([-np.sin(yaw[0]),np.cos(yaw[0])])
+                axes[0,0].plot(forward,lateral,label=labels[label],color=c)
+                axes[0,1].plot(t,np.degrees(delta),color=c,label=labels[label])
                 for a in [axes[1,0],axes[1,1]]: a.axvline(2,color="gray",ls=":")
                 vv=v[:850].reshape(17,50,3).mean(1)
-                axes[1,0].plot(np.arange(17)+.5,vv[:,0],color=c,label=label)
-                axes[1,1].plot(np.arange(17)+.5,vv[:,1],color=c,label=label)
+                axes[1,0].plot(np.arange(17)+.5,vv[:,0],color=c,label=labels[label])
+                axes[1,1].plot(np.arange(17)+.5,vv[:,1],color=c,label=labels[label])
                 details[label]=dict(left_elbow_bend_deg_mean=float(arm[100:,0].mean()),right_elbow_bend_deg_mean=float(arm[100:,5].mean()))
     write("cruise-decomposition.json",allrows)
     write("foot-landings.json",footrows)
     write("cruise-arm-geometry.json",details)
     for a in axes.ravel(): a.grid(alpha=.25);a.legend(fontsize=8)
-    axes[0,0].set(xlabel="Forward displacement (m)",ylabel="Lateral displacement (m)",title="2.0 m/s, starting heading 0 deg")
-    axes[0,1].set(xlabel="Time (s)",ylabel="Body heading change (deg)")
-    axes[1,0].set(xlabel="Time (s)",ylabel="Measured forward velocity (m/s)")
-    axes[1,1].set(xlabel="Time (s)",ylabel="Measured lateral velocity (m/s)")
+    axes[0,0].set(xlabel="沿试验初始朝向的位移（米）",ylabel="侧向位移（米）",title="2.0 米/秒，起始朝向组 0°，补充回放")
+    axes[0,1].set(xlabel="仿真时间（秒）",ylabel="机体航向相对初始值（度）")
+    axes[1,0].set(xlabel="仿真时间（秒）",ylabel="机体前向实速（米/秒）")
+    axes[1,1].set(xlabel="仿真时间（秒）",ylabel="机体侧向实速（米/秒）")
     figure.tight_layout();figure.savefig(OUT/"straight-motion.png",dpi=150);plt.close(figure)
     raw=np.load(OUT/"latest-native-detail.npz")
     arm,feet,_=geometry(model,raw["qpos"])

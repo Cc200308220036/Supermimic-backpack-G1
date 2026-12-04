@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""从选定保存点启动一个阶段。--check 用小批量执行只读验证。"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DESIGN = ROOT / "training-design.json"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "stage", choices=("arms", "direction", "low025", "low020", "low015")
+    )
+    parser.add_argument("--parent", type=Path, help="经评测选中的保存点目录")
+    parser.add_argument(
+        "--standing-start", action="store_true", help="启用部署站姿起步采样"
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="32个环境、无优化器更新的运行检查"
+    )
+    parser.add_argument(
+        "--arm-control", action="store_true", help="首段对照实验，手臂辅助损失系数取零"
+    )
+    args = parser.parse_args()
+    cfg = json.loads(DESIGN.read_text())
+    common, inputs = cfg["shared"], cfg["inputs"]
+    if args.stage != "arms" and args.parent is None and not args.check:
+        parser.error("后续阶段请用 --parent 指定经评测选中的保存点")
+    if args.arm_control and args.stage != "arms":
+        parser.error("手臂对照实验使用 arms 阶段")
+    if args.standing_start and args.stage == "arms":
+        parser.error("部署站姿采样用于 direction 或后续低速阶段")
+    parent = (args.parent or Path(cfg["initialize_from"])).resolve(strict=True)
+    for name in (
+        "actor.pt",
+        "critic.pt",
+        "velocity_critic.pt",
+        "world_model.pt",
+        "metadata.json",
+    ):
+        (parent / name).resolve(strict=True)
+    stages = cfg["phases"]
+    low = args.stage.startswith("low")
+    phase = stages[2 if low else (1 if args.stage == "direction" else 0)]
+    steps = phase["max_iterations"]
+    low_speed = 0.0
+    if low:
+        low_speed = int(args.stage[3:]) / 100
+        steps = next(
+            x["iterations"] for x in phase["substages"] if x["vx"] == low_speed
+        )
+    name = (
+        args.stage
+        + ("-control" if args.arm_control else "")
+        + ("-stance" if args.standing_start else "")
+    )
+    run_dir = ROOT / name
+    # 各组在独立目录内生成现有格式的训练日志。
+    if not args.check:
+        run_dir.mkdir(exist_ok=True)
+        os.chdir(run_dir)
+    values = {
+        "initialize-from": parent,
+        "robot-xml": cfg["robot_xml"],
+        "motion-file": inputs["motion_file"],
+        "velocity-reference-index": inputs["velocity_reference_index"],
+        "device": common["device"],
+        "num-envs": 32 if args.check else common["num_envs"],
+        "env.seed": phase["seed"],
+        "env.sim.mujoco.timestep": common["physics_dt"],
+        "env.decimation": common["decimation"],
+        "env.sim.mujoco.iterations": common["solver_iterations"],
+        "env.sim.mujoco.ls-iterations": common["solver_ls_iterations"],
+        "env.commands.motion.sampling-bin-seconds": common["sampling_bin_seconds"],
+        "runner.sampling-mode": "return",
+        "runner.actor-obs": common["actor_obs"],
+        "runner.history-length": common["history_length"],
+        "runner.velocity-history-backward-batch-size": common[
+            "velocity_history_backward_batch_size"
+        ],
+        "runner.slot-mix.motion": 0.5,
+        "runner.slot-mix.velocity": 0.5,
+        "runner.latent-bc-weight": common["latent_bc_weight"],
+        "runner.navigation-commands": True,
+        "runner.mixed-navigation": True,
+        "runner.external-motion-manifest": inputs["external_motion_manifest"],
+        "runner.external-motion-holdout": inputs["existing_exclusions"],
+        "runner.expanded-design": DESIGN,
+        "runner.expanded-phase": "low" if low else args.stage,
+        "runner.arm-weight": 0 if args.arm_control else common["arm_aux"]["weight"],
+        "runner.low-speed": low_speed,
+        "runner.replay-ratio": common["replay_ratio"],
+        "runner.max-iterations": steps,
+        "runner.save-interval": common["save_interval"],
+        "runner.run-name": "backpack-expanded-" + name,
+    }
+    for key, settings in (("wm", common["world_model"]), ("policy", common["policy"])):
+        values.update(
+            {
+                "runner." + key + "." + k.replace("_", "-"): v
+                for k, v in settings.items()
+            }
+        )
+    if args.standing_start:
+        values["runner.standing-pose"] = inputs["standing_pose"]
+    if args.check:
+        values.update(
+            {
+                "check-setup": True,
+                "runner.buffer-size": 16,
+                "runner.policy.batch-size": 32,
+            }
+        )
+    argv = [
+        cfg["python"],
+        "-u",
+        "-m",
+        "supermimic.scripts.train",
+        "SuperMimic-GenCoord-G1",
+    ]
+    for key, value in values.items():
+        argv.extend(("--" + key, str(value)))
+    env = dict(
+        os.environ,
+        PYTHONPATH=os.pathsep.join(cfg["pythonpath"]),
+        MUJOCO_GL="egl",
+        WANDB_MODE="offline",
+        SUPERMIMIC_STAGE_SCRIPT=str(Path(__file__).resolve()),
+    )
+    if args.check:
+        env["TORCH_COMPILE_DISABLE"] = "1"
+    os.execve(cfg["python"], argv, env)
+
+
+if __name__ == "__main__":
+    main()

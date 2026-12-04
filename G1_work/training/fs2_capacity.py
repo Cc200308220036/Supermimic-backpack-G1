@@ -101,6 +101,7 @@ def reload_checkpoint(checkpoint, output, *, directed_pack=None):
 def run_capacity(
     output, dataset, checkpoint, live_video_path=None, *, paper=False, check=False,
     max_iterations=None, velocity_fraction=None, walk_stop=False, velocity_encoder_lr=5e-5, velocity_check=False, gait_action_weight=0.0,
+    retain_actor_rounds=(),
 ):
     import torch
     from mjlab.tasks.tracking.mdp.commands import MotionLoader
@@ -215,6 +216,11 @@ def run_capacity(
             config["slot_mix"] = {"motion": 1.0 - velocity_fraction, "velocity": velocity_fraction}
             config["velocity_task"] = {"window_frames": 9, "command_noise": (0.0, 0.0, 0.0)}
         configure_paper_run(config, check, max_iterations=max_iterations)
+        if retain_actor_rounds:
+            budget = config["profiles"]["multi"]
+            if any(not 1 <= n <= budget["max_iterations"] for n in retain_actor_rounds):
+                raise ValueError("动作权重的保存轮数应在本次训练范围内")
+            budget["extra_save_iterations"] = [n - 1 for n in retain_actor_rounds]
         runner_cls = PaperRunner
         if walk_stop:
             from training.velocity_training import WalkStopRunner
@@ -266,6 +272,8 @@ def main():
     parser.add_argument("--initialize-from", type=Path,
                         help="Load a local checkpoint. Paper mode defaults to random weights.")
     parser.add_argument("--max-iterations", type=int, help="Total rounds, including the loaded checkpoint")
+    parser.add_argument("--retain-actor-rounds", type=int, nargs="+", default=(),
+                        help="已完成的训练轮数，在这些轮次另存供动作评测加载的权重")
     parser.add_argument("--velocity-fraction", type=float, help="Fraction of actor samples using velocity goals")
     parser.add_argument("--walk-stop", action="store_true", help="Train the velocity encoder with half external speed commands")
     parser.add_argument("--velocity-encoder-lr", type=float, default=5e-5)
@@ -276,6 +284,8 @@ def main():
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--live-video-path", type=Path)
     args = parser.parse_args()
+    if args.retain_actor_rounds and (args.mode != "paper" or args.walk_stop or args.velocity_fraction is not None):
+        parser.error("--retain-actor-rounds 适用于纯动作论文训练")
     if args.walk_stop and (args.mode != "paper" or args.velocity_fraction != 0.5 or not args.initialize_from):
         parser.error("--walk-stop requires paper, --velocity-fraction 0.5 and --initialize-from")
     if not math.isfinite(args.gait_action_weight) or args.gait_action_weight < 0 or (args.gait_action_weight and not args.walk_stop):
@@ -320,6 +330,7 @@ def main():
             output, dataset, checkpoint, video_path, paper=args.mode == "paper", check=args.check,
             max_iterations=args.max_iterations, velocity_fraction=args.velocity_fraction, walk_stop=args.walk_stop,
             velocity_encoder_lr=args.velocity_encoder_lr, velocity_check=args.velocity_check, gait_action_weight=args.gait_action_weight,
+            retain_actor_rounds=args.retain_actor_rounds,
         )
     else:
         os.chdir(output)
