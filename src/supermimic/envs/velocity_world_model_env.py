@@ -8,28 +8,47 @@ from supermimic.tasks.velocity import (
   COMMAND_STEPS,
   REFERENCE,
   SPEED_REWARD_CEILING,
+  direction_cost,
+  direction_features,
+  segment_origin,
   straight_heading_step,
   velocity_score,
 )
 
 
 class VelocityWorldModelEnv(WorldModelEnv):
+  teacher_start_valid = None
+  hand_clearance = None
   period = COMMAND_STEPS
+  direction_target = None
+  natural = None
 
   def __init__(self, **kwargs):
     super().__init__(**kwargs)
     command = kwargs["env"].unwrapped.command_manager.get_term("motion")
+    self.start_arms = getattr(command, "start_arms", None)
     self.reference = command.reference
+    self.palm = command.palm
+    self.hand_clearance = getattr(command, "hand_clearance", None)
     self.gait = command.gait
     self.heading_weight = command.cfg.straight_heading_weight
     self.torso = command.torso
+    self.direction_target = command.direction_target
+    self.natural = command.natural
+    if self.direction_target:
+      self.direction_ramp = command.direction_ramp
     self.limits = command.robot.data.soft_joint_pos_limits[0].clone()
     self.max_step_reward -= self.representation.dt
     self.max_velocity_reward = SPEED_REWARD_CEILING * self.representation.dt
 
   def reset(self, batch):
+    self.stance_cycle = batch.get("stance_cycle", None)
     self.velocity_row = batch["velocity_row"]
     self.age = batch["velocity_age"]
+    if self.direction_target:
+      self.segment = batch["segment_origin"]
+    if self.natural is not None:
+      self.arm_teacher_valid = batch["arm_teacher_valid"]
     if self.heading_weight:
       self.heading_count = batch["straight_count"]
       self.heading_origin = batch["straight_origin"]
@@ -38,6 +57,7 @@ class VelocityWorldModelEnv(WorldModelEnv):
     self.windows = batch["velocity_window"]
     self.external = batch["velocity_external"]
     self.teacher_frame = batch.get("teacher_frame", None)
+    self.teacher_start_valid = batch.get("teacher_start_valid", None)
     if self.teacher_frame is not None:
       self.teacher_age = self.age
       self.teacher_valid = batch["teacher_valid"]
@@ -46,13 +66,27 @@ class VelocityWorldModelEnv(WorldModelEnv):
     motion_end = ends[torch.searchsorted(ends, batch["motion_time"], right=True)]
     velocity_end = self.reference.windows[self.windows, 1]
     self.last_frame = torch.where(self.velocity_row, velocity_end, motion_end) - 1
-    return super().reset(batch)
+    obs = super().reset(batch)
+    if self.stance_cycle is not None:
+      # 使用物理回放中实际采集的同一段十帧，包含当前帧和重置填充。
+      active = self.stance_cycle & (self.age < self.start_arms.hold + self.start_arms.ramp)
+      self._past_sensors = torch.where(active[:, None, None], batch["sensor_window"][:, :-1], self._past_sensors)
+      self._latest_sensor = torch.where(active[:, None], batch["actor_obs"], self._latest_sensor)
+      obs["history"] = torch.cat((self._past_sensors, self._latest_sensor[:, None]), 1)
+    return obs
 
   def _update_goal(self):
     self.command, source = self.reference.at(
-      self.sources, self.windows, self.external, self.age, self.motion_times, self.period
+      self.sources, self.windows, self.external, self.age, self.motion_times, self.period, self.stance_cycle
     )
     self.align_reference = self.velocity_row & (source == REFERENCE)
+    if self.direction_target:
+      self.segment = segment_origin(
+        self.segment,
+        self.aux_state[:, 3:7],
+        self.command,
+        self.velocity_row & (source != REFERENCE),
+      )
     if self.heading_weight:
       self.heading_before = self.aux_state[:, 3:7]
     super()._update_goal(last_frame=self.last_frame)
@@ -77,7 +111,17 @@ class VelocityWorldModelEnv(WorldModelEnv):
       self.gait,
       (self.motion_times, self.windows, self.age % self.period, self.align_reference)
       if self.gait is not None else (),
+      self.palm, (self.age, self.period) if self.palm is not None else (),
+      hand_clearance=self.hand_clearance,
     )
+    if self.direction_target:
+      reward = reward - self.direction_ramp * direction_cost(
+        self.segment,
+        state[:, 3:7],
+        state[:, 7 + self.dynamics.num_actions : 10 + self.dynamics.num_actions],
+        self.command,
+        self.direction_target,
+      )
     if self.heading_weight:
       self.heading_count, self.heading_origin, cost, _ = straight_heading_step(
         self.heading_count, self.heading_origin, self.heading_before, state[:, 3:7],
@@ -93,9 +137,10 @@ class VelocityWorldModelEnv(WorldModelEnv):
 
   def get_observations(self):
     obs = super().get_observations()
-    obs["critic"] = torch.cat(
-      (obs["critic"], self.command, self.velocity_row[:, None]), dim=-1
-    )
+    parts = [obs["critic"], self.command]
+    if self.direction_target:
+      parts.append(direction_features(self.segment, self.aux_state[:, 3:7]))
+    obs["critic"] = torch.cat((*parts, self.velocity_row[:, None]), dim=-1)
     obs["align_reference"] = self.align_reference
     if self.teacher_frame is not None:
       # Keep the yaw offset fixed so a turning reference retains its turn.
@@ -104,5 +149,32 @@ class VelocityWorldModelEnv(WorldModelEnv):
       _, goal = self.representation.compute_wm_goal(self.motion, frame, aligned)
       matched = self.teacher_valid & (self.age < self.period)
       obs["goal_motion"] = torch.where(matched[:, None], goal, obs["goal_motion"])
-      obs["align_reference"] = self.align_reference | matched
+      if self.natural is not None:
+        natural_ref = self.windows >= self.natural.original_windows
+        vx, vy, wz = self.command.unbind(-1)
+        slow_ref = (vx >= 0.1) & (vx <= 0.85) & (vy.abs() <= 0.05) & (wz.abs() <= 0.1)
+        complete_future = self.motion_times + 45 <= self.last_frame
+        ref_ok = self.align_reference & (
+          (natural_ref & complete_future) | (~natural_ref & ~slow_ref)
+        )
+        # 在展开中从高速进入低速时沿用已复核教师，或结束该样本的对齐。
+        slow_external = (vx >= 0.1) & (vx <= 0.85) & (vy == 0) & (wz == 0)
+        matched = matched & (~slow_external | self.arm_teacher_valid)
+        obs["arm_valid"] = (self.arm_teacher_valid & matched) | (ref_ok & natural_ref)
+        obs["align_reference"] = ref_ok | matched
+      else:
+        obs["align_reference"] = self.align_reference | matched
+    if self.start_arms is not None:
+      state = self.representation.reconstruct_full_state(self.aux_state, self.rep_state)
+      phase, valid, angles, _ = self.start_arms.match(
+        self.stance_cycle, self.age, state[:, 3:7], state[:, 36:39]
+      )
+      obs["start_phase"] = phase
+      obs["start_arm_angles"] = angles
+      obs["arm_valid"] = torch.where(phase > 0, valid, obs["arm_valid"])
+      # 站姿和通用起步继续使用原角度目标，已配对的起步可以同时学习全身动作。
+      align = phase == 0
+      if self.teacher_start_valid is not None:
+        align = align | ((phase == 2) & self.teacher_start_valid)
+      obs["align_reference"] = obs["align_reference"] & align
     return obs

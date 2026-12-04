@@ -10,17 +10,23 @@ from supermimic.models import build_mlp
 
 
 class TaskValues(nn.Module):
-  def __init__(self, motion, state_dim, context_dim, hidden_dims, device):
+  def __init__(
+    self, motion, state_dim, context_dim, hidden_dims, device, direction_dim=0
+  ):
     super().__init__()
     self.motion = motion
-    self.velocity = build_mlp(state_dim + context_dim + 3, hidden_dims, 1).to(device)
+    self.tail = 4 + direction_dim
+    self.velocity = build_mlp(
+      state_dim + context_dim + 3 + direction_dim, hidden_dims, 1
+    ).to(device)
     self.state_dim = state_dim
     self.context_dim = context_dim
 
   def forward(self, obs):
-    motion = obs[..., :-4]
+    motion = obs[..., : -self.tail]
     velocity = torch.cat(
-      (obs[..., : self.state_dim], obs[..., -(self.context_dim + 4) : -1]), dim=-1
+      (obs[..., : self.state_dim], obs[..., -(self.context_dim + self.tail) : -1]),
+      dim=-1,
     )
     return torch.where(
       obs[..., -1:].bool(), self.velocity(velocity), self.motion(motion)
@@ -64,6 +70,13 @@ class VelocityActorCritic(ActorCriticPolicyLearner):
         logs[name] = logs[name] + weighted if name in logs else weighted
       del ret, loss, rollout, obs
 
+    if getattr(self.actor, "arm_weight", 0):
+      grads = [
+        p.grad.detach().norm()
+        for p in self.actor.encoders["velocity"].parameters()
+        if p.grad is not None
+      ]
+      logs["velocity_encoder_grad_norm"] = torch.stack(grads).norm()
     logs["grad_norm"] = step_optimizers(
       self.actor_optimizers, self.actor_params, 1.0, self.cfg.grad_clip_value
     )

@@ -8,16 +8,17 @@ import torch
 from supermimic.runners.supermimic_runner import SuperMimicRunner
 
 
-def _runner(history_length: int) -> SimpleNamespace:
+def _runner(history_length: int) -> SuperMimicRunner:
   rep = MagicMock()
   rep.add_proprio_noise.side_effect = lambda x: x + torch.rand_like(x)
-  return SimpleNamespace(
-    cfg=SimpleNamespace(history_length=history_length),
-    _representation=rep,
-    _sim_history=None,
-    device="cpu",
-    env=MagicMock(),
-  )
+  runner = object.__new__(SuperMimicRunner)
+  runner.cfg = SimpleNamespace(history_length=history_length)
+  runner._representation = rep
+  runner._sim_history = None
+  runner.motion_cmd = SimpleNamespace()
+  runner.device = "cpu"
+  runner.env = MagicMock()
+  return runner
 
 
 def test_seed_repeats_one_noised_frame():

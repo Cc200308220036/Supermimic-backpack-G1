@@ -148,6 +148,9 @@ class MultiEncoderAE(nn.Module):
     # encoder against the anchor encoder on the same state.
     self._anchor = self._task_names[0]
     self._aux_loss = torch.zeros(0)
+    self.arm_weight = 0.0
+    self.standing_wrist_fraction = 0.0
+    self._arm_loss = torch.zeros(0)
 
     self.obs_normalizer = _CudaGraphNormalization(obs_dim)
     self.goal_normalizers = nn.ModuleDict(
@@ -237,7 +240,11 @@ class MultiEncoderAE(nn.Module):
     Returns ``(num_envs,)``; anchor / empty slots contribute zero.
     """
     out = torch.zeros(obs_td.shape[0], device=obs_td.device)
-    if not self.training or self.latent_bc_weight == 0.0:
+    if (
+      not self.training
+      or (self.arm_weight and not torch.is_grad_enabled())
+      or (self.latent_bc_weight == 0.0 and not self.arm_weight)
+    ):
       return out
     anchor = self._anchor
     anchor_goal_d = self.goal_normalizers[anchor](obs_td[f"goal_{anchor}"]).detach()
@@ -251,8 +258,42 @@ class MultiEncoderAE(nn.Module):
       with torch.no_grad():
         z_anchor = torch.tanh(self.encoders[anchor](anchor_goal_d[lo:hi]))
       out[lo:hi] = self.latent_bc_weight * ((z - z_anchor) ** 2).mean(dim=-1)
-    align = obs_td.get("align_reference", None)
-    return out if align is None else out * align
+      align = obs_td.get("align_reference", None)
+      if align is not None:
+        out[lo:hi] = out[lo:hi] * align[lo:hi]
+      if name == "velocity" and self.arm_weight:
+        h = history[lo:hi].detach()
+        with torch.no_grad():
+          teacher = self.decoder(torch.cat((z_anchor, h), dim=-1))
+        params = {k: v.detach() for k, v in self.decoder.named_parameters()}
+        student = torch.func.functional_call(
+          self.decoder, params, (torch.cat((z, h), dim=-1),)
+        )
+        # 两个输出共享相同偏置，目标角之差只需乘实际关节尺度。
+        err = (
+          (student.float() - teacher.float())[:, self.arm_ids]
+          * self.arm_scale
+          / self.arm_angle
+        )
+        phase = obs_td.get("start_phase", None)
+        if phase is not None:
+          phase = phase[lo:hi]
+          angle = student.float()[:, self.arm_ids] * self.arm_scale + self.arm_offset
+          direct = (angle - obs_td["start_arm_angles"][lo:hi]) / self.arm_angle
+          err = torch.where(phase[:, None] > 0, direct, err)
+          masks = torch.stack((phase == 1, phase == 2))
+          valid = obs_td["arm_valid"][lo:hi]
+          self.start_counts.add_(torch.stack((masks.sum(1), (masks & valid).sum(1)), 1))
+        joint_loss = torch.nn.functional.smooth_l1_loss(
+          err, torch.zeros_like(err), reduction="none"
+        )
+        value = joint_loss.mean(-1)
+        if phase is not None and self.standing_wrist_fraction:
+          wrists = joint_loss[:, self.wrist_columns].mean(-1)
+          value = torch.where(phase == 1, torch.lerp(value, wrists, self.standing_wrist_fraction), value)
+        self._arm_loss = value * obs_td["arm_valid"][lo:hi] * self.arm_weight
+        out[lo:hi] = out[lo:hi] + self._arm_loss
+    return out
 
   def auxiliary_loss(self) -> torch.Tensor:
     return self._aux_loss
@@ -260,7 +301,11 @@ class MultiEncoderAE(nn.Module):
   def auxiliary_stats(self) -> dict[str, torch.Tensor]:
     if self._aux_loss.numel() == 0:
       return {}
-    return {"bc_loss": self._aux_loss.mean().detach()}
+    stats = {"bc_loss": self._aux_loss.mean().detach()}
+    if self.arm_weight and self._arm_loss.numel():
+      stats["arm_loss"] = self._arm_loss.detach().sum() / len(self._aux_loss)
+      stats["bc_loss"] = stats["bc_loss"] - stats["arm_loss"]
+    return stats
 
   @torch.jit.unused
   def update_normalization(self, obs_td: TensorDict) -> None:

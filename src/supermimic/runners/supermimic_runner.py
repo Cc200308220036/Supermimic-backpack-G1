@@ -30,7 +30,11 @@ from supermimic.replay_buffer import FieldSpec, ReplayBuffer
 from supermimic.representations import StateRepresentation, create_representation
 from supermimic.runners.exporter import export_actor_as_onnx, export_velocity_as_onnx
 from supermimic.runners.reset_sampling import ReturnSampler, ReturnSamplerCfg
-from supermimic.runners.training_history import current_stage, parent_history, write_history
+from supermimic.runners.training_history import (
+  current_stage,
+  parent_history,
+  write_history,
+)
 from supermimic.sim_context import SimContext
 from supermimic.tasks.task_spec import (
   TasksCfg,
@@ -72,6 +76,8 @@ class SuperMimicRunnerCfg:
   actor_obs: str = "rep_state"  # "rep_state" or "proprio"
   log_interval: int = 10
   save_interval: int = 1000
+  retain_actor_rounds: tuple[int, ...] = ()
+  """Completed training rounds at which to keep a local actor and its configuration."""
   history_length: int = 1
   termination_softness: float = 0.05
   dynamics_hidden_dims: tuple[int, ...] = (2048, 2048, 2048)
@@ -92,6 +98,14 @@ class SuperMimicRunnerCfg:
   navigation_commands: bool = False
   mixed_navigation: bool = False
   straight_heading_weight: float = 0.0
+  expanded_design: str | None = None
+  expanded_phase: str = "arms"
+  low_speed: float = 0.0
+  standing_pose: str | None = None
+  palm_weight: float = 0.0
+  velocity_encoder_only: bool = False
+  balance_steady_sources: bool = False
+  arm_weight: float = 0.25
   parent_training_record: str | None = None
   external_motion_manifest: str | None = None
   external_motion_holdout: str | None = None
@@ -111,6 +125,10 @@ class SuperMimicRunnerCfg:
   train.py resolves this into the motion command's cfg before the env is built
   ('return' drives mjlab's 'external' mode)."""
   return_sampler: ReturnSamplerCfg = field(default_factory=ReturnSamplerCfg)
+
+  def __post_init__(self) -> None:
+    if any(not 1 <= n <= self.max_iterations for n in self.retain_actor_rounds):
+      raise ValueError("权重保存轮数应在第 1 轮和最后一轮之间")
 
 
 @dataclass
@@ -295,6 +313,7 @@ class SuperMimicRunner:
       self.external_matcher = ExternalMotionMatcher(
         self.motion_cmd, env.unwrapped.sim.mj_model, cfg.external_motion_manifest,
         cfg.external_motion_holdout, cfg.policy.horizon, env.unwrapped.cfg.seed,
+        balance_steady_sources=cfg.balance_steady_sources,
       )
 
     self.logger = Logger(
@@ -407,11 +426,25 @@ class SuperMimicRunner:
     self._pending_norm_updates: list[tuple] = []
     self._sim_history: torch.Tensor | None = None
 
+  def _physical_sensor(self, sensor):
+    noisy = self._representation.add_proprio_noise(sensor)
+    cmd = self.motion_cmd
+    if getattr(cmd, "start_arms", None) is not None:
+      tick = self.env.unwrapped.common_step_counter
+      nav = cmd.navigation
+      age = tick - nav.stance_tick
+      active = nav.stance_cycle(tick) & (age < cmd.start_arms.hold + cmd.start_arms.ramp)
+      speed = slice(cmd.motion_count, None)
+      clean = sensor[speed].clone()
+      clean[:, 6:6 + self._num_actions] -= cmd.robot.data.encoder_bias[speed]
+      noisy[speed] = torch.where(active[:, None], clean, noisy[speed])
+    return noisy
+
   def _seed_sim_history(self) -> None:
     """Seed the real-sim obs-history ring with the noised current sensor."""
     if self.cfg.history_length == 1:
       return
-    seed = self._representation.add_proprio_noise(
+    seed = self._physical_sensor(
       self.env.get_observations()["actor"].to(self.device)
     )
     self._sim_history = seed.unsqueeze(1).repeat(1, self.cfg.history_length, 1)
@@ -430,7 +463,7 @@ class SuperMimicRunner:
     if self.cfg.history_length == 1:
       return
     assert self._sim_history is not None
-    next_sensor = self._representation.add_proprio_noise(next_actor)
+    next_sensor = self._physical_sensor(next_actor)
     shifted = torch.cat([self._sim_history[:, 1:], next_sensor.unsqueeze(1)], dim=1)
     reset = dones.bool().view(-1, 1, 1)
     self._sim_history = torch.where(reset, next_sensor.unsqueeze(1), shifted)
@@ -460,11 +493,17 @@ class SuperMimicRunner:
     schema["sim_ctx"] = FieldSpec(self._sim_context.output_dim)
     if self._initialize_from is not None:
       schema.update(COMMAND_FIELDS)
+      if self.cfg.standing_pose:
+        schema["stance_cycle"] = FieldSpec(dtype=torch.bool)
       if self.cfg.mixed_navigation:
         schema["velocity_period"] = FieldSpec(dtype=torch.long)
       if self.cfg.straight_heading_weight:
         schema["straight_count"] = FieldSpec(dtype=torch.long)
         schema["straight_origin"] = FieldSpec(2)
+      if self.cfg.expanded_design:
+        schema["natural_start"] = FieldSpec(dtype=torch.bool)
+      if getattr(self.motion_cmd, "direction_target", None):
+        schema["segment_origin"] = FieldSpec(2)
       schema["next_state"] = FieldSpec(self._representation.full_state_dim)
     return schema
 
@@ -564,6 +603,28 @@ class SuperMimicRunner:
 
   def _init_policy(self) -> None:
     actor = build_actor(self.cfg, self._wm, self.device)
+    if getattr(self.motion_cmd, "natural", None) is not None:
+      names = self.motion.fk.joint_names
+      ids = [
+        i
+        for i, name in enumerate(names)
+        if any(x in name for x in ("shoulder", "elbow", "wrist"))
+      ]
+      if len(ids) != 14:
+        raise ValueError("手臂目标需要背包 G1 的十四个肩肘腕关节")
+      actor.register_buffer(
+        "arm_ids", torch.tensor(ids, device=self.device), persistent=False
+      )
+      scale = self._dynamics.action_scale.reshape(self._num_actions)
+      actor.register_buffer("arm_scale", scale[ids].detach(), persistent=False)
+      if self.cfg.standing_pose:
+        schedule = self.motion_cmd.reference.standing_schedule
+        actor.standing_wrist_fraction = schedule.get("standing_wrist_fraction", 0.0)
+        actor.wrist_columns = [ids.index(i) for i in self.motion_cmd.start_arms.wrists]
+        actor.register_buffer("arm_offset", self._dynamics.action_offset.reshape(-1)[ids].detach(), persistent=False)
+        actor.register_buffer("start_counts", torch.zeros(2, 2, device=self.device, dtype=torch.long), persistent=False)
+      actor.arm_weight = self.cfg.arm_weight * self._representation.dt
+      actor.arm_angle = self.motion_cmd.natural.arm_angle
     self._active_task_specs = [
       ts for ts in actor.task_specs if self.cfg.slot_mix.get(ts.name, 0.0) > 0.0
     ]
@@ -589,7 +650,7 @@ class SuperMimicRunner:
     world_env = WorldModelEnv
     if self._initialize_from is not None:
       actor.load_state_dict(self._load_initial("actor.pt"))
-      if not self.cfg.velocity_history_encoder:
+      if self._fixed_motion_actor:
         actor.requires_grad_(False)
         actor.encoders["velocity"].requires_grad_(True)
       critic.load_state_dict(self._load_initial("critic.pt"))
@@ -601,9 +662,14 @@ class SuperMimicRunner:
         self._sim_context.output_dim,
         self.cfg.critic_hidden_dims,
         self.device,
+        direction_dim=3 if getattr(self.motion_cmd, "direction_target", None) else 0,
       )
       if self._initialize_from is not None and self._restore_velocity_value:
-        critic.velocity.load_state_dict(self._load_initial("velocity_critic.pt"))
+        state = self._load_initial("velocity_critic.pt")
+        old = state["0.weight"]
+        if critic.tail == 7 and critic.velocity[0].in_features == old.shape[1] + 3:
+          state["0.weight"] = torch.nn.functional.pad(old, (0, 3))
+        critic.velocity.load_state_dict(state)
 
     self.wm_env = world_env(
       dynamics=self._dynamics,
@@ -615,7 +681,7 @@ class SuperMimicRunner:
       history_length=self.cfg.history_length,
       termination_softness=self.cfg.termination_softness,
       velocity_distillation=self.cfg.velocity_distillation,
-      sim_context=self._sim_context if actor.encoder_uses_history("velocity") else None,
+      share_reset_sensor=actor.encoder_uses_history("velocity"),
     )
     if torch.cuda.is_available():
       self.wm_env.step = torch.compile(self.wm_env.step)
@@ -702,7 +768,7 @@ class SuperMimicRunner:
       device=self.device,
     )
 
-  def step(self) -> int:
+  def step(self, trace_start=None) -> int:
     with torch.inference_mode():
       obs = self.env.get_observations()
       curr_states = obs["full_state"].to(self.device)
@@ -720,6 +786,19 @@ class SuperMimicRunner:
 
       actions = self.policy_learner.actor(actor_td)
 
+      start_arms = getattr(self.motion_cmd, "start_arms", None)
+      if start_arms is not None:
+        cmd = self.motion_cmd
+        phase, valid, angles, frame = start_arms.match(
+          cmd.stance_cycle, cmd.age, curr_states[:, 3:7], curr_states[:, 36:39]
+        )
+        wrists = start_arms.wrists
+        predicted = actions[:, wrists] * self._dynamics.action_scale.reshape(-1)[wrists] + self._dynamics.action_offset.reshape(-1)[wrists]
+        measured = curr_states[:, 7:36][:, wrists]
+        start_arms.record(phase, valid, predicted, measured)
+        if trace_start is not None:
+          trace_start(actor_td, curr_states, phase, valid, angles, frame, predicted, measured)
+        sim_actor_obs = torch.where((phase > 0)[:, None], self._sim_history[:, -1], sim_actor_obs)
       extra_fields = {"sim_ctx": sim_ctx}
       if self._initialize_from is not None:
         self._record_motion_probe(actor_td, actions)
@@ -768,9 +847,15 @@ class SuperMimicRunner:
     self._flush_normalization()
     return self.env.num_envs
 
+  @property
+  def _fixed_motion_actor(self) -> bool:
+    return self._initialize_from is not None and (
+      self.cfg.velocity_encoder_only or not self.cfg.velocity_history_encoder
+    )
+
   def _update_actor_normalization(self, actor_inputs: tuple[TensorDict, ...]) -> None:
     self.policy_learner.actor.train()
-    if self._initialize_from is not None and not self.cfg.velocity_history_encoder:
+    if self._fixed_motion_actor:
       speed = slice(self.motion_cmd.motion_count, None)
       normalizer = self.policy_learner.actor.goal_normalizers["velocity"]
       for actor_td in actor_inputs:
@@ -794,7 +879,7 @@ class SuperMimicRunner:
       return
     inputs, expected, initial = self._motion_probe
     actor = self.policy_learner.actor
-    if not self.cfg.velocity_history_encoder:
+    if self._fixed_motion_actor:
       actual = actor(inputs)[: self.motion_cmd.motion_count]
       torch.testing.assert_close(actual, expected, atol=0, rtol=0)
     current = list(actor.encoders["velocity"].parameters())
@@ -814,12 +899,59 @@ class SuperMimicRunner:
     num_motion = self.env.num_envs // 2
     indices = torch.randint(num_motion, (batch,), device=self.device)
     indices[half:] += num_motion
-    start = sample_start(self.replay_buffer, self.cfg.history_length, batch, indices)
+    natural = getattr(self.motion_cmd, "natural", None)
+    if natural is not None:
+      start = self.replay_buffer.natural_velocity_starts(
+        self.cfg.history_length,
+        batch,
+        natural.motion_fraction,
+        natural.reference_fraction,
+      )
+    else:
+      start = sample_start(self.replay_buffer, self.cfg.history_length, batch, indices)
     if self.cfg.velocity_distillation:
       start["distillation_velocity"] = indices >= num_motion
     if self.external_matcher is not None:
       self.external_matcher.attach(start)
     return start
+
+  def check_velocity_setup(self) -> None:
+    """小规模走一次采集、匹配、展开与反向传播，只在内存中检查梯度。"""
+    if self.external_matcher is None or self.motion_cmd.natural is None:
+      raise ValueError("该检查用于扩充动作的速度训练")
+    self.env.reset()
+    self._seed_sim_history()
+    if self.cfg.standing_pose:
+      from supermimic.runners.check_standing_start import check_standing_start
+      check_standing_start(self)
+      return
+    for _ in range(self.cfg.history_length + 1):
+      self.step()
+    batch = self._policy_start()
+    actor = self.policy_learner.actor
+    obs = self.wm_env.reset(batch)
+    for _ in range(self.cfg.policy.horizon):
+      action = self.policy_learner._rollout_actor(obs)
+      obs, reward, _ = self.wm_env.step(action)
+      if not torch.isfinite(reward).all():
+        raise RuntimeError("展开的奖励出现非有限值")
+    value = self.policy_learner.critic(obs["critic"])
+    loss = actor.auxiliary_loss().mean() - reward.mean() - value.mean()
+    loss.backward()
+    grads = [
+      p.grad for p in actor.encoders["velocity"].parameters() if p.grad is not None
+    ]
+    if (
+      not grads
+      or not all(torch.isfinite(g).all() for g in grads)
+      or not any(g.abs().max() > 0 for g in grads)
+    ):
+      raise RuntimeError("速度编码器梯度检查失败")
+    matcher = self.external_matcher
+    print(
+      f"检查通过：{self.env.num_envs} 个环境，{len(matcher.reviewed)} 个自然候选，"
+      f"{self.cfg.policy.horizon} 步展开，动作 {action.shape[-1]} 维，价值输入附加 {self.policy_learner.critic.tail - 4} 维。"
+    )
 
   def _update_paper_lr(self, step: int) -> None:
     phase = min(step / 250_000, 1.0)
@@ -833,6 +965,21 @@ class SuperMimicRunner:
       for optimizer in group:
         for params in optimizer.param_groups:
           params["lr"].fill_(initial * multiplier)
+
+  def _retain_actor(self, log_dir: Path, completed: int) -> None:
+    final = log_dir / "checkpoints" / f"round-{completed:06d}"
+    pending = final.with_suffix(".pending")
+    pending.mkdir(parents=True)
+    torch.save(self.policy_learner.actor.state_dict(), pending / "actor.pt")
+    metadata = {
+      "step": completed - 1,
+      "completed_rounds": completed,
+      "task_id": self.task_id,
+      "runner": asdict(self.cfg),
+    }
+    (pending / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    pending.rename(final)
+    print(f"[INFO] 已保存第 {completed} 轮动作权重 {final}", flush=True)
 
   def _save_velocity_checkpoint(self, log_dir: Path, step: int, updates: int) -> None:
     root = log_dir / "checkpoints"
@@ -877,12 +1024,18 @@ class SuperMimicRunner:
     write_history(write_dir / "训练历程.md", history)
     if self.cfg.velocity_history_encoder:
       metadata["initialize_from"] = str(self._initialize_from)
+      if self.cfg.standing_pose:
+        metadata["standing_start"] = self.motion_cmd.start_arms.report(self.policy_learner.actor.start_counts)
       if self.external_matcher is not None:
         metadata["external_motion_matches"] = self.external_matcher.report()
       if self.cfg.mixed_navigation:
         metadata["external_command_steps"] = dict(zip(
           ("walk_stop", "combined", "long_straight"), self.motion_cmd.navigation.external_steps.tolist(), strict=True
         ))
+      if self.cfg.expanded_phase == "palm":
+        metadata["slow_cruise_counts_exact_adjacent"] = self.motion_cmd.slow_counts.tolist()
+      if getattr(self.motion_cmd, "hand_clearance", None) is not None:
+        metadata["hand_clearance"] = self.motion_cmd.hand_clearance.report()
       if self.cfg.velocity_gait_weight:
         metadata["gait_targets"] = self.motion_cmd.cfg.gait_targets
         metadata["gait_matched_physical_steps"] = self.motion_cmd.gait.physical_matches.item()
@@ -905,6 +1058,11 @@ class SuperMimicRunner:
       self._current_stage = current_stage(asdict(self.cfg), self._initialize_from,
                                           getattr(self, "_initial_step", 0), log_dir)
       write_history(log_dir / "本次启动.md", [*self._parent_history,self._current_stage])
+    if self.cfg.expanded_design:
+      settings = json.loads(Path(self.cfg.expanded_design).read_text())
+      (log_dir / "训练参数.json").write_text(
+        json.dumps(settings, ensure_ascii=False, indent=2) + "\n"
+      )
     self._init_wandb(log_dir)
 
     self.env.reset()
@@ -965,6 +1123,9 @@ class SuperMimicRunner:
         loss_dict.update(policy_logs)
 
       if step % self.cfg.log_interval == 0:
+        if self.cfg.standing_pose:
+          stats = self.motion_cmd.start_arms.report(self.policy_learner.actor.start_counts)
+          print("[起步采样]", step + 1, json.dumps(stats), flush=True)
         elapsed_time = time.time() - start_time
         total_train_time = wm_learn_time + policy_learn_time
         collect_time = elapsed_time - total_train_time
@@ -985,8 +1146,10 @@ class SuperMimicRunner:
         policy_learn_time = 0
         num_collected_steps = 0
 
+      completed = step + 1
+      if completed in self.cfg.retain_actor_rounds:
+        self._retain_actor(log_dir, completed)
       if paper_velocity_run:
-        completed = step + 1
         if (
           completed % self.cfg.save_interval == 0
           or completed == self.cfg.max_iterations

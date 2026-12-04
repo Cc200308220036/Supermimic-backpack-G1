@@ -2,7 +2,18 @@
 
 import torch
 
+from supermimic.tasks.palm_walk import STAND_ROUTE, SLOWDOWN_ROUTE
+
 COMMAND_STEPS = 250
+TRANSITION_PERIOD = 480
+TRANSITION_UP, TRANSITION_HIGH, TRANSITION_DOWN, TRANSITION_LOW = 30, 210, 250, 430
+
+
+def transition_speed(age, high):
+  age = age % TRANSITION_PERIOD
+  up = ((age - TRANSITION_UP) / (TRANSITION_HIGH - TRANSITION_UP)).clamp(0, 1)
+  down = ((age - TRANSITION_DOWN) / (TRANSITION_LOW - TRANSITION_DOWN)).clamp(0, 1)
+  return 0.10 + (high - 0.10) * (up - down)
 
 
 def speed_envelope(age):
@@ -11,8 +22,21 @@ def speed_envelope(age):
 
 
 class NavigationCommands:
-  def __init__(self, num_envs, steps, period, seed, device, *, mixed=False):
+  def __init__(
+    self,
+    num_envs,
+    steps,
+    period,
+    seed,
+    device,
+    *,
+    mixed=False,
+    phase=None,
+    low_speed=0.0,
+    palm_routes=False,
+  ):
     self.period = period
+    self.palm_routes = palm_routes
     rng = torch.Generator(device=device).manual_seed(seed)
     self.ids = torch.arange(num_envs, device=device)
     self.offsets = torch.randint(period, (num_envs,), generator=rng, device=device)
@@ -33,8 +57,13 @@ class NavigationCommands:
       # oversampling the long segments. Source selection stays independent.
       order = torch.randperm(num_envs, generator=rng, device=device)
       self.family = torch.zeros(num_envs, dtype=torch.long, device=device)
-      self.family[order[round(0.5 * num_envs) : round(0.8 * num_envs)]] = 1
-      self.family[order[round(0.8 * num_envs) :]] = 2
+      families = (
+        phase["external_families"] if phase else {"walk_stop": 0.5, "combined": 0.3}
+      )
+      first = round(families["walk_stop"] * num_envs)
+      second = round((families["walk_stop"] + families["combined"]) * num_envs)
+      self.family[order[first:second]] = 1
+      self.family[order[second:]] = 2
       combined = self.family == 1
       straight = self.family == 2
       vx = 3.5 * x - 1.5
@@ -54,19 +83,110 @@ class NavigationCommands:
       cruise = (gears[(mode * 4).long()] + (x - 0.5) * 0.10).clamp(max=2.0)
       self.targets[:, straight] = 0
       self.targets[:, straight, 0] = cruise[:, straight]
-      long_periods = torch.randint(500, 1001, (num_envs,), device=device, generator=rng)
+      if phase:
+        self.targets[:, straight] = self.long_targets(
+          phase, low_speed, draws[:, straight]
+        )
+      limits = phase["long_period_steps"] if phase else (500, 1000)
+      long_periods = torch.randint(
+        limits[0], limits[1] + 1, (num_envs,), device=device, generator=rng
+      )
       self.period = torch.where(straight, long_periods, period)
+      if palm_routes:
+        # 各来路使用独立环境，配以等量的参考环境，使速度任务两种来源各占一半。
+        long_ids = order[second:]
+        n = round(len(long_ids) * 0.5 * 0.75 * 0.5)
+        focus_ids = long_ids[:n]
+        self.sources[:, focus_ids] = 2
+        self.sources[:, long_ids[n:2*n]] = 1
+        self.period[focus_ids[:n//2]] = STAND_ROUTE
+        self.period[focus_ids[n//2:]] = SLOWDOWN_ROUTE
+        self.targets[:, focus_ids] = 0
+        self.targets[:, focus_ids, 0] = torch.where(
+          mode[:, focus_ids] < 0.75, 0.15, 0.15 + 0.05 * x[:, focus_ids])
+      if phase and not palm_routes and phase.get("transition_fraction", 0):
+        long_ids = order[second:]
+        count = round(phase["transition_fraction"] * len(long_ids))
+        selected = long_ids[:count]
+        self.period[selected] = TRANSITION_PERIOD
+        self.targets[:, selected] = 0
+        high = x.new_tensor([0.35, 0.45, 0.50])
+        self.targets[:, selected, 0] = high[(x[:, selected] * len(high)).long()]
       self.offsets = (
         torch.rand(num_envs, device=device, generator=rng) * self.period
       ).long()
+      if palm_routes:
+        self.offsets[focus_ids] = 0
       self.external_steps = torch.zeros(3, dtype=torch.long, device=device)
+
+  @staticmethod
+  def long_targets(phase, low_speed, draws):
+    direction, gear, jitter, focus = draws.unbind(-1)
+    speeds = gear.new_tensor(phase["long_forward_gears"])
+    probabilities = phase["long_forward_probabilities"]
+    if isinstance(probabilities, list):
+      index = torch.bucketize(
+        gear.contiguous(), gear.new_tensor(probabilities).cumsum(0)[:-1]
+      )
+    else:
+      index = (gear * len(speeds)).long()
+    vx = speeds[index]
+    if low_speed:
+      vx = torch.where(focus < 0.5, low_speed, vx)
+    lo, hi = phase.get("gear_jitter_m_s", phase.get("forward_jitter_m_s"))
+    vx = (vx + lo + jitter * (hi - lo)).clamp(max=phase["max_forward_m_s"])
+    xy = torch.stack((vx, torch.zeros_like(vx)), dim=-1)
+    if "long_direction_fraction" in phase:
+      shares = phase["long_direction_fraction"]
+      start = shares["forward"]
+      for key, field in (
+        ("reverse", "reverse_vx"),
+        ("side", "side_vy"),
+        ("diagonal", "diagonal_vxy"),
+      ):
+        choices = gear.new_tensor(phase[field])
+        values = choices[(gear * len(choices)).long()]
+        if key != "diagonal":
+          zero = torch.zeros_like(values)
+          values = torch.stack(
+            (values, zero) if key == "reverse" else (zero, values), dim=-1
+          )
+        xy = torch.where(
+          ((direction >= start) & (direction < start + shares[key]))[..., None],
+          values,
+          xy,
+        )
+        start += shares[key]
+    return torch.cat((xy, torch.zeros_like(vx[..., None])), dim=-1)
+
+  def enable_stance(self, gears):
+    self.regular_offsets = self.offsets.clone()
+    self.stance_tick = torch.full_like(self.ids, -1)
+    self.stance_gears = self.targets.new_tensor(gears)
+    self.stance_target = torch.zeros_like(self.targets[0])
+
+  def clear_stance(self, ids):
+    self.offsets[ids] = self.regular_offsets[ids]
+    self.stance_tick[ids] = -1
+
+  def start_from_stance(self, ids, step):
+    # 将选中环境的当前外部周期对齐重置时刻，原指令表供以后的重置复用。
+    self.offsets[ids] -= (self.offsets[ids] + step) % self.period[ids]
+    self.stance_tick[ids] = step
+    gear = torch.randint(len(self.stance_gears), (len(ids),), device=ids.device)
+    self.stance_target[ids, 0] = self.stance_gears[gear]
+
+  def stance_cycle(self, step):
+    return (self.stance_tick >= 0) & (step - self.stance_tick < self.period)
 
   def at(self, step):
     tick = self.offsets + step
-    period = torch.div(tick, self.period, rounding_mode="floor")
+    period = torch.div(tick.clamp_min(0), self.period, rounding_mode="floor")
     pair = torch.stack((period, period + 1), dim=1)
-    return (
-      tick % self.period,
-      self.sources[pair, self.ids[:, None]],
-      self.targets[pair, self.ids[:, None]],
-    )
+    sources = self.sources[pair, self.ids[:, None]]
+    targets = self.targets[pair, self.ids[:, None]]
+    if hasattr(self, "stance_tick") and not self.palm_routes:
+      active = self.stance_cycle(step)
+      targets[:, 0] = torch.where(active[:, None], self.stance_target, targets[:, 0])
+      sources[:, 0] = torch.where(active, 2, sources[:, 0])
+    return tick % self.period, sources, targets

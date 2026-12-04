@@ -20,7 +20,6 @@ if TYPE_CHECKING:
   from supermimic.models import Dynamics
   from supermimic.replay_buffer import ReplayBuffer
   from supermimic.representations import StateRepresentation
-  from supermimic.sim_context import SimContext
 
 
 class WorldModelEnv:
@@ -41,7 +40,7 @@ class WorldModelEnv:
     termination_softness: float,
     *,
     velocity_distillation: bool = False,
-    sim_context: SimContext | None = None,
+    share_reset_sensor: bool = False,
   ) -> None:
     assert task_specs[0].name == "motion", "task_specs[0] must be the motion task"
     self.dynamics = dynamics
@@ -49,10 +48,7 @@ class WorldModelEnv:
     self.task_specs = task_specs
     self.history_length = history_length
     self.velocity_distillation = velocity_distillation
-    self._sim_context = sim_context
-    self._encoder_bias_columns = (
-      sim_context.find("encoder_bias") if sim_context is not None else None
-    )
+    self._share_reset_sensor = share_reset_sensor
 
     # Analytic per-step reward ceiling: positive tracking-reward weights, dt-scaled.
     self.max_step_reward = env.unwrapped.step_dt * sum(
@@ -93,7 +89,7 @@ class WorldModelEnv:
     if self.history_length > 1:
       self._past_sensors = self._warmstart_past_sensors(batch)
     self._latest_sensor = self._synth_sensor()
-    if self.history_length > 1 and self._sim_context is not None:
+    if self.history_length > 1 and self._share_reset_sensor:
       self._past_sensors = torch.where(
         batch["pad_mask"][:, :-1].all(dim=1)[:, None, None],
         self._latest_sensor[:, None, :],
@@ -141,7 +137,7 @@ class WorldModelEnv:
 
   def _synth_sensor(self) -> torch.Tensor:
     """Synthesize the actor's sensor from the current WM state."""
-    sensor = self.representation.compute_actor_sensor(
+    return self.representation.compute_actor_sensor(
       self.rep_state,
       self.sim_ctx,
       aux_state=self.aux_state,
@@ -149,11 +145,6 @@ class WorldModelEnv:
       last_action=self.last_actions,
       noisy=True,
     )
-    if self._encoder_bias_columns is not None:
-      bias = self._sim_context.denormalize(self.sim_ctx, self._encoder_bias_columns)
-      end = 6 + bias.shape[-1]
-      sensor = torch.cat((sensor[:, :6], sensor[:, 6:end] + bias, sensor[:, end:]), dim=-1)
-    return sensor
 
   def get_observations(self) -> TensorDict:
     history = self._latest_sensor.unsqueeze(1)

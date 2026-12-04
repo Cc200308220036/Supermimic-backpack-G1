@@ -8,6 +8,25 @@ from pathlib import Path
 
 
 def command_description(cfg):
+  if cfg.get("expanded_design"):
+    text = "扩充动作库，自然参考分层抽样，低速按阶段匹配示范。"
+    if cfg.get("balance_steady_sources"):
+      text += "0.25～0.40 米/秒外部恒速直行，两套示范同时合适时按 BONES-SEED 与 LAFAN1 二比一选来源，再按速度与脚部误差选帧。"
+    if cfg.get("velocity_encoder_only"):
+      text += "动作网络仅更新速度编码器，保留父权重的动作编码器、解码器与动作分支归一化统计。"
+    if cfg["expanded_phase"] == "palm":
+      return (text + "走停、组合与长指令分别占40%、30%、30%。专门慢走分站姿起步和从0.30降速，"
+              + f"目标75%精确取0.15米/秒，其余在0.15至0.20间采样。手掌朝向奖励系数{cfg['palm_weight']}。")
+    if cfg["expanded_phase"] == "wrist-heading":
+      return text + "部署站姿保持1.5秒，再用1秒加速；站立损失中双腕转角单列25%。沿用手臂阶段指令抽样，前500轮逐渐加入整段航向与机体横移目标。"
+    if cfg["expanded_phase"] == "arms":
+      if cfg.get("standing_pose"):
+        text += "外部重置按25%抽取部署站姿，静止一秒后用一秒加至低速；分别监督站姿和自然起步手臂角。"
+      return text + "走停、组合、长直行分别占50%、30%、20%。"
+    return (
+      text
+      + f"走停、组合、长直行分别占40%、30%、30%。整段航向与横移目标；下探档位 {cfg['low_speed']} 米/秒。"
+    )
   if cfg.get("mixed_navigation"):
     description = "外部指令按步数约 50% 走停、30% 组合、20% 连续 10～20 秒直行。前进上限 2.0 米/秒。参考与外部指令各约一半，匹配成功的外部样本参与编码对齐。"
     if cfg.get("straight_heading_weight"):
@@ -79,7 +98,7 @@ def current_stage(cfg, parent, initial, log_dir):
   launcher = os.environ.get("SUPERMIMIC_STAGE_SCRIPT")
   launcher_text = Path(launcher).read_text() if launcher else None
   if launcher:
-    with (log_dir / "启动脚本.sh").open("x") as f:
+    with (log_dir / ("启动脚本" + Path(launcher).suffix)).open("x") as f:
       f.write(launcher_text)
   sampler = None
   if cfg.get("navigation_commands"):

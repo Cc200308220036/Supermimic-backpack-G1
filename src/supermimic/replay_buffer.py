@@ -51,12 +51,52 @@ class ReplayBuffer:
     self._step = (self._step + 1) % self.buffer_size
     self.num_transitions = min(self.buffer_size, self.num_transitions + 1)
 
+  def natural_velocity_starts(
+    self, history, batch, motion_fraction, reference_fraction
+  ):
+    """从真实采集的状态按用途选起点，取回同一环境中对应的十帧历史。"""
+    half_env = self.num_envs // 2
+    half = batch // 2
+    n = self.num_transitions
+    natural = self._storage["natural_start"][:, :n]
+    reference = self._storage["velocity_source"][half_env:, :n, 0] == 1
+    rows, slots = [], []
+
+    def draw(mask, count, offset, fallback):
+      if not count:
+        return
+      indices = mask.flatten().nonzero().flatten()
+      if not len(indices):
+        indices = fallback.flatten().nonzero().flatten()
+      if len(indices):
+        selected = indices[torch.randint(len(indices), (count,), device=self.device)]
+      else:
+        selected = torch.randint(mask.numel(), (count,), device=self.device)
+      rows.append(selected // n + offset)
+      slots.append(selected % n)
+
+    motions = natural[:half_env]
+    count = round(half * motion_fraction)
+    draw(motions, count, 0, ~motions)
+    draw(~motions, half - count, 0, motions)
+    speeds = natural[half_env:]
+    ref_count = half // 2
+    natural_refs = round(ref_count * reference_fraction)
+    draw(reference & speeds, natural_refs, half_env, reference)
+    draw(reference & ~speeds, ref_count - natural_refs, half_env, reference)
+    draw(~reference, half - ref_count, half_env, reference)
+    window, pad = self.sample_causal(
+      history, batch, env_indices=torch.cat(rows), slots=torch.cat(slots)
+    )
+    return window[:, -1].set("sensor_window", window["actor_obs"]).set("pad_mask", pad)
+
   def sample_causal(
     self,
     sequence_length: int,
     batch_size: int,
     *,
     env_indices: torch.Tensor | None = None,
+    slots: torch.Tensor | None = None,
   ) -> tuple[TensorDict, torch.Tensor]:
     """Sample a window of ``L`` frames ENDING at a uniformly-drawn filled frame.
 
@@ -79,7 +119,9 @@ class ReplayBuffer:
       raise RuntimeError("sample_causal on empty buffer")
     base = self._step if n == T else 0
     env_idx = env_indices if env_indices is not None else torch.randint(E, (B,), device=dev)
-    current_age = torch.randint(n, (B,), device=dev)
+    current_age = (
+      torch.randint(n, (B,), device=dev) if slots is None else (slots - base) % T
+    )
     ages = current_age[:, None] + (
       torch.arange(L, device=dev) - (L - 1)
     )  # (B, L), newest last

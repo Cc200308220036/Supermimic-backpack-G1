@@ -38,6 +38,8 @@ class TrainConfig:
   initialize_from: str | None = None
   velocity_reference_index: str | None = None
   velocity_gait_targets: str | None = None
+  check_setup: bool = False
+  navigation_schedule_steps: int | None = None
 
   @staticmethod
   def from_task(task_id: str) -> "TrainConfig":
@@ -100,6 +102,12 @@ def main() -> None:
     )
   if (args.initialize_from is None) != (args.velocity_reference_index is None):
     raise ValueError("Use --initialize-from and --velocity-reference-index together")
+  if args.runner.velocity_encoder_only and args.initialize_from is None:
+    raise ValueError("仅训练速度编码器需要指定父权重")
+  if args.navigation_schedule_steps is not None and (
+    not args.runner.navigation_commands or args.navigation_schedule_steps < args.runner.max_iterations
+  ):
+    raise ValueError("指令表长度应覆盖整次导航训练")
   weight = args.runner.velocity_gait_weight
   heading = args.runner.straight_heading_weight
   if not math.isfinite(heading) or heading < 0 or (heading and not args.runner.mixed_navigation):
@@ -121,14 +129,46 @@ def main() -> None:
     raise ValueError("Velocity gait weight must be finite and nonnegative")
   if weight and not (args.velocity_reference_index and args.velocity_gait_targets and args.runner.history_length == 10):
     raise ValueError("Gait supervision requires ten-frame velocity continuation and gait targets")
+  if args.runner.balance_steady_sources and not args.runner.expanded_design:
+    raise ValueError("恒速来源抽样需要带有自然示范清单的扩充动作库")
+  if args.runner.expanded_design:
+    r = args.runner
+    if (
+      not r.mixed_navigation
+      or not r.external_motion_manifest
+      or heading
+      or r.policy.horizon != 32
+      or r.sampling_mode != "return"
+      or r.expanded_phase not in {"arms", "wrist-heading", "direction", "low", "palm"}
+      or (r.expanded_phase in ("wrist-heading", "palm") and not r.standing_pose)
+      or not math.isfinite(r.palm_weight) or r.palm_weight < 0
+      or (r.palm_weight and r.expanded_phase != "palm")
+      or not math.isfinite(r.arm_weight)
+      or r.arm_weight < 0
+    ):
+      raise ValueError("扩充动作训练需要混合导航、外部教师、32步展开及按回报采样")
+    if (r.expanded_phase == "low" and r.low_speed not in (0.15, 0.2, 0.25)) or (
+      r.expanded_phase != "low" and r.low_speed
+    ):
+      raise ValueError("低速下探档位与阶段不同")
   if args.velocity_reference_index:
     reference = Path(args.velocity_reference_index).expanduser().resolve(strict=True)
     configure_velocity_env(
-      args.env, str(reference), per_frame_heading=args.runner.history_length == 10,
-      gait_targets=args.velocity_gait_targets, gait_weight=weight,
-      navigation_steps=args.runner.max_iterations if args.runner.navigation_commands else 0,
+      args.env,
+      str(reference),
+      per_frame_heading=args.runner.history_length == 10,
+      gait_targets=args.velocity_gait_targets,
+      gait_weight=weight,
+      navigation_steps=(args.navigation_schedule_steps or args.runner.max_iterations)
+      if args.runner.navigation_commands
+      else 0,
       mixed_navigation=args.runner.mixed_navigation,
       straight_heading_weight=heading,
+      expanded_design=args.runner.expanded_design,
+      expanded_phase=args.runner.expanded_phase,
+      low_speed=args.runner.low_speed,
+      standing_pose=args.runner.standing_pose,
+      palm_weight=args.runner.palm_weight,
     )
 
   env = create_env(args.env, args.num_envs, device)
@@ -143,7 +183,13 @@ def main() -> None:
     initialize_from=args.initialize_from,
   )
 
-  runner.run()
+  if args.check_setup:
+    try:
+      runner.check_velocity_setup()
+    finally:
+      env.close()
+  else:
+    runner.run()
 
 
 if __name__ == "__main__":

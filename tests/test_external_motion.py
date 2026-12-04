@@ -10,6 +10,24 @@ from supermimic.tasks.navigation_commands import NavigationCommands, speed_envel
 from supermimic.tasks.velocity import VelocityReference, _navigation_time_out
 
 
+def test_slow_steady_selection_preserves_fallbacks_and_balances_joint_matches():
+  matcher = object.__new__(ExternalMotionMatcher)
+  matcher.steady_bones = torch.tensor([True, False, True])
+  matcher.steady_generator = torch.Generator().manual_seed(43)
+  matcher.steady_counts = torch.zeros(5, dtype=torch.long)
+  cases = torch.tensor([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 1]], dtype=torch.bool)
+  ok = torch.cat((cases, cases[-1:].repeat(6000, 1)))
+  active = torch.ones(len(ok), dtype=torch.bool)
+  active[3] = False
+  matcher.select_steady_source(ok, active)
+  assert torch.equal(ok[:4], cases)
+  assert torch.equal(ok[4:, 0], ok[4:, 2])
+  assert (ok[4:, 0] ^ ok[4:, 1]).all()
+  bones = int(ok[4:, 0].sum())
+  assert 3850 <= bones <= 4150
+  assert matcher.steady_counts.tolist() == [1, 1, 1, bones, 6000 - bones]
+
+
 def test_collection_and_imagination_share_external_command_through_switch():
   first = NavigationCommands(64, 10000, 250, 42, "cpu")
   second = NavigationCommands(64, 10000, 250, 42, "cpu")
@@ -32,6 +50,7 @@ def test_collection_and_imagination_share_external_command_through_switch():
 
 def test_matched_teacher_advances_and_expires_without_changing_commands(monkeypatch):
   wm = object.__new__(VelocityWorldModelEnv)
+  wm.start_arms = None
   wm.teacher_frame = torch.tensor([100, 200, 300, 400])
   wm.teacher_age = torch.tensor([10, 40, 235, 4])
   wm.age = wm.teacher_age + 16

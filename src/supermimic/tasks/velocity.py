@@ -8,6 +8,7 @@ from dataclasses import dataclass, fields
 from functools import wraps
 from pathlib import Path
 
+import numpy as np
 import torch
 from mjlab.managers import RewardTermCfg, TerminationTermCfg
 from mjlab.tasks.tracking.mdp.commands import MotionCommand, MotionCommandCfg
@@ -15,7 +16,16 @@ from mjlab.utils.lab_api.math import quat_apply, quat_apply_inverse, yaw_quat
 
 from supermimic.replay_buffer import FieldSpec
 from supermimic.tasks.gait_pose import GaitPoseReward
-from supermimic.tasks.navigation_commands import COMMAND_STEPS, NavigationCommands, speed_envelope
+from supermimic.tasks.hand_clearance import HandClearance
+from supermimic.tasks.natural_walk import NaturalWalk, StartArmReference
+from supermimic.tasks.navigation_commands import (
+  COMMAND_STEPS,
+  TRANSITION_PERIOD,
+  NavigationCommands,
+  speed_envelope,
+  transition_speed,
+)
+from supermimic.tasks.palm_walk import PalmOrientation, STAND_ROUTE, SLOWDOWN_ROUTE, slow_route
 from supermimic.tasks.task_spec import mean_heading_velocity
 
 REFERENCE, EXTERNAL = 1, 2
@@ -34,6 +44,8 @@ COMMAND_FIELDS = {
 
 
 class VelocityReference:
+  palm_routes = False
+  transition_routes = False
   def __init__(self, motion, index: str, device: str, *, per_frame_heading: bool = False, navigation=False):
     self.motion = motion
     self.per_frame_heading = per_frame_heading
@@ -91,16 +103,38 @@ class VelocityReference:
     turn = self.motion.root_ang_vel_w[sample, 2].mean(dim=1, keepdim=True)
     return torch.cat((planar, turn), dim=-1)
 
-  def at(self, source, window, external, age, frame, period=COMMAND_STEPS):
+  def at(self, source, window, external, age, frame, period=COMMAND_STEPS, stance_cycle=None):
     slot = (age >= period).long()
     rows = torch.arange(len(age), device=age.device)
     source = source[rows, slot]
     target = external.reshape(-1, 2, 3)[rows, slot]
     if self.navigation:
-      scale = speed_envelope(age % period)
+      scale = speed_envelope(age.clamp_min(0) % period)
       if isinstance(period, torch.Tensor):
-        scale = scale.masked_fill(period > COMMAND_STEPS, 1)
-      target = target * scale[:, None]
+        scale = torch.where(
+          period > COMMAND_STEPS, ((age + 65) / 65).clamp(0, 1), scale
+        )
+      if stance_cycle is not None:
+        start = self.standing_schedule
+        ramp = ((age - start["hold_steps"] + 1) / start["ramp_steps"]).clamp(0, 1)
+        # 短周期后半段继续原制动，长周期继续恒速。
+        ramp_end = start["hold_steps"] + start["ramp_steps"]
+        envelope = torch.where((period <= COMMAND_STEPS) & (age >= ramp_end), scale, ramp)
+        scale = torch.where(stance_cycle & (age < period), envelope, scale)
+      if self.palm_routes:
+        focused = (period == STAND_ROUTE) | (period == SLOWDOWN_ROUTE)
+        forward = slow_route(age, period, target[:, 0])
+        target = target * scale[:, None]
+        target = torch.cat((torch.where(focused, forward, target[:, 0])[:, None], target[:, 1:]), dim=1)
+      else:
+        normal = target * scale[:, None]
+        if self.transition_routes and isinstance(period, torch.Tensor):
+          forward = torch.where(
+            period == TRANSITION_PERIOD, transition_speed(age, target[:, 0]), normal[:, 0]
+          )
+          target = torch.cat((forward[:, None], normal[:, 1:]), dim=1)
+        else:
+          target = normal
     command = torch.where(
       (source == REFERENCE)[:, None], self.command(window, frame), target
     )
@@ -111,6 +145,44 @@ def horizontal_heading(quat):
   w, x, y, z = quat.unbind(-1)
   direction = torch.stack((1 - 2*(y*y + z*z), 2*(w*z + x*y)), dim=-1)
   return torch.nn.functional.normalize(direction, dim=-1, eps=1e-6)
+
+
+def segment_origin(origin, quat, command, external):
+  straight = external & (command[:, 2] == 0)
+  moving = command[:, :2].norm(dim=-1) > 0.02
+  existing = origin.square().sum(-1) > 0.5
+  start = torch.where((moving & ~existing)[:, None], horizontal_heading(quat), origin)
+  return torch.where(straight[:, None], start, 0.0)
+
+
+def direction_features(origin, quat):
+  heading = horizontal_heading(quat)
+  active = origin.square().sum(-1) > 0.5
+  sine = origin[:, 0] * heading[:, 1] - origin[:, 1] * heading[:, 0]
+  cosine = (origin * heading).sum(-1)
+  return torch.stack((active, sine, torch.where(active, 1 - cosine, 0.0)), dim=1)
+
+
+def direction_cost(origin, quat, world_linear, command, target):
+  active, sine, one_minus_cos = direction_features(origin, quat).unbind(-1)
+  yaw = torch.atan2(sine, 1 - one_minus_cos) / target["heading_scale_rad"]
+  body = quat_apply_inverse(yaw_quat(quat), world_linear)
+  planar = command[:, :2]
+  speed = planar.norm(dim=-1)
+  side = (planar[:, 0] * body[:, 1] - planar[:, 1] * body[:, 0]) / speed.clamp_min(0.02)
+  if target.get("forward_in_start_frame", False):
+    forward = (command[:, 0] > 0) & (command[:, 1:] == 0).all(dim=-1)
+    side_of_line = origin[:, 0] * world_linear[:, 1] - origin[:, 1] * world_linear[:, 0]
+    side = torch.where(forward, side_of_line, side)
+  side = side / target["perpendicular_velocity_scale_m_s"]
+
+  def huber(x):
+    return torch.nn.functional.smooth_l1_loss(x, torch.zeros_like(x), reduction="none")
+
+  return active * (
+    target["heading_weight"] * huber(yaw)
+    + target["perpendicular_velocity_weight"] * (speed >= 0.02) * huber(side)
+  )
 
 
 def straight_heading_step(count, origin, before, after, command, external):
@@ -125,7 +197,7 @@ def straight_heading_step(count, origin, before, after, command, external):
   return count.masked_fill(complete, 0), origin, cost, complete
 
 
-def velocity_score(state, action, previous, command, limits, fk, torso, gait=None, gait_context=()):
+def velocity_score(state, action, previous, command, limits, fk, torso, gait=None, gait_context=(), palm=None, palm_context=(), *, hand_clearance=None, record_clearance=False):
   """Return an unscaled reward and signed distance to the fall rules."""
   root_quat = state[:, 3:7]
   n = action.shape[-1]
@@ -152,6 +224,13 @@ def velocity_score(state, action, previous, command, limits, fk, torso, gait=Non
   )
   if gait is not None:
     reward = reward - gait.penalty(joint, positions, orientation, *gait_context)
+  if palm is not None:
+    reward = reward - palm.penalty(positions, orientation, state, *palm_context)
+  if hand_clearance is not None:
+    hand_pos, hand_quat, _, _ = hand_clearance.fk(
+      state[:, :3], root_quat, joint, linear, angular, joint_vel
+    )
+    reward = reward - hand_clearance.penalty(hand_pos, hand_quat, record_physical=record_clearance)
   root_tilt = 2 * root_quat[:, 1:3].square().sum(-1)
   fall = torch.maximum((0.35 - state[:, 2]) / 0.35, (root_tilt - 0.7) / 0.7)
   return reward, fall
@@ -160,6 +239,11 @@ def velocity_score(state, action, previous, command, limits, fk, torso, gait=Non
 @dataclass(kw_only=True)
 class VelocityMotionCommandCfg(MotionCommandCfg):
   reference_index: str
+  expanded_design: str | None = None
+  expanded_phase: str = "arms"
+  low_speed: float = 0.0
+  palm_weight: float = 0.0
+  standing_pose: str | None = None
   per_frame_heading: bool = False
   gait_targets: str | None = None
   gait_weight: float = 0.0
@@ -174,6 +258,9 @@ class VelocityMotionCommandCfg(MotionCommandCfg):
 class VelocityMotionCommand(MotionCommand):
   """Own the two scheduled command periods used by collection and imagination."""
 
+  natural = None
+  hand_clearance = None
+
   def __init__(self, cfg: VelocityMotionCommandCfg, env):
     super().__init__(cfg, env)
     self.motion_count = env.num_envs // 2
@@ -183,11 +270,72 @@ class VelocityMotionCommand(MotionCommand):
       self.motion, cfg.reference_index, self.device, per_frame_heading=cfg.per_frame_heading,
       navigation=bool(cfg.navigation_steps),
     )
-    self.navigation = (
-      NavigationCommands(env.num_envs - self.motion_count, cfg.navigation_steps,
-                         COMMAND_STEPS, env.cfg.seed, self.device, mixed=cfg.mixed_navigation)
-      if cfg.navigation_steps else None
+    self.natural = None
+    self.direction_target = None
+    self.stance = None
+    self.palm = None
+    phase = None
+    if cfg.expanded_design:
+      design = json.loads(Path(cfg.expanded_design).read_text())
+      if "hand_clearance" in design:
+        self.hand_clearance = HandClearance(
+          self.robot, env.sim.mj_model, design["hand_clearance"], self.device
+        )
+      self.natural = NaturalWalk(
+        self.motion, self.reference, design, 32, self.bin_count
+      )
+      arms, direction = design["phases"][:2]
+      phase = arms if cfg.expanded_phase in ("arms", "wrist-heading") else direction
+      self.direction_target = (direction if cfg.expanded_phase == "wrist-heading" else phase).get("direction_target")
+      if cfg.expanded_phase == "palm":
+        self.reference.palm_routes = True
+        phase = {**direction, "long_forward_gears": direction["long_forward_gears"][1:],
+                 "long_direction_fraction": {"forward": 0.60, "reverse": 0.16, "side": 0.16, "diagonal": 0.08}}
+      if self.direction_target:
+        self.segment = torch.zeros(env.num_envs, 2, device=self.device)
+        self.direction_ramp = self.segment.new_ones(())
+      if cfg.standing_pose:
+        with np.load(cfg.standing_pose, allow_pickle=False) as stance:
+          if stance["joint_pos"].shape[1:] != (len(self.motion.fk.joint_names),):
+            raise ValueError("部署站姿的关节数与动作包不同")
+          if "joint_names" in stance and stance["joint_names"].tolist() != list(
+            self.motion.fk.joint_names
+          ):
+            raise ValueError("部署站姿的关节顺序与动作包不同")
+          self.stance = [
+            torch.as_tensor(stance[k][0], device=self.device, dtype=torch.float32)
+            for k in ("root_pos_w", "root_quat_w", "joint_pos")
+          ]
+    self.reference.transition_routes = bool(
+      phase and phase.get("transition_fraction", 0) and not self.reference.palm_routes
     )
+    self.navigation = (
+      NavigationCommands(
+        env.num_envs - self.motion_count,
+        cfg.navigation_steps,
+        COMMAND_STEPS,
+        env.cfg.seed,
+        self.device,
+        mixed=cfg.mixed_navigation,
+        phase=phase,
+        low_speed=cfg.low_speed,
+        palm_routes=self.reference.palm_routes,
+      )
+      if cfg.navigation_steps
+      else None
+    )
+    if self.stance is not None:
+      schedule = design["phases"][0]["standing_start_comparison"]
+      if cfg.expanded_phase == "wrist-heading":
+        schedule = {**schedule, "hold_steps": design["wrist_heading"]["hold_steps"],
+                    "standing_wrist_fraction": design["wrist_heading"]["standing_wrist_fraction"]}
+      self.reference.standing_schedule = schedule
+      self.navigation.enable_stance(schedule["forward_m_s"])
+      self.stance_cycle = torch.zeros_like(self.velocity_row)
+      self.start_arms = StartArmReference(self.motion, self.natural, self.stance[2], schedule)
+      if self.reference.palm_routes:
+        self.palm = PalmOrientation(design["palm"], cfg.body_names, self.motion, self.start_arms, cfg.palm_weight)
+        self.slow_counts = torch.zeros(2, 2, device=self.device, dtype=torch.long)
     self.gait = (
       GaitPoseReward(self.reference, cfg.body_names, env.sim.mj_model, cfg.gait_targets, cfg.gait_weight)
       if cfg.gait_weight > 0 else None
@@ -220,7 +368,25 @@ class VelocityMotionCommand(MotionCommand):
       torch.rand((n, 1), device=self.device) >= 0.1
     )
 
+  def _sample_bins(self, env_ids, probabilities):
+    if self.natural is None:
+      return super()._sample_bins(env_ids, probabilities)
+    allowed = probabilities * self.natural.allowed_bins
+    super()._sample_bins(env_ids, allowed / allowed.sum())
+    selected = env_ids[
+      torch.rand(len(env_ids), device=self.device) < self.natural.motion_fraction
+    ]
+    self.time_steps[selected] = self.natural.draw(len(selected))[0]
+
   def _draw_reference(self, ids):
+    if self.natural is not None:
+      general = self.natural.general
+      window = general[torch.randint(len(general), (len(ids),), device=self.device)]
+      frames = self.reference.start_frames[window]
+      mask = torch.rand(len(ids), device=self.device) < self.natural.reference_fraction
+      frames[mask], window[mask] = self.natural.draw(len(ids[mask]))
+      self.windows[ids] = window
+      return frames
     window = torch.randint(len(self.reference.start_frames), (len(ids),), device=self.device)
     self.windows[ids] = window
     return self.reference.start_frames[window]
@@ -234,6 +400,8 @@ class VelocityMotionCommand(MotionCommand):
     speed = env_ids[self.velocity_row[env_ids]]
     if not len(speed):
       return
+    if self.direction_target:
+      self.segment[speed] = 0
     if self.navigation is None:
       self._draw(speed, 0)
       self._draw(speed, 1)
@@ -251,6 +419,33 @@ class VelocityMotionCommand(MotionCommand):
       self.motion.joint_pos[frames],
       self.motion.joint_vel[frames],
     )
+
+    if self.stance is not None:
+      tick = self._env.common_step_counter
+      local = speed - self.motion_count
+      self.navigation.clear_stance(local)
+      if self.reference.palm_routes:
+        periods = self.period[speed]
+        ids = speed[(periods == STAND_ROUTE) | (periods == SLOWDOWN_ROUTE)]
+        self.navigation.stance_tick[ids - self.motion_count] = tick
+      else:
+        external = self.navigation.at(tick)[1][local, 0] == EXTERNAL
+        if self.reference.transition_routes and self.period is not None:
+          external &= self.period[speed] != TRANSITION_PERIOD
+        ids = speed[external & (torch.rand(len(speed), device=self.device) < self.reference.standing_schedule["reset_probability"])]
+        self.navigation.start_from_stance(ids - self.motion_count, tick)
+      if len(ids):
+        pos, quat, joints = self.stance
+        zeros = pos.new_zeros((len(ids), 3))
+        self._write_reference_state_to_sim(
+          ids,
+          pos + self._env.scene.env_origins[ids],
+          quat.expand(len(ids), -1),
+          zeros,
+          zeros,
+          joints.expand(len(ids), -1),
+          torch.zeros_like(joints).expand(len(ids), -1),
+        )
 
   def _update_command(self, env_ids=None):
     ids = self.env_ids if env_ids is None else env_ids
@@ -272,6 +467,8 @@ class VelocityMotionCommand(MotionCommand):
     if self.cfg.straight_heading_weight:
       self.heading_before = aux_state[:, 3:7]
     if self.navigation is not None:
+      if self.stance is not None:
+        self.stance_cycle[speed] = self.navigation.stance_cycle(self._env.common_step_counter)
       self.age[speed], self.sources[speed], self.external[speed] = self.navigation.at(
         self._env.common_step_counter
       )
@@ -289,8 +486,29 @@ class VelocityMotionCommand(MotionCommand):
     command, _ = self.reference.at(
       self.sources[speed], windows, self.external[speed], self.age[speed], frames,
       self.period[speed] if self.period is not None else COMMAND_STEPS,
+      self.stance_cycle[speed] if self.stance is not None else None,
     )
+    if self.reference.palm_routes:
+      for route, length, start in ((0, STAND_ROUTE, 100), (1, SLOWDOWN_ROUTE, 300)):
+        active = (self.period[speed] == length) & (self.age[speed] >= start) & (self.age[speed] < start + 750)
+        exact = self.external[speed, 0, 0] == 0.15
+        self.slow_counts[route] += torch.stack(((active & exact).sum(), (active & ~exact).sum()))
     self.goal[speed] = command
+    if self.direction_target:
+      self.segment[speed] = segment_origin(
+        self.segment[speed],
+        aux_state[speed, 3:7],
+        command,
+        self.sources[speed, 0] == EXTERNAL,
+      )
+      if self.cfg.expanded_phase in ("direction", "wrist-heading", "palm"):
+        self.direction_ramp.fill_(
+          min(
+            1.0,
+            (self._env.common_step_counter + 1)
+            / self.direction_target["ramp_iterations"],
+          )
+        )
     goals["goal_velocity"] = self.goal.clone()
     goals["goal_motion"][speed] = motion_goal(
       self.motion, frames, aux_state[speed], last_frame=self.reference.windows[windows, 1] - 1
@@ -300,9 +518,28 @@ class VelocityMotionCommand(MotionCommand):
 
   def replay_fields(self):
     return {
-      **({"straight_count": self.heading_count.clone(), "straight_origin": self.heading_origin.clone()}
-         if self.cfg.straight_heading_weight else {}),
+      **(
+        {
+          "straight_count": self.heading_count.clone(),
+          "straight_origin": self.heading_origin.clone(),
+        }
+        if self.cfg.straight_heading_weight
+        else {}
+      ),
+      **(
+        {
+          "natural_start": torch.where(
+            self.velocity_row,
+            self.windows >= self.natural.original_windows,
+            self.natural.safe_motion_start(self.time_steps),
+          )
+        }
+        if self.natural is not None
+        else {}
+      ),
+      **({"segment_origin": self.segment.clone()} if self.direction_target else {}),
       **({"velocity_period": self.period} if self.period is not None else {}),
+      **({"stance_cycle": self.stance_cycle.clone()} if self.stance is not None else {}),
       "velocity_row": self.velocity_row,
       "velocity_age": self.age.clone(),
       "velocity_source": self.sources.clone(),
@@ -354,6 +591,8 @@ def _fall_and_capture(env):
     cmd.gait,
     (cmd.time_steps[speed], cmd.windows[speed], cmd.age[speed], cmd.sources[speed, 0] == REFERENCE, True)
     if cmd.gait is not None else (),
+    cmd.palm, (cmd.age[speed], cmd.period[speed]) if cmd.palm is not None else (),
+    hand_clearance=cmd.hand_clearance, record_clearance=True,
   )
   if cmd.cfg.straight_heading_weight:
     count, origin, cost, complete = straight_heading_step(
@@ -364,6 +603,14 @@ def _fall_and_capture(env):
     cmd.heading_origin[speed] = origin
     cmd.heading_windows += complete.sum()
     reward = reward - cmd.cfg.straight_heading_weight * cost
+  if cmd.direction_target:
+    reward = reward - cmd.direction_ramp * direction_cost(
+      cmd.segment[speed],
+      quat[speed],
+      twist[speed, :3],
+      cmd.goal[speed],
+      cmd.direction_target,
+    )
   cmd.post_reward = torch.cat((reward.new_zeros(cmd.motion_count), reward))
   fallen = fall > 0
   return torch.cat((fallen.new_zeros(cmd.motion_count), fallen))
@@ -378,21 +625,44 @@ def _navigation_time_out(env):
   cmd = env.command_manager.get_term("motion")
   cruising = (cmd.period > COMMAND_STEPS) & (cmd.sources[:, 0] == EXTERNAL)
   finish_cruise = cruising & (cmd.age + 1 < cmd.period)
-  return (env.episode_length_buf >= env.max_episode_length) & ~finish_cruise
+  ordinary = (env.episode_length_buf >= env.max_episode_length) & ~finish_cruise
+  if getattr(cmd, "palm", None) is not None:
+    focused = (cmd.period == STAND_ROUTE) | (cmd.period == SLOWDOWN_ROUTE)
+    return torch.where(focused, cmd.age + 1 >= cmd.period, ordinary)
+  return ordinary
 
 
-def configure_velocity_env(cfg, reference_index: str, *, per_frame_heading: bool = False,
-                           gait_targets: str | None = None, gait_weight: float = 0.0,
-                           navigation_steps: int = 0, mixed_navigation: bool = False,
-                           straight_heading_weight: float = 0.0) -> None:
+def configure_velocity_env(
+  cfg,
+  reference_index: str,
+  *,
+  per_frame_heading: bool = False,
+  gait_targets: str | None = None,
+  gait_weight: float = 0.0,
+  navigation_steps: int = 0,
+  mixed_navigation: bool = False,
+  straight_heading_weight: float = 0.0,
+  expanded_design=None,
+  expanded_phase="arms",
+  low_speed=0.0,
+  standing_pose=None,
+  palm_weight=0.0,
+) -> None:
   motion = cfg.commands["motion"]
   cfg.commands["motion"] = VelocityMotionCommandCfg(
     **{f.name: getattr(motion, f.name) for f in fields(MotionCommandCfg) if f.init},
     reference_index=reference_index,
     per_frame_heading=per_frame_heading,
-    gait_targets=gait_targets, gait_weight=gait_weight,
-    navigation_steps=navigation_steps, mixed_navigation=mixed_navigation,
+    gait_targets=gait_targets,
+    gait_weight=gait_weight,
+    navigation_steps=navigation_steps,
+    mixed_navigation=mixed_navigation,
     straight_heading_weight=straight_heading_weight,
+    expanded_design=expanded_design,
+    expanded_phase=expanded_phase,
+    low_speed=low_speed,
+    standing_pose=standing_pose,
+    palm_weight=palm_weight,
   )
   for name, term in (*cfg.rewards.items(), *cfg.terminations.items()):
     if name != "time_out":
