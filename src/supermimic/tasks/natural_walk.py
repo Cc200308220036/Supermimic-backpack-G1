@@ -11,7 +11,7 @@ from mjlab.utils.lab_api.math import quat_apply_inverse, yaw_quat
 
 from supermimic.tasks.task_spec import mean_heading_velocity
 
-WALK_PHASES = {"起步加速": 1, "持续前行": 2, "减速": 3, "升速": 4}
+WALK_PHASES = {"起步加速": 1, "持续前行": 2, "减速": 3, "升速": 4, "停车制动": 5, "原地停稳": 6}
 
 
 class NaturalWalk:
@@ -35,6 +35,7 @@ class NaturalWalk:
     self.transition_matching = inputs.get("transition_matching", False)
     steady = {}
     intervals = []
+    self.support_pose_intervals = []
     safe_ranges = []
     self.acceleration_ranges = []
     forbidden = []
@@ -57,6 +58,8 @@ class NaturalWalk:
             self.acceleration_ranges.append((lo, hi, lo - (base + round(row["source_time_s"][0] * 50) - first)))
           win = len(intervals)
           intervals.append((lo, hi))
+          if phase in (WALK_PHASES["持续前行"], WALK_PHASES["减速"]):
+            self.support_pose_intervals.append((lo, hi))
           if phase == 2 and hi - lo > 49 + horizon:
             safe_ranges.append((lo + 4, hi - 45 - horizon))
           # 变速阶段限定教师起点，未来姿态可以延伸到同一片段的相邻阶段。
@@ -160,9 +163,11 @@ class StartArmReference:
     self.physical = stance.new_zeros(2, 6, dtype=torch.float64)
 
   @torch.no_grad()
-  def match(self, cycle, age, quat, linear):
+  def match(self, cycle, age, quat, linear, *, ramp_mask=None):
     stand = cycle & (age < self.hold)
     ramp = cycle & (age >= self.hold) & (age < self.hold + self.ramp)
+    if ramp_mask is not None:
+      ramp = ramp & ramp_mask
     phase = stand.long() + 2 * ramp.long()
     if not self.frames.numel():
       return phase, stand, self.relaxed.expand(len(age), -1), torch.full_like(age, -1)

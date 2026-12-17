@@ -7,13 +7,25 @@ from supermimic.tasks.palm_walk import STAND_ROUTE, SLOWDOWN_ROUTE
 COMMAND_STEPS = 250
 TRANSITION_PERIOD = 480
 TRANSITION_UP, TRANSITION_HIGH, TRANSITION_DOWN, TRANSITION_LOW = 30, 210, 250, 430
+PARK_PERIOD, PARK_BRAKE, PARK_HOLD = 470, 220, 320
 
 
-def transition_speed(age, high):
-  age = age % TRANSITION_PERIOD
+def transition_period(phase):
+  return TRANSITION_LOW + (phase or {}).get("transition_low_hold_steps", TRANSITION_PERIOD - TRANSITION_LOW)
+
+
+def transition_speed(age, high, period=TRANSITION_PERIOD):
+  age = age % period
   up = ((age - TRANSITION_UP) / (TRANSITION_HIGH - TRANSITION_UP)).clamp(0, 1)
   down = ((age - TRANSITION_DOWN) / (TRANSITION_LOW - TRANSITION_DOWN)).clamp(0, 1)
   return 0.10 + (high - 0.10) * (up - down)
+
+
+def park_speed(age, high):
+  age = age % PARK_PERIOD
+  start = ((age - 50) / 100).clamp(0, 1)
+  brake = ((PARK_HOLD - age) / (PARK_HOLD - PARK_BRAKE)).clamp(0, 1)
+  return high * start * brake
 
 
 def speed_envelope(age):
@@ -79,6 +91,12 @@ class NavigationCommands:
         dim=-1,
       )
       self.targets[:, combined] = compound[:, combined]
+      if phase and phase.get("small_correction_commands"):
+        correction = order[first:first + (second - first) // 2]
+        forward = 0.10 + 0.40 * x[:, correction]
+        side = (2 * y[:, correction] - 1) * (0.40 * forward).clamp(max=0.08)
+        yaw_rate = 0.20 * (2 * yaw[:, correction] - 1)
+        self.targets[:, correction] = torch.stack((forward, side, yaw_rate), dim=-1)
       gears = x.new_tensor([0.30, 0.75, 1.25, 2.0])
       cruise = (gears[(mode * 4).long()] + (x - 0.5) * 0.10).clamp(max=2.0)
       self.targets[:, straight] = 0
@@ -88,10 +106,24 @@ class NavigationCommands:
           phase, low_speed, draws[:, straight]
         )
       limits = phase["long_period_steps"] if phase else (500, 1000)
-      long_periods = torch.randint(
-        limits[0], limits[1] + 1, (num_envs,), device=device, generator=rng
+      transition_steps = transition_period(phase)
+      reserve_transition = bool(
+        phase and phase.get("transition_fraction", 0) and not palm_routes
+        and limits[0] <= transition_steps <= limits[1]
       )
+      long_periods = torch.randint(
+        limits[0], limits[1] + 1 - reserve_transition, (num_envs,), device=device, generator=rng
+      )
+      if reserve_transition:
+        long_periods += long_periods >= transition_steps
       self.period = torch.where(straight, long_periods, period)
+      if phase and not palm_routes and phase.get("parking_fraction", 0):
+        selected = order[:round(phase["parking_fraction"] * first)]
+        self.period[selected] = PARK_PERIOD
+        self.sources[:, selected] = 2
+        self.targets[:, selected] = 0
+        park_gears = x.new_tensor(phase.get("parking_gears", [0.50]))
+        self.targets[:, selected, 0] = park_gears[(x[:, selected] * len(park_gears)).long()]
       if palm_routes:
         # 各来路使用独立环境，配以等量的参考环境，使速度任务两种来源各占一半。
         long_ids = order[second:]
@@ -108,7 +140,7 @@ class NavigationCommands:
         long_ids = order[second:]
         count = round(phase["transition_fraction"] * len(long_ids))
         selected = long_ids[:count]
-        self.period[selected] = TRANSITION_PERIOD
+        self.period[selected] = transition_steps
         self.targets[:, selected] = 0
         high = x.new_tensor([0.35, 0.45, 0.50])
         self.targets[:, selected, 0] = high[(x[:, selected] * len(high)).long()]
@@ -159,10 +191,22 @@ class NavigationCommands:
         start += shares[key]
     return torch.cat((xy, torch.zeros_like(vx[..., None])), dim=-1)
 
-  def enable_stance(self, gears):
+  def enable_stance(
+    self,
+    gears,
+    *,
+    side_vy=(),
+    reverse_vx=(),
+    side_prob: float = 0.0,
+    reverse_prob: float = 0.0,
+  ):
     self.regular_offsets = self.offsets.clone()
     self.stance_tick = torch.full_like(self.ids, -1)
     self.stance_gears = self.targets.new_tensor(gears)
+    self.stance_side_gears = self.targets.new_tensor(side_vy) if len(side_vy) else None
+    self.stance_rev_gears = self.targets.new_tensor(reverse_vx) if len(reverse_vx) else None
+    self.stance_side_prob = float(side_prob) if self.stance_side_gears is not None else 0.0
+    self.stance_rev_prob = float(reverse_prob) if self.stance_rev_gears is not None else 0.0
     self.stance_target = torch.zeros_like(self.targets[0])
 
   def clear_stance(self, ids):
@@ -173,8 +217,28 @@ class NavigationCommands:
     # 将选中环境的当前外部周期对齐重置时刻，原指令表供以后的重置复用。
     self.offsets[ids] -= (self.offsets[ids] + step) % self.period[ids]
     self.stance_tick[ids] = step
-    gear = torch.randint(len(self.stance_gears), (len(ids),), device=ids.device)
+    n = len(ids)
+    if n == 0:
+      return
+    self.stance_target[ids] = 0.0
+    gear = torch.randint(len(self.stance_gears), (n,), device=ids.device)
     self.stance_target[ids, 0] = self.stance_gears[gear]
+    if self.stance_side_prob > 0.0 or self.stance_rev_prob > 0.0:
+      u = torch.rand(n, device=ids.device)
+      if self.stance_side_prob > 0.0:
+        m_side = u < self.stance_side_prob
+        if m_side.any():
+          s_idx = torch.randint(len(self.stance_side_gears), (int(m_side.sum()),), device=ids.device)
+          s_ids = ids[m_side]
+          self.stance_target[s_ids, 0] = 0.0
+          self.stance_target[s_ids, 1] = self.stance_side_gears[s_idx]
+      if self.stance_rev_prob > 0.0:
+        m_rev = (u >= self.stance_side_prob) & (u < self.stance_side_prob + self.stance_rev_prob)
+        if m_rev.any():
+          r_idx = torch.randint(len(self.stance_rev_gears), (int(m_rev.sum()),), device=ids.device)
+          r_ids = ids[m_rev]
+          self.stance_target[r_ids, 0] = self.stance_rev_gears[r_idx]
+          self.stance_target[r_ids, 1] = 0.0
 
   def stance_cycle(self, step):
     return (self.stance_tick >= 0) & (step - self.stance_tick < self.period)

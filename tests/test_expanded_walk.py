@@ -10,15 +10,46 @@ from supermimic.replay_buffer import FieldSpec, ReplayBuffer
 from supermimic.tasks.external_motion import ExternalMotionMatcher
 from supermimic.tasks.natural_walk import NaturalWalk
 from supermimic.tasks.navigation_commands import (
-  TRANSITION_PERIOD, NavigationCommands, transition_speed,
+  PARK_BRAKE, PARK_HOLD, PARK_PERIOD, TRANSITION_LOW, TRANSITION_PERIOD,
+  NavigationCommands, transition_period, transition_speed,
 )
-from supermimic.tasks.velocity import VelocityReference, direction_cost, segment_origin
+from supermimic.tasks.velocity import EXTERNAL, VelocityReference, direction_cost, segment_origin
 from tests.conftest import make_actor_obs, make_actor_specs
 
 
 def rotation(yaw):
   half = yaw / 2
   return torch.stack((half.cos(), half * 0, half * 0, half.sin()), dim=-1)
+
+
+def test_parking_reference_keeps_zero_command_until_the_next_period():
+  reference = VelocityReference.__new__(VelocityReference)
+  reference.navigation = True
+  reference.park_routes = True
+  ages = torch.tensor([PARK_BRAKE, PARK_BRAKE + 50, PARK_HOLD, PARK_PERIOD - 1])
+  empty = torch.zeros_like(ages)
+  reference.command = lambda window, frame: torch.zeros(len(frame), 3)
+  source = torch.full((len(ages), 2), EXTERNAL)
+  targets = torch.tensor([[0.50, 0, 0, 0.50, 0, 0]]).expand(len(ages), -1)
+  period = torch.full_like(ages, PARK_PERIOD)
+  result, _ = reference.at(source, empty, targets, ages, empty, period)
+  torch.testing.assert_close(result[:, 0], torch.tensor([0.50, 0.25, 0.0, 0.0]))
+  assert not result[:, 1:].any()
+
+
+def test_extended_transition_preserves_low_speed_until_restart():
+  period = transition_period({"transition_low_hold_steps": 250})
+  reference = VelocityReference.__new__(VelocityReference)
+  reference.navigation = True
+  reference.transition_routes = True
+  reference.transition_period = period
+  ages = torch.tensor([TRANSITION_LOW, TRANSITION_PERIOD + 10, period - 1, period + 210])
+  empty = torch.zeros_like(ages)
+  reference.command = lambda window, frame: torch.zeros(len(frame), 3)
+  source = torch.full((len(ages), 2), EXTERNAL)
+  targets = torch.tensor([[.50, 0, 0, .35, 0, 0]]).expand(len(ages), -1)
+  result, _ = reference.at(source, empty, targets, ages, empty, torch.full_like(ages, period))
+  torch.testing.assert_close(result[:, 0], torch.tensor([.10, .10, .10, .35]))
 
 
 def test_direction_replay_keeps_first_angle_and_sidewalk_frame():

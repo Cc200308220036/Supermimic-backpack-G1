@@ -108,12 +108,15 @@ def check_standing_start(runner):
   logs = runner.policy_learner.update([batch])
   assert all(torch.isfinite(value).all() for value in logs.values())
   runner._verify_first_update()
-  if runner.cfg.velocity_encoder_only:
+  if runner.cfg.velocity_encoder_only or runner.cfg.train_shared_decoder:
     parent = runner._load_initial("actor.pt")
+    trainable = ("encoders.velocity.",)
+    if runner.cfg.train_shared_decoder:
+      trainable += ("decoder.",)
     for name, value in actor.state_dict().items():
-      if not name.startswith(("encoders.velocity.", "goal_normalizers.velocity.")):
+      if not name.startswith((*trainable, "goal_normalizers.velocity.")):
         torch.testing.assert_close(value, parent[name], rtol=0, atol=0)
-    assert all(p.requires_grad == n.startswith("encoders.velocity.") for n, p in actor.named_parameters())
+    assert all(p.requires_grad == n.startswith(trainable) for n, p in actor.named_parameters())
   assert actor.start_counts[0, 1] > 0
   assert bool(actor.start_counts[1, 1] > 0) == has_ramp_reference
   record = {
@@ -125,6 +128,7 @@ def check_standing_start(runner):
     "samples": seq.tolist(), "phase_counts": arm.report(actor.start_counts),
     "hold_steps": arm.hold, "ramp_steps": arm.ramp,
     "velocity_encoder_only": runner.cfg.velocity_encoder_only,
+    "train_shared_decoder": runner.cfg.train_shared_decoder,
     "standing_wrist_fraction": actor.standing_wrist_fraction,
     "direction_ramp": float(cmd.direction_ramp) if cmd.direction_target else None,
     "update": {k: float(v) for k, v in logs.items()},

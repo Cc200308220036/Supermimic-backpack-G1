@@ -131,6 +131,33 @@ def main() -> None:
     raise ValueError("Gait supervision requires ten-frame velocity continuation and gait targets")
   if args.runner.balance_steady_sources and not args.runner.expanded_design:
     raise ValueError("恒速来源抽样需要带有自然示范清单的扩充动作库")
+  full_body_weight = args.runner.full_body_weight
+  if not math.isfinite(full_body_weight) or full_body_weight < 0 or (
+    full_body_weight and not (args.runner.expanded_design and args.runner.arm_weight > 0)
+  ):
+    raise ValueError("全身监督权重需为有限非负数，并沿用扩充动作的手臂参考")
+  if args.runner.full_body_phase_recheck and (
+    not full_body_weight or args.runner.representation != "gencoord"
+  ):
+    raise ValueError("步相复核适用于启用全身监督的广义坐标任务")
+  support_pose_weight = args.runner.support_pose_weight
+  if not math.isfinite(support_pose_weight) or support_pose_weight < 0 or (
+    support_pose_weight and not (
+      args.initialize_from and args.runner.representation == "gencoord"
+      and args.runner.expanded_design and args.runner.external_motion_manifest
+    )
+  ):
+    raise ValueError("支撑姿态奖励需要广义坐标接续训练、已复核动作和教师匹配")
+  pelvis_foot_weight = args.runner.pelvis_foot_weight
+  if not math.isfinite(pelvis_foot_weight) or pelvis_foot_weight < 0 or (
+    pelvis_foot_weight and not support_pose_weight
+  ):
+    raise ValueError("骨盆与落脚奖励需要有限非负权重，启用时需同时启用支撑姿态奖励")
+  upper_body_pose_weight = args.runner.upper_body_pose_weight
+  if not math.isfinite(upper_body_pose_weight) or upper_body_pose_weight < 0 or (
+    upper_body_pose_weight and not support_pose_weight
+  ):
+    raise ValueError("上肢参考姿态奖励需要有限非负权重，启用时需同时启用支撑姿态奖励")
   if args.runner.expanded_design:
     r = args.runner
     if (

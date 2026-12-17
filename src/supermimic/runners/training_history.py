@@ -12,7 +12,9 @@ def command_description(cfg):
     text = "扩充动作库，自然参考分层抽样，低速按阶段匹配示范。"
     if cfg.get("balance_steady_sources"):
       text += "0.25～0.40 米/秒外部恒速直行，两套示范同时合适时按 BONES-SEED 与 LAFAN1 二比一选来源，再按速度与脚部误差选帧。"
-    if cfg.get("velocity_encoder_only"):
+    if cfg.get("train_shared_decoder"):
+      text += "动作网络联合训练速度编码器与共享解码器，沿用父权重的动作跟踪编码器和动作侧归一化统计。"
+    elif cfg.get("velocity_encoder_only"):
       text += "动作网络仅更新速度编码器，保留父权重的动作编码器、解码器与动作分支归一化统计。"
     if cfg["expanded_phase"] == "palm":
       return (text + "走停、组合与长指令分别占40%、30%、30%。专门慢走分站姿起步和从0.30降速，"

@@ -65,6 +65,34 @@ def test_velocity_uses_history_and_updates_only_its_encoder():
   )
 
 
+def test_shared_decoder_receives_velocity_and_pose_gradients_when_enabled():
+  specs = [TaskSpec(name, 3, lambda *args: None) for name in ("motion", "velocity")]
+  actor = MultiEncoderAE(6, 4, specs, {"motion": 0.5, "velocity": 0.5}, 4, (8,), 0.0, 10,
+                         velocity_history_encoder=True)
+  actor.train_shared_decoder = True
+  actor.arm_weight = actor.full_body_weight = 1.0
+  actor.arm_angle = 1.0
+  actor.arm_ids = torch.tensor([0, 1])
+  actor.lower_body_ids = torch.tensor([2, 3])
+  actor.arm_scale = actor.lower_body_scale = torch.ones(2)
+  valid = torch.ones(4, dtype=torch.bool)
+  obs = TensorDict({
+    "history": torch.randn(4, 10, 6),
+    "goal_motion": torch.randn(4, 3),
+    "goal_velocity": torch.tensor([[0.3, 0.0, 0.0]] * 4),
+    "arm_valid": valid,
+    "align_reference": valid,
+    "full_body_speed_match": valid,
+  }, [4])
+  actions = actor(obs)
+  decoder = tuple(actor.decoder.parameters())
+  motion = tuple(actor.encoders["motion"].parameters())
+  for loss in (actions[2:].square().sum(), actor._arm_loss.sum(), actor._lower_body_loss.sum()):
+    grads = torch.autograd.grad(loss, (*decoder, *motion), retain_graph=True, allow_unused=True)
+    assert any(g is not None and g.count_nonzero() > 0 for g in grads[:len(decoder)])
+    assert all(g is None or g.count_nonzero() == 0 for g in grads[len(decoder):])
+
+
 def test_causal_starts_follow_task_indices_across_episode_boundaries():
   schema = {
     "actor_obs": FieldSpec(1),

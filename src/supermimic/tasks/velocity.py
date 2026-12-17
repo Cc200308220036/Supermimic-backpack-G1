@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from dataclasses import dataclass, fields
 from functools import wraps
@@ -15,14 +16,21 @@ from mjlab.tasks.tracking.mdp.commands import MotionCommand, MotionCommandCfg
 from mjlab.utils.lab_api.math import quat_apply, quat_apply_inverse, yaw_quat
 
 from supermimic.replay_buffer import FieldSpec
+from supermimic.tasks.foot_clearance import FootClearancePrior
 from supermimic.tasks.gait_pose import GaitPoseReward
 from supermimic.tasks.hand_clearance import HandClearance
+from supermimic.tasks.running_posture import RunningPosturePrior
+from supermimic.tasks.stance_width import StanceWidthPrior
+from supermimic.tasks.upper_body import UpperBodyPrior
 from supermimic.tasks.natural_walk import NaturalWalk, StartArmReference
 from supermimic.tasks.navigation_commands import (
   COMMAND_STEPS,
+  PARK_PERIOD,
   TRANSITION_PERIOD,
   NavigationCommands,
+  park_speed,
   speed_envelope,
+  transition_period,
   transition_speed,
 )
 from supermimic.tasks.palm_walk import PalmOrientation, STAND_ROUTE, SLOWDOWN_ROUTE, slow_route
@@ -46,6 +54,8 @@ COMMAND_FIELDS = {
 class VelocityReference:
   palm_routes = False
   transition_routes = False
+  transition_period = TRANSITION_PERIOD
+  park_routes = False
   def __init__(self, motion, index: str, device: str, *, per_frame_heading: bool = False, navigation=False):
     self.motion = motion
     self.per_frame_heading = per_frame_heading
@@ -130,11 +140,17 @@ class VelocityReference:
         normal = target * scale[:, None]
         if self.transition_routes and isinstance(period, torch.Tensor):
           forward = torch.where(
-            period == TRANSITION_PERIOD, transition_speed(age, target[:, 0]), normal[:, 0]
+            period == self.transition_period,
+            transition_speed(age, target[:, 0], self.transition_period),
+            normal[:, 0],
           )
           target = torch.cat((forward[:, None], normal[:, 1:]), dim=1)
         else:
           target = normal
+        if self.park_routes and isinstance(period, torch.Tensor):
+          high = external.reshape(-1, 2, 3)[rows, slot, 0]
+          forward = torch.where(period == PARK_PERIOD, park_speed(age, high), target[:, 0])
+          target = torch.cat((forward[:, None], target[:, 1:]), dim=1)
     command = torch.where(
       (source == REFERENCE)[:, None], self.command(window, frame), target
     )
@@ -197,7 +213,7 @@ def straight_heading_step(count, origin, before, after, command, external):
   return count.masked_fill(complete, 0), origin, cost, complete
 
 
-def velocity_score(state, action, previous, command, limits, fk, torso, gait=None, gait_context=(), palm=None, palm_context=(), *, hand_clearance=None, record_clearance=False):
+def velocity_score(state, action, previous, command, limits, fk, torso, gait=None, gait_context=(), palm=None, palm_context=(), *, hand_clearance=None, record_clearance=False, low_speed_precision=None, support_pose=None, support_pose_context=(), upper_body_prior=None, record_upper=False, stance_width_prior=None, record_stance=False, foot_clearance_prior=None, record_foot_clearance=False, running_posture_prior=None, record_running_posture=False, torso_roll_weight=4.0, torso_rate_weight=0.05, action_rate_weights=None):
   """Return an unscaled reward and signed distance to the fall rules."""
   root_quat = state[:, 3:7]
   n = action.shape[-1]
@@ -205,32 +221,97 @@ def velocity_score(state, action, previous, command, limits, fk, torso, gait=Non
   planar = quat_apply_inverse(yaw_quat(root_quat), linear)[:, :2]
   error = (planar - command[:, :2]).square().sum(-1)
   turn_error = (angular[:, 2] - command[:, 2]).square()
-  positions, orientation, _, rates = fk(
+  positions, orientation, body_velocity, rates = fk(
     state[:, :3], root_quat, joint, linear, angular, joint_vel
   )
   vertical = torch.zeros_like(linear)
   vertical[:, 2] = 1.0
-  up_y = quat_apply_inverse(orientation[:, torso], vertical)[:, 1]
+  torso_up = quat_apply_inverse(orientation[:, torso], vertical)
   limit = (
     (limits[..., 0] - joint).clamp_min(0) + (joint - limits[..., 1]).clamp_min(0)
   ).sum(-1)
+  if action_rate_weights is not None:
+    action_rate = ((action - previous).square() * action_rate_weights).sum(-1)
+  else:
+    action_rate = 0.3 * (action - previous).square().sum(-1)
   reward = (
     2 * torch.exp(-error / 0.25)
     + 2 * torch.exp(-turn_error / 0.25)
-    - 0.3 * (action - previous).square().sum(-1)
+    - action_rate
     - 2 * limit
-    - 4 * up_y.square()
-    - 0.05 * rates[:, torso, :2].square().sum(-1)
+    - torso_roll_weight * torso_up[:, 1].square()
+    - torso_rate_weight * rates[:, torso, :2].square().sum(-1)
   )
+  if low_speed_precision:
+    max_vx = float(low_speed_precision.get("max_vx_m_s", 0.20))
+    scale = float(low_speed_precision["error_scale_m_s"])
+    weight = float(low_speed_precision["weight"])
+    low = (command[:, 0] >= 0.10) & (command[:, 0] <= max_vx) & (command[:, 1:] == 0).all(-1)
+    error = (planar[:, 0] - command[:, 0]) / scale
+    error = torch.nn.functional.smooth_l1_loss(error, torch.zeros_like(error), reduction="none")
+    reward = reward - weight * low * error
+    max_side = float(low_speed_precision.get("max_side_vy_m_s", 0.0))
+    if max_side > 0.0:
+      side_w = float(low_speed_precision.get("side_weight", weight))
+      low_side = (
+        (command[:, 1].abs() >= 0.10)
+        & (command[:, 1].abs() <= max_side)
+        & (command[:, 0].abs() <= 0.05)
+        & (command[:, 2].abs() <= 0.05)
+      )
+      err_side = torch.nn.functional.smooth_l1_loss(
+        (planar[:, 1] - command[:, 1]) / scale,
+        torch.zeros_like(planar[:, 1]),
+        reduction="none",
+      )
+      reward = reward - side_w * low_side * err_side
+    max_rev = float(low_speed_precision.get("max_rev_vx_m_s", 0.0))
+    if max_rev > 0.0:
+      rev_w = float(low_speed_precision.get("rev_weight", weight))
+      low_rev = (
+        (command[:, 0] <= -0.10)
+        & (command[:, 0] >= -max_rev)
+        & (command[:, 1].abs() <= 0.05)
+        & (command[:, 2].abs() <= 0.05)
+      )
+      err_rev = torch.nn.functional.smooth_l1_loss(
+        (planar[:, 0] - command[:, 0]) / scale,
+        torch.zeros_like(planar[:, 0]),
+        reduction="none",
+      )
+      reward = reward - rev_w * low_rev * err_rev
   if gait is not None:
     reward = reward - gait.penalty(joint, positions, orientation, *gait_context)
+  if support_pose is not None:
+    reward = reward + support_pose.reward(
+      joint, torso_up, positions, orientation, body_velocity, planar[:, 0], command,
+      *support_pose_context,
+    )
   if palm is not None:
     reward = reward - palm.penalty(positions, orientation, state, *palm_context)
   if hand_clearance is not None:
-    hand_pos, hand_quat, _, _ = hand_clearance.fk(
+    hand_pos, hand_quat, hand_lin_vel, hand_ang_vel = hand_clearance.fk(
       state[:, :3], root_quat, joint, linear, angular, joint_vel
     )
-    reward = reward - hand_clearance.penalty(hand_pos, hand_quat, record_physical=record_clearance)
+    reward = reward - hand_clearance.penalty(
+      hand_pos, hand_quat, hand_lin_vel, hand_ang_vel, record_physical=record_clearance
+    )
+  if upper_body_prior is not None:
+    reward = reward - upper_body_prior.penalty(
+      joint, orientation, command, positions, record_physical=record_upper
+    )
+  if stance_width_prior is not None:
+    reward = reward - stance_width_prior.penalty(
+      joint, positions, orientation, command, record_physical=record_stance
+    )
+  if foot_clearance_prior is not None:
+    reward = reward - foot_clearance_prior.penalty(
+      positions, orientation, body_velocity, command, record_physical=record_foot_clearance
+    )
+  if running_posture_prior is not None:
+    reward = reward - running_posture_prior.penalty(
+      joint, positions, orientation, command, record_physical=record_running_posture
+    )
   root_tilt = 2 * root_quat[:, 1:3].square().sum(-1)
   fall = torch.maximum((0.35 - state[:, 2]) / 0.35, (root_tilt - 0.7) / 0.7)
   return reward, fall
@@ -260,6 +341,21 @@ class VelocityMotionCommand(MotionCommand):
 
   natural = None
   hand_clearance = None
+  upper_body_prior = None
+  stance_width_prior = None
+  foot_clearance_prior = None
+  running_posture_prior = None
+  torso_roll_weight = 4.0
+  torso_rate_weight = 0.05
+  waist_pose_weight = 0.0
+  support_pose_full_leg = False
+  support_pose_sole_height_scale = 0.04
+  support_pose_swing_leg_weight = 0.0
+  support_pose_planted_speed_max = 0.10
+  support_pose_swing_speed_min = 0.15
+  support_pose_max_speed_m_s = 0.50
+  action_rate_weights = None
+  action_rate_cfg = None
 
   def __init__(self, cfg: VelocityMotionCommandCfg, env):
     super().__init__(cfg, env)
@@ -271,7 +367,9 @@ class VelocityMotionCommand(MotionCommand):
       navigation=bool(cfg.navigation_steps),
     )
     self.natural = None
+    self.omni_teacher_pool = None
     self.direction_target = None
+    self.low_speed_precision = None
     self.stance = None
     self.palm = None
     phase = None
@@ -281,12 +379,79 @@ class VelocityMotionCommand(MotionCommand):
         self.hand_clearance = HandClearance(
           self.robot, env.sim.mj_model, design["hand_clearance"], self.device
         )
+      if "upper_body_prior" in design:
+        self.upper_body_prior = UpperBodyPrior(
+          self.motion.fk.joint_names, cfg.body_names, design["upper_body_prior"], self.device
+        )
+      if "stance_width_prior" in design:
+        self.stance_width_prior = StanceWidthPrior(
+          self.motion.fk.joint_names, cfg.body_names, design["stance_width_prior"], self.device
+        )
+      if "foot_clearance_prior" in design:
+        self.foot_clearance_prior = FootClearancePrior(
+          cfg.body_names, env.sim.mj_model, design["foot_clearance_prior"], self.device
+        )
+      if "running_posture_prior" in design:
+        self.running_posture_prior = RunningPosturePrior(
+          self.motion.fk.joint_names, cfg.body_names, env.sim.mj_model,
+          design["running_posture_prior"], self.device,
+        )
+      if "omni_teacher_pool" in design and design["omni_teacher_pool"]:
+        self.omni_teacher_pool = str(design["omni_teacher_pool"])
+      if "torso_roll_weight" in design:
+        roll_w = float(design["torso_roll_weight"])
+        if not (math.isfinite(roll_w) and roll_w >= 0):
+          raise ValueError("躯干侧倾惩罚权重 torso_roll_weight 应为有限非负数")
+        self.torso_roll_weight = roll_w
+      if "torso_rate_weight" in design:
+        rate_w = float(design["torso_rate_weight"])
+        if not (math.isfinite(rate_w) and rate_w >= 0):
+          raise ValueError("躯干角速度阻尼权重 torso_rate_weight 应为有限非负数")
+        self.torso_rate_weight = rate_w
+      if "waist_pose_weight" in design:
+        wp_w = float(design["waist_pose_weight"])
+        if not (math.isfinite(wp_w) and wp_w >= 0):
+          raise ValueError("腰部参考姿态奖励权重 waist_pose_weight 应为有限非负数")
+        self.waist_pose_weight = wp_w
+      if "support_pose_full_leg" in design:
+        self.support_pose_full_leg = bool(design["support_pose_full_leg"])
+      if "support_pose_sole_height_scale" in design:
+        shs = float(design["support_pose_sole_height_scale"])
+        if not (math.isfinite(shs) and shs > 0):
+          raise ValueError("脚底高度误差尺度 support_pose_sole_height_scale 应为正数")
+        self.support_pose_sole_height_scale = shs
+      if "support_pose_swing_leg_weight" in design:
+        slw = float(design["support_pose_swing_leg_weight"])
+        if not (math.isfinite(slw) and slw >= 0):
+          raise ValueError("摆动腿参考权重 support_pose_swing_leg_weight 应为有限非负数")
+        self.support_pose_swing_leg_weight = slw
+      if "support_pose_planted_speed_max" in design:
+        self.support_pose_planted_speed_max = float(design["support_pose_planted_speed_max"])
+      if "support_pose_swing_speed_min" in design:
+        self.support_pose_swing_speed_min = float(design["support_pose_swing_speed_min"])
+      if "support_pose_max_speed_m_s" in design:
+        self.support_pose_max_speed_m_s = float(design["support_pose_max_speed_m_s"])
+      if "velocity_action_rate" in design:
+        rate_cfg = design["velocity_action_rate"]
+        lower_w = float(rate_cfg.get("lower", 0.30))
+        upper_w = float(rate_cfg.get("upper", 0.30))
+        waist_w = float(rate_cfg.get("waist", lower_w))
+        if not (np.isfinite(lower_w) and lower_w >= 0 and np.isfinite(upper_w) and upper_w >= 0 and np.isfinite(waist_w) and waist_w >= 0):
+          raise ValueError("动作平滑惩罚权重应为有限非负数")
+        weights = [
+          upper_w if any(p in name for p in ("shoulder", "elbow", "wrist"))
+          else (waist_w if "waist" in name else lower_w)
+          for name in self.motion.fk.joint_names
+        ]
+        self.action_rate_weights = torch.tensor(weights, dtype=torch.float32, device=self.device)
+        self.action_rate_cfg = {"lower": lower_w, "waist": waist_w, "upper": upper_w}
       self.natural = NaturalWalk(
         self.motion, self.reference, design, 32, self.bin_count
       )
       arms, direction = design["phases"][:2]
       phase = arms if cfg.expanded_phase in ("arms", "wrist-heading") else direction
       self.direction_target = (direction if cfg.expanded_phase == "wrist-heading" else phase).get("direction_target")
+      self.low_speed_precision = phase.get("low_speed_precision")
       if cfg.expanded_phase == "palm":
         self.reference.palm_routes = True
         phase = {**direction, "long_forward_gears": direction["long_forward_gears"][1:],
@@ -309,6 +474,10 @@ class VelocityMotionCommand(MotionCommand):
     self.reference.transition_routes = bool(
       phase and phase.get("transition_fraction", 0) and not self.reference.palm_routes
     )
+    self.reference.transition_period = transition_period(phase)
+    self.reference.park_routes = bool(
+      phase and phase.get("parking_fraction", 0) and not self.reference.palm_routes
+    )
     self.navigation = (
       NavigationCommands(
         env.num_envs - self.motion_count,
@@ -330,7 +499,13 @@ class VelocityMotionCommand(MotionCommand):
         schedule = {**schedule, "hold_steps": design["wrist_heading"]["hold_steps"],
                     "standing_wrist_fraction": design["wrist_heading"]["standing_wrist_fraction"]}
       self.reference.standing_schedule = schedule
-      self.navigation.enable_stance(schedule["forward_m_s"])
+      self.navigation.enable_stance(
+        schedule["forward_m_s"],
+        side_vy=schedule.get("side_vy", ()),
+        reverse_vx=schedule.get("reverse_vx", ()),
+        side_prob=float(schedule.get("side_probability", 0.0)),
+        reverse_prob=float(schedule.get("reverse_probability", 0.0)),
+      )
       self.stance_cycle = torch.zeros_like(self.velocity_row)
       self.start_arms = StartArmReference(self.motion, self.natural, self.stance[2], schedule)
       if self.reference.palm_routes:
@@ -431,7 +606,9 @@ class VelocityMotionCommand(MotionCommand):
       else:
         external = self.navigation.at(tick)[1][local, 0] == EXTERNAL
         if self.reference.transition_routes and self.period is not None:
-          external &= self.period[speed] != TRANSITION_PERIOD
+          external &= self.period[speed] != self.reference.transition_period
+        if self.reference.park_routes and self.period is not None:
+          external &= self.period[speed] != PARK_PERIOD
         ids = speed[external & (torch.rand(len(speed), device=self.device) < self.reference.standing_schedule["reset_probability"])]
         self.navigation.start_from_stance(ids - self.motion_count, tick)
       if len(ids):
@@ -593,6 +770,14 @@ def _fall_and_capture(env):
     if cmd.gait is not None else (),
     cmd.palm, (cmd.age[speed], cmd.period[speed]) if cmd.palm is not None else (),
     hand_clearance=cmd.hand_clearance, record_clearance=True,
+    low_speed_precision=cmd.low_speed_precision,
+    upper_body_prior=cmd.upper_body_prior, record_upper=True,
+    stance_width_prior=cmd.stance_width_prior, record_stance=True,
+    foot_clearance_prior=cmd.foot_clearance_prior, record_foot_clearance=True,
+    running_posture_prior=cmd.running_posture_prior, record_running_posture=True,
+    torso_roll_weight=cmd.torso_roll_weight,
+    torso_rate_weight=cmd.torso_rate_weight,
+    action_rate_weights=cmd.action_rate_weights,
   )
   if cmd.cfg.straight_heading_weight:
     count, origin, cost, complete = straight_heading_step(

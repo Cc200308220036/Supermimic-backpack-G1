@@ -4,6 +4,7 @@ import torch
 from mjlab.utils.lab_api.math import quat_mul
 
 from supermimic.envs.world_model_env import WorldModelEnv
+from supermimic.tasks.task_spec import reference_velocity
 from supermimic.tasks.velocity import (
   COMMAND_STEPS,
   REFERENCE,
@@ -17,8 +18,18 @@ from supermimic.tasks.velocity import (
 
 
 class VelocityWorldModelEnv(WorldModelEnv):
+  full_body_supervision = False
+  phase_geometry = None
+  support_pose = None
   teacher_start_valid = None
   hand_clearance = None
+  upper_body_prior = None
+  stance_width_prior = None
+  foot_clearance_prior = None
+  running_posture_prior = None
+  torso_roll_weight = 4.0
+  torso_rate_weight = 0.05
+  action_rate_weights = None
   period = COMMAND_STEPS
   direction_target = None
   natural = None
@@ -30,10 +41,18 @@ class VelocityWorldModelEnv(WorldModelEnv):
     self.reference = command.reference
     self.palm = command.palm
     self.hand_clearance = getattr(command, "hand_clearance", None)
+    self.upper_body_prior = getattr(command, "upper_body_prior", None)
+    self.stance_width_prior = getattr(command, "stance_width_prior", None)
+    self.foot_clearance_prior = getattr(command, "foot_clearance_prior", None)
+    self.running_posture_prior = getattr(command, "running_posture_prior", None)
+    self.torso_roll_weight = getattr(command, "torso_roll_weight", 4.0)
+    self.torso_rate_weight = getattr(command, "torso_rate_weight", 0.05)
+    self.action_rate_weights = getattr(command, "action_rate_weights", None)
     self.gait = command.gait
     self.heading_weight = command.cfg.straight_heading_weight
     self.torso = command.torso
     self.direction_target = command.direction_target
+    self.low_speed_precision = getattr(command, "low_speed_precision", None)
     self.natural = command.natural
     if self.direction_target:
       self.direction_ramp = command.direction_ramp
@@ -62,6 +81,12 @@ class VelocityWorldModelEnv(WorldModelEnv):
       self.teacher_age = self.age
       self.teacher_valid = batch["teacher_valid"]
       self.teacher_yaw = batch["teacher_yaw"]
+      if self.full_body_supervision or self.support_pose is not None:
+        ends = self.motion.motion_ends
+        clip = torch.searchsorted(ends, self.teacher_frame, right=True)
+        self.teacher_end = ends[clip]
+        if self.support_pose is not None:
+          self.teacher_start = torch.where(clip > 0, ends[(clip - 1).clamp_min(0)], 0)
     ends = self.motion.motion_ends
     motion_end = ends[torch.searchsorted(ends, batch["motion_time"], right=True)]
     velocity_end = self.reference.windows[self.windows, 1]
@@ -100,6 +125,21 @@ class VelocityWorldModelEnv(WorldModelEnv):
   def _score(self, actions):
     motion_reward, motion_fall = super()._score(actions)
     state = self.representation.reconstruct_full_state(self.aux_state, self.rep_state)
+    support_context = ()
+    if self.support_pose is not None:
+      frame = self.teacher_frame + (self.age - self.teacher_age)
+      external = (
+        self.velocity_row & ~self.align_reference & self.teacher_valid & self.arm_teacher_valid
+        & (self.age < self.period) & (frame < self.teacher_end)
+      )
+      reference = self.align_reference & (self.windows >= self.natural.original_windows)
+      start, end = self.reference.windows[self.windows].unbind(-1)
+      support_context = (
+        torch.where(external, frame, self.motion_times),
+        torch.where(external, self.teacher_start, start),
+        torch.where(external, self.teacher_end, end),
+        external | reference,
+      )
     reward, fall = velocity_score(
       state,
       actions,
@@ -113,6 +153,16 @@ class VelocityWorldModelEnv(WorldModelEnv):
       if self.gait is not None else (),
       self.palm, (self.age, self.period) if self.palm is not None else (),
       hand_clearance=self.hand_clearance,
+      low_speed_precision=self.low_speed_precision,
+      support_pose=self.support_pose,
+      support_pose_context=support_context,
+      upper_body_prior=self.upper_body_prior,
+      stance_width_prior=self.stance_width_prior,
+      foot_clearance_prior=self.foot_clearance_prior,
+      running_posture_prior=self.running_posture_prior,
+      torso_roll_weight=self.torso_roll_weight,
+      torso_rate_weight=self.torso_rate_weight,
+      action_rate_weights=self.action_rate_weights,
     )
     if self.direction_target:
       reward = reward - self.direction_ramp * direction_cost(
@@ -149,6 +199,25 @@ class VelocityWorldModelEnv(WorldModelEnv):
       _, goal = self.representation.compute_wm_goal(self.motion, frame, aligned)
       matched = self.teacher_valid & (self.age < self.period)
       obs["goal_motion"] = torch.where(matched[:, None], goal, obs["goal_motion"])
+      if self.full_body_supervision:
+        vx = self.command[:, 0]
+        teacher_frame = torch.minimum(frame, self.teacher_end - 1)
+        teacher_vx = reference_velocity(self.motion, teacher_frame)[:, 0]
+        speed_limit = (0.15 * vx.abs()).clamp_min(0.035)
+        obs["full_body_speed_match"] = ~matched | (
+          (frame < self.teacher_end) & ((teacher_vx - vx).abs() <= speed_limit)
+        )
+        if self.phase_geometry is not None:
+          with torch.no_grad():
+            state = self.representation.reconstruct_full_state(self.aux_state, self.rep_state)
+            n = self.dynamics.num_actions
+            root, quat, joints, linear, angular, rates = state.split((3, 4, n, 3, 3, n), dim=1)
+            pos, ori, vel, _ = self.motion.fk(root, quat, joints, linear, angular, rates)
+            current_phase = self.phase_geometry.contact_phase(pos, ori, vel)
+            ref_frame = torch.where(matched, teacher_frame, self.motion_times)
+            pos, ori, vel, _ = self.motion.body_state(ref_frame)
+            ref_phase = self.phase_geometry.contact_phase(pos, ori, vel)
+          obs["full_body_phase_match"] = (current_phase < 0) | (ref_phase < 0) | (current_phase == ref_phase)
       if self.natural is not None:
         natural_ref = self.windows >= self.natural.original_windows
         vx, vy, wz = self.command.unbind(-1)
@@ -166,8 +235,9 @@ class VelocityWorldModelEnv(WorldModelEnv):
         obs["align_reference"] = self.align_reference | matched
     if self.start_arms is not None:
       state = self.representation.reconstruct_full_state(self.aux_state, self.rep_state)
+      fwd_ramp = (self.external[:, 0] > 0.05) & (self.external[:, 1].abs() <= 0.05)
       phase, valid, angles, _ = self.start_arms.match(
-        self.stance_cycle, self.age, state[:, 3:7], state[:, 36:39]
+        self.stance_cycle, self.age, state[:, 3:7], state[:, 36:39], ramp_mask=fwd_ramp
       )
       obs["start_phase"] = phase
       obs["start_arm_angles"] = angles

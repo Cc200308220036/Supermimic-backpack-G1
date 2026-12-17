@@ -86,6 +86,8 @@ class SuperMimicRunnerCfg:
   replay_ratio: int = 16
   latent_dim: int = 32
   actor_hidden_dims: tuple[int, ...] = (2048, 1024, 512, 256)
+  velocity_encoder_hidden_dims: tuple[int, ...] = (256, 256)
+  """Hidden layer widths for the 10-frame history-conditioned velocity encoder."""
   critic_hidden_dims: tuple[int, ...] = (256, 128)
   latent_bc_weight: float = 1e-1
   """Weight on the latent BC loss pulling non-anchor encoders toward the
@@ -104,8 +106,17 @@ class SuperMimicRunnerCfg:
   standing_pose: str | None = None
   palm_weight: float = 0.0
   velocity_encoder_only: bool = False
+  train_shared_decoder: bool = False
+  """Train the velocity encoder and shared decoder during velocity continuation."""
   balance_steady_sources: bool = False
   arm_weight: float = 0.25
+  full_body_weight: float = 0.0
+  full_body_phase_recheck: bool = False
+  support_pose_weight: float = 0.0
+  pelvis_foot_weight: float = 0.0
+  """Reward pelvis and foot geometry on the same matched support frame."""
+  upper_body_pose_weight: float = 0.0
+  """Reward upper-body arm joints, elbow/hand position and hand orientation on the same matched support frame."""
   parent_training_record: str | None = None
   external_motion_manifest: str | None = None
   external_motion_holdout: str | None = None
@@ -240,6 +251,7 @@ def build_actor(
     history_length=cfg.history_length,
     velocity_distillation=cfg.velocity_distillation,
     velocity_history_encoder=cfg.velocity_history_encoder,
+    velocity_encoder_hidden_dims=cfg.velocity_encoder_hidden_dims,
   ).to(device)
 
 
@@ -295,6 +307,8 @@ class SuperMimicRunner:
     self.task_id = task_id
     self.registry_name = registry_name
     self.device = device
+    if cfg.train_shared_decoder and (initialize_from is None or cfg.velocity_encoder_only):
+      raise ValueError("联合训练共享解码器需要接续速度训练，并关闭仅训练速度编码器的选项")
     if cfg.velocity_distillation:
       self._validate_distillation(initialize_from)
     if initialize_from is not None:
@@ -603,6 +617,7 @@ class SuperMimicRunner:
 
   def _init_policy(self) -> None:
     actor = build_actor(self.cfg, self._wm, self.device)
+    actor.train_shared_decoder = self.cfg.train_shared_decoder
     if getattr(self.motion_cmd, "natural", None) is not None:
       names = self.motion.fk.joint_names
       ids = [
@@ -625,6 +640,17 @@ class SuperMimicRunner:
         actor.register_buffer("start_counts", torch.zeros(2, 2, device=self.device, dtype=torch.long), persistent=False)
       actor.arm_weight = self.cfg.arm_weight * self._representation.dt
       actor.arm_angle = self.motion_cmd.natural.arm_angle
+      if self.cfg.full_body_weight:
+        lower_body_ids = [i for i in range(len(names)) if i not in ids]
+        if len(lower_body_ids) != 15 or len(names) != self._num_actions:
+          raise ValueError("全身监督需要背包 G1 的十五个腿腰关节")
+        actor.register_buffer(
+          "lower_body_ids", torch.tensor(lower_body_ids, device=self.device), persistent=False
+        )
+        actor.register_buffer(
+          "lower_body_scale", scale[lower_body_ids].detach(), persistent=False
+        )
+        actor.full_body_weight = self.cfg.full_body_weight * self._representation.dt
     self._active_task_specs = [
       ts for ts in actor.task_specs if self.cfg.slot_mix.get(ts.name, 0.0) > 0.0
     ]
@@ -650,9 +676,10 @@ class SuperMimicRunner:
     world_env = WorldModelEnv
     if self._initialize_from is not None:
       actor.load_state_dict(self._load_initial("actor.pt"))
-      if self._fixed_motion_actor:
+      if self._fixed_motion_actor or self.cfg.train_shared_decoder:
         actor.requires_grad_(False)
         actor.encoders["velocity"].requires_grad_(True)
+        actor.decoder.requires_grad_(self.cfg.train_shared_decoder)
       critic.load_state_dict(self._load_initial("critic.pt"))
       world_env = VelocityWorldModelEnv
     if self._initialize_from is not None or self.cfg.velocity_distillation:
@@ -683,6 +710,45 @@ class SuperMimicRunner:
       velocity_distillation=self.cfg.velocity_distillation,
       share_reset_sensor=actor.encoder_uses_history("velocity"),
     )
+    if self.cfg.full_body_weight:
+      self.wm_env.full_body_supervision = True
+    if self.cfg.full_body_phase_recheck:
+      from supermimic.tasks.gait_pose import FootSupportGeometry
+
+      self.wm_env.phase_geometry = FootSupportGeometry(
+        self.motion_cmd.cfg.body_names, self.env.unwrapped.sim.mj_model, self.device
+      )
+    if self.cfg.support_pose_weight:
+      from supermimic.tasks.gait_pose import SupportPoseReward
+
+      pose = self.wm_env.support_pose = SupportPoseReward(
+        self.motion_cmd, self.env.unwrapped.sim.mj_model, self.cfg.support_pose_weight,
+        self.cfg.pelvis_foot_weight, self.cfg.upper_body_pose_weight,
+        waist_pose_weight=getattr(self.motion_cmd, "waist_pose_weight", 0.0),
+        full_leg_joints=getattr(self.motion_cmd, "support_pose_full_leg", False),
+        sole_height_scale=getattr(self.motion_cmd, "support_pose_sole_height_scale", 0.04),
+        swing_leg_weight=getattr(self.motion_cmd, "support_pose_swing_leg_weight", 0.0),
+        planted_speed_max=getattr(self.motion_cmd, "support_pose_planted_speed_max", 0.10),
+        swing_speed_min=getattr(self.motion_cmd, "support_pose_swing_speed_min", 0.15),
+        max_speed_m_s=getattr(self.motion_cmd, "support_pose_max_speed_m_s", 0.50),
+      )
+      print(
+        f"[INFO] 支撑姿态参考有效帧 {pose.reference_frames}，权重 {pose.weight}"
+        f"（单腿 {pose.joints_per_leg} 关节，摆动腿权重 {pose.swing_leg_weight}，"
+        f"脚高尺度 {pose.sole_height_scale} m，支撑/摆动速限 {pose.planted_speed_max}/{pose.swing_speed_min}，"
+        f"速度上限 {pose.max_speed_m_s} m/s）",
+        flush=True,
+      )
+      if pose.pelvis_foot_weight or pose.upper_body_pose_weight or pose.waist_pose_weight:
+        self.wm_env.max_velocity_reward += (
+          pose.weight + pose.pelvis_foot_weight + pose.upper_body_pose_weight + pose.waist_pose_weight
+        ) * self._representation.dt
+      if pose.pelvis_foot_weight:
+        print(f"[INFO] 骨盆与落脚参考奖励权重 {pose.pelvis_foot_weight}", flush=True)
+      if pose.upper_body_pose_weight:
+        print(f"[INFO] 上肢参考姿态奖励权重 {pose.upper_body_pose_weight}", flush=True)
+      if pose.waist_pose_weight:
+        print(f"[INFO] 腰部参考姿态奖励权重 {pose.waist_pose_weight}", flush=True)
     if torch.cuda.is_available():
       self.wm_env.step = torch.compile(self.wm_env.step)
       self.wm_env.reset = torch.compile(self.wm_env.reset)
@@ -789,8 +855,9 @@ class SuperMimicRunner:
       start_arms = getattr(self.motion_cmd, "start_arms", None)
       if start_arms is not None:
         cmd = self.motion_cmd
+        fwd_ramp = (cmd.external[:, 0, 0] > 0.05) & (cmd.external[:, 0, 1].abs() <= 0.05)
         phase, valid, angles, frame = start_arms.match(
-          cmd.stance_cycle, cmd.age, curr_states[:, 3:7], curr_states[:, 36:39]
+          cmd.stance_cycle, cmd.age, curr_states[:, 3:7], curr_states[:, 36:39], ramp_mask=fwd_ramp
         )
         wrists = start_arms.wrists
         predicted = actions[:, wrists] * self._dynamics.action_scale.reshape(-1)[wrists] + self._dynamics.action_offset.reshape(-1)[wrists]
@@ -849,13 +916,13 @@ class SuperMimicRunner:
 
   @property
   def _fixed_motion_actor(self) -> bool:
-    return self._initialize_from is not None and (
+    return self._initialize_from is not None and not self.cfg.train_shared_decoder and (
       self.cfg.velocity_encoder_only or not self.cfg.velocity_history_encoder
     )
 
   def _update_actor_normalization(self, actor_inputs: tuple[TensorDict, ...]) -> None:
     self.policy_learner.actor.train()
-    if self._fixed_motion_actor:
+    if self._fixed_motion_actor or self.cfg.train_shared_decoder:
       speed = slice(self.motion_cmd.motion_count, None)
       normalizer = self.policy_learner.actor.goal_normalizers["velocity"]
       for actor_td in actor_inputs:
@@ -866,11 +933,15 @@ class SuperMimicRunner:
 
   def _record_motion_probe(self, inputs: TensorDict, actions: torch.Tensor) -> None:
     if self._motion_probe is None and not self._verified_first_update:
-      speed_parameters = self.policy_learner.actor.encoders["velocity"].parameters()
+      actor = self.policy_learner.actor
+      modules = [("velocity encoder", actor.encoders["velocity"])]
+      if self.cfg.train_shared_decoder:
+        modules.append(("shared decoder", actor.decoder))
       self._motion_probe = (
         inputs.clone(),
         actions[: self.motion_cmd.motion_count].clone(),
-        [param.detach().clone() for param in speed_parameters],
+        [(name, module, [param.detach().clone() for param in module.parameters()])
+         for name, module in modules],
       )
 
   @torch.no_grad()
@@ -882,14 +953,16 @@ class SuperMimicRunner:
     if self._fixed_motion_actor:
       actual = actor(inputs)[: self.motion_cmd.motion_count]
       torch.testing.assert_close(actual, expected, atol=0, rtol=0)
-    current = list(actor.encoders["velocity"].parameters())
-    if not all(torch.isfinite(param).all().item() for param in current):
-      raise RuntimeError("Non-finite velocity encoder parameters after first update")
-    if all(torch.equal(old, new) for old, new in zip(initial, current, strict=True)):
-      raise RuntimeError("Velocity encoder did not update")
+    for name, module, before in initial:
+      current = list(module.parameters())
+      if not all(torch.isfinite(param).all().item() for param in current):
+        raise RuntimeError(f"Non-finite {name} parameters after first update")
+      if all(torch.equal(old, new) for old, new in zip(before, current, strict=True)):
+        raise RuntimeError(f"The {name} did not update")
     self._motion_probe = None
     self._verified_first_update = True
-    print("[INFO] First velocity encoder update verified")
+    parts = " and ".join(name for name, _, _ in initial)
+    print(f"[INFO] First {parts} update verified")
 
   def _policy_start(self) -> TensorDict:
     batch = self.cfg.policy.batch_size
@@ -1014,6 +1087,8 @@ class SuperMimicRunner:
       },
       "velocity_coordinates": SPEED_COORDINATES,
     }
+    if self.cfg.train_shared_decoder:
+      metadata["updates"]["shared_decoder"] = updates
     if distill or self.cfg.velocity_history_encoder:
       metadata["training_mode"] = "velocity_distillation" if distill else "velocity_reward"
       metadata["runner"] = asdict(self.cfg)
@@ -1036,11 +1111,39 @@ class SuperMimicRunner:
         metadata["slow_cruise_counts_exact_adjacent"] = self.motion_cmd.slow_counts.tolist()
       if getattr(self.motion_cmd, "hand_clearance", None) is not None:
         metadata["hand_clearance"] = self.motion_cmd.hand_clearance.report()
+      if getattr(self.motion_cmd, "upper_body_prior", None) is not None:
+        metadata["upper_body_prior"] = self.motion_cmd.upper_body_prior.report()
+      if getattr(self.motion_cmd, "stance_width_prior", None) is not None:
+        metadata["stance_width_prior"] = self.motion_cmd.stance_width_prior.report()
+      if getattr(self.motion_cmd, "foot_clearance_prior", None) is not None:
+        metadata["foot_clearance_prior"] = self.motion_cmd.foot_clearance_prior.report()
+      if getattr(self.motion_cmd, "running_posture_prior", None) is not None:
+        metadata["running_posture_prior"] = self.motion_cmd.running_posture_prior.report()
+      metadata["torso_roll_weight"] = float(getattr(self.motion_cmd, "torso_roll_weight", 4.0))
+      if getattr(self.motion_cmd, "action_rate_cfg", None) is not None:
+        metadata["velocity_action_rate"] = dict(self.motion_cmd.action_rate_cfg)
       if self.cfg.velocity_gait_weight:
         metadata["gait_targets"] = self.motion_cmd.cfg.gait_targets
         metadata["gait_matched_physical_steps"] = self.motion_cmd.gait.physical_matches.item()
+      if self.cfg.support_pose_weight:
+        pose = self.wm_env.support_pose
+        metadata["support_pose"] = {
+          "reference_frames": pose.reference_frames,
+          "eligible_rollout_steps": pose.total.item(),
+          "matched_rollout_steps": pose.matched.item(),
+          "full_leg_joints": pose.full_leg_joints,
+          "sole_height_scale": pose.sole_height_scale,
+          "swing_leg_weight": pose.swing_leg_weight,
+          "planted_speed_max": pose.planted_speed_max,
+          "swing_speed_min": pose.swing_speed_min,
+        }
+        if pose.pelvis_foot_weight:
+          metadata["support_pose"]["pelvis_foot_weight"] = pose.pelvis_foot_weight
+        if pose.upper_body_pose_weight:
+          metadata["support_pose"]["upper_body_pose_weight"] = pose.upper_body_pose_weight
       if self.cfg.straight_heading_weight:
         metadata["straight_heading_physical_windows"] = self.motion_cmd.heading_windows.item()
+    if distill or self.cfg.velocity_history_encoder:
       export_velocity_as_onnx(
         self.policy_learner.actor, self.env.unwrapped, str(write_dir),
         self.cfg.run_name or self.task_id, "policy_velocity.onnx",

@@ -133,6 +133,7 @@ class MultiEncoderAE(nn.Module):
     *,
     velocity_distillation: bool = False,
     velocity_history_encoder: bool = False,
+    velocity_encoder_hidden_dims: tuple[int, ...] = (256, 256),
   ):
     super().__init__()
     if not task_specs:
@@ -142,6 +143,8 @@ class MultiEncoderAE(nn.Module):
     self.latent_dim = latent_dim
     self.latent_bc_weight = latent_bc_weight
     self.velocity_history_encoder = velocity_distillation or velocity_history_encoder
+    self.velocity_encoder_hidden_dims = tuple(velocity_encoder_hidden_dims)
+    self.train_shared_decoder = False
     self.task_specs = task_specs
     self._task_names = [ts.name for ts in task_specs]
     # Anchor: the first task. The aux-loss hook regularizes each non-anchor
@@ -149,8 +152,11 @@ class MultiEncoderAE(nn.Module):
     self._anchor = self._task_names[0]
     self._aux_loss = torch.zeros(0)
     self.arm_weight = 0.0
+    self.full_body_weight = 0.0
     self.standing_wrist_fraction = 0.0
     self._arm_loss = torch.zeros(0)
+    self._lower_body_loss = torch.zeros(0)
+    self._phase_filtered_fraction = None
 
     self.obs_normalizer = _CudaGraphNormalization(obs_dim)
     self.goal_normalizers = nn.ModuleDict(
@@ -160,7 +166,7 @@ class MultiEncoderAE(nn.Module):
       {
         ts.name: build_mlp(
           ts.goal_dim + (history_length * obs_dim if self.encoder_uses_history(ts.name) else 0),
-          (256, 256) if self.encoder_uses_history(ts.name) else hidden_dims,
+          self.velocity_encoder_hidden_dims if self.encoder_uses_history(ts.name) else hidden_dims,
           output_dim=latent_dim,
         )
         for ts in task_specs
@@ -217,7 +223,8 @@ class MultiEncoderAE(nn.Module):
 
     z = torch.cat([torch.tanh(eo) for eo in enc_outs], dim=0)
     decoder_input = torch.cat([z, history], dim=-1)
-    if self.velocity_history_encoder and self.training and torch.is_grad_enabled():
+    if (self.velocity_history_encoder and not self.train_shared_decoder
+        and self.training and torch.is_grad_enabled()):
       lo, hi = slots[self._task_names.index("velocity")]
       if lo < hi:
         # Keep the derivative with respect to the velocity latent and history.
@@ -232,9 +239,8 @@ class MultiEncoderAE(nn.Module):
     """Per-env BC loss pulling each non-anchor encoder's latent toward the
     anchor encoder's latent on the same state.
 
-    Goals are detached before the BC encoder forwards so BC's gradient only
-    updates the non-anchor encoder's parameters — never the decoder or the
-    anchor encoder.
+    Goals are detached before the BC encoder forwards. Latent alignment trains
+    the non-anchor encoder, while joint supervision can also train the decoder.
 
     Anchor query is also under ``no_grad``. Skipped in eval mode.
     Returns ``(num_envs,)``; anchor / empty slots contribute zero.
@@ -265,10 +271,12 @@ class MultiEncoderAE(nn.Module):
         h = history[lo:hi].detach()
         with torch.no_grad():
           teacher = self.decoder(torch.cat((z_anchor, h), dim=-1))
-        params = {k: v.detach() for k, v in self.decoder.named_parameters()}
-        student = torch.func.functional_call(
-          self.decoder, params, (torch.cat((z, h), dim=-1),)
-        )
+        decoder_input = torch.cat((z, h), dim=-1)
+        if self.train_shared_decoder:
+          student = self.decoder(decoder_input)
+        else:
+          params = {k: v.detach() for k, v in self.decoder.named_parameters()}
+          student = torch.func.functional_call(self.decoder, params, (decoder_input,))
         # 两个输出共享相同偏置，目标角之差只需乘实际关节尺度。
         err = (
           (student.float() - teacher.float())[:, self.arm_ids]
@@ -293,6 +301,24 @@ class MultiEncoderAE(nn.Module):
           value = torch.where(phase == 1, torch.lerp(value, wrists, self.standing_wrist_fraction), value)
         self._arm_loss = value * obs_td["arm_valid"][lo:hi] * self.arm_weight
         out[lo:hi] = out[lo:hi] + self._arm_loss
+        if self.full_body_weight:
+          vx, vy, wz = obs_td["goal_velocity"][lo:hi].unbind(-1)
+          forward = (vx >= 0) & (vx <= 0.5) & (vy.abs() <= 0.05) & (wz.abs() <= 0.10)
+          matched = forward & obs_td["arm_valid"][lo:hi] & align[lo:hi]
+          matched = matched & obs_td["full_body_speed_match"][lo:hi]
+          phase_match = obs_td.get("full_body_phase_match", None)
+          if phase_match is not None:
+            phase_match = phase_match[lo:hi]
+            self._phase_filtered_fraction = (matched & ~phase_match).float().mean()
+            matched = matched & phase_match
+          delta = (
+            (student[:, self.lower_body_ids].float() - teacher[:, self.lower_body_ids].float())
+            * self.lower_body_scale / self.arm_angle
+          )
+          loss = torch.nn.functional.smooth_l1_loss(delta, torch.zeros_like(delta), reduction="none")
+          self._lower_body_loss = loss.mean(-1) * matched * self.full_body_weight
+          self._lower_body_fraction = matched.float().mean()
+          out[lo:hi] = out[lo:hi] + self._lower_body_loss
     return out
 
   def auxiliary_loss(self) -> torch.Tensor:
@@ -305,6 +331,12 @@ class MultiEncoderAE(nn.Module):
     if self.arm_weight and self._arm_loss.numel():
       stats["arm_loss"] = self._arm_loss.detach().sum() / len(self._aux_loss)
       stats["bc_loss"] = stats["bc_loss"] - stats["arm_loss"]
+    if self.full_body_weight and self._lower_body_loss.numel():
+      stats["lower_body_loss"] = self._lower_body_loss.detach().sum() / len(self._aux_loss)
+      stats["lower_body_fraction"] = self._lower_body_fraction
+      stats["bc_loss"] = stats["bc_loss"] - stats["lower_body_loss"]
+      if self._phase_filtered_fraction is not None:
+        stats["phase_filtered_fraction"] = self._phase_filtered_fraction
     return stats
 
   @torch.jit.unused
