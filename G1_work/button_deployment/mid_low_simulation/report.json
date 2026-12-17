@@ -1,0 +1,317 @@
+{
+  "official_fixture": "/home/jeir/cyw/SuperMimic_ws/G1_work/standing_handover_fixed/assets/standing.npz",
+  "reference": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-paper-129514-20261127/references/231018/mid_button_under_push_001__A480.npz",
+  "joint_names": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "left_ankle_roll_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint",
+    "right_ankle_roll_joint",
+    "waist_yaw_joint",
+    "waist_roll_joint",
+    "waist_pitch_joint",
+    "left_shoulder_pitch_joint",
+    "left_shoulder_roll_joint",
+    "left_shoulder_yaw_joint",
+    "left_elbow_joint",
+    "left_wrist_roll_joint",
+    "left_wrist_pitch_joint",
+    "left_wrist_yaw_joint",
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "events": [
+    {
+      "time_s": 0.0,
+      "phase": "保持接管姿态，吊架承托且双脚离地后按住 R1 + 上 半秒"
+    },
+    {
+      "time_s": 3.5,
+      "phase": "双脚离地，缓慢对齐动作全身首帧"
+    },
+    {
+      "time_s": 7.5,
+      "phase": "悬吊下逐轴核对动作首帧"
+    },
+    {
+      "time_s": 8.5,
+      "phase": "悬吊姿态已对齐，保持吊架承托，缓慢下降至双脚平贴地面并分担重量"
+    },
+    {
+      "time_s": 9.52,
+      "phase": "首帧相对脚位已对齐。现场确认双脚平贴地面并承重、吊架仍承托后，按住 R1 + A 半秒"
+    },
+    {
+      "time_s": 10.36,
+      "phase": "悬吊姿态已对齐，保持吊架承托，缓慢下降至双脚平贴地面并分担重量"
+    },
+    {
+      "time_s": 11.4,
+      "phase": "首帧相对脚位已对齐。现场确认双脚平贴地面并承重、吊架仍承托后，按住 R1 + A 半秒"
+    },
+    {
+      "time_s": 13.76,
+      "phase": "模型接入中，保持双脚接地和吊架承托"
+    },
+    {
+      "time_s": 15.16,
+      "phase": "模型已接入，现可逐步减少吊架承托。双脚独立承重且吊带松弛后按住 R1 + Y 半秒"
+    },
+    {
+      "time_s": 26.16,
+      "phase": "核对动作首帧的独立站立"
+    },
+    {
+      "time_s": 29.18,
+      "phase": "首帧反馈稳定 3 秒，现场再次确认后按住 R1 + X 半秒启动动作"
+    },
+    {
+      "time_s": 30.2,
+      "phase": "原速执行动作"
+    },
+    {
+      "time_s": 33.28,
+      "phase": "收手后保持末帧"
+    },
+    {
+      "time_s": 36.28,
+      "phase": "持续保持固定参考站姿"
+    }
+  ],
+  "clearance_before_alignment_m": 0.13712685913065176,
+  "suspended_pose": {
+    "joint_error_deg": 1.1604470280246784,
+    "joint_speed_rad_s": 0.012591692843594108,
+    "tilt_error_deg": 0.1363493998271164,
+    "gyro_rad_s": 0.0004727172503776328,
+    "relative_foot_change_mm": 9.669492561020524,
+    "pose_errors_deg": [
+      0.21485391922414943,
+      0.03630517703113611,
+      -0.005041736522140696,
+      -0.0852462254990247,
+      0.06477436198520917,
+      0.002132209159847549,
+      -0.027998346558589585,
+      -0.06956907751096901,
+      -0.014178269897420076,
+      -0.09459200033818974,
+      0.06576624551851358,
+      -0.0025155848514503525,
+      -0.006976433701272617,
+      0.05160580854163613,
+      0.32385155995676784,
+      0.4298317297555291,
+      -1.13926112307677,
+      -0.08810095749019921,
+      -0.1192448449038865,
+      -0.0058865905107779145,
+      -0.01239899185383595,
+      -0.029533383586900695,
+      0.3836740492068195,
+      1.1604470280246784,
+      0.1199504262331253,
+      0.0772334112371155,
+      -0.004121667689298143,
+      0.05022623551743663,
+      0.022692367255090825
+    ],
+    "largest_pose_error_joint": "right_shoulder_roll_joint",
+    "ankle_errors_deg": {
+      "left_ankle_pitch_joint": 0.06477436198520917,
+      "left_ankle_roll_joint": 0.002132209159847549,
+      "right_ankle_pitch_joint": 0.06576624551851358,
+      "right_ankle_roll_joint": -0.0025155848514503525
+    },
+    "maximum_ankle_error_deg": 0.06576624551851358,
+    "foot_placement_error_mm": 3.2947410600356464,
+    "foot_heading_errors_deg": [
+      0.012997266816250646,
+      -0.010250097815934327
+    ]
+  },
+  "landing_pose": {
+    "joint_error_deg": 0.787122955960073,
+    "joint_speed_rad_s": 0.004694219314874547,
+    "tilt_error_deg": 0.7362229929960151,
+    "gyro_rad_s": 0.001180315591498284,
+    "relative_foot_change_mm": 11.522273557457456,
+    "pose_errors_deg": [
+      0.1840509540152537,
+      -0.10625452522240134,
+      -0.030169738677888698,
+      0.1441405307453698,
+      -0.3280635402126629,
+      0.787122955960073,
+      0.09218167259155217,
+      -0.07659688875966036,
+      0.019963038097570114,
+      0.11907928554116393,
+      -0.03201752641027818,
+      -0.4790666385382604,
+      -5.4201457741338365e-06,
+      0.0006350150504153583,
+      0.032498491354266405,
+      -0.00563007691186513,
+      -0.049595773489297904,
+      -0.0015353092180434163,
+      -0.011433466264816715,
+      -0.00017885529890124244,
+      -0.002124495973352212,
+      -0.0009032287979590158,
+      -0.006852180621547196,
+      0.048249280351557906,
+      0.004262866463765023,
+      -0.00459588547636069,
+      -8.953778390350296e-05,
+      -2.461724202080152e-05,
+      0.0009112633348964427
+    ],
+    "largest_pose_error_joint": "left_ankle_roll_joint",
+    "ankle_errors_deg": {
+      "left_ankle_pitch_joint": -0.3280635402126629,
+      "left_ankle_roll_joint": 0.787122955960073,
+      "right_ankle_pitch_joint": -0.03201752641027818,
+      "right_ankle_roll_joint": -0.4790666385382604
+    },
+    "maximum_ankle_error_deg": 0.787122955960073,
+    "foot_placement_error_mm": 1.1858259226447625,
+    "foot_heading_errors_deg": [
+      -0.008525050960157357,
+      0.05019479042587457
+    ]
+  },
+  "peak_command_torque_nm": 36.59005381589837,
+  "harness_force_at_finish_N": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "harness_torque_at_finish_Nm": [
+    -0.0,
+    -0.0,
+    -0.0
+  ],
+  "unload_duration_s": 8.0,
+  "independent_foot_load_N": [
+    178.85527346216867,
+    188.7501564610551
+  ],
+  "end_result": {
+    "continuous_standing_s": 3.0,
+    "a483_frames_sent": 154,
+    "action_period_ms_min_max": [
+      20.0,
+      20.0
+    ],
+    "landing_pose": {
+      "joint_error_deg": 0.787122955960073,
+      "joint_speed_rad_s": 0.004694219314874547,
+      "tilt_error_deg": 0.7362229929960151,
+      "gyro_rad_s": 0.001180315591498284,
+      "relative_foot_change_mm": 11.522273557457456,
+      "pose_errors_deg": [
+        0.1840509540152537,
+        -0.10625452522240134,
+        -0.030169738677888698,
+        0.1441405307453698,
+        -0.3280635402126629,
+        0.787122955960073,
+        0.09218167259155217,
+        -0.07659688875966036,
+        0.019963038097570114,
+        0.11907928554116393,
+        -0.03201752641027818,
+        -0.4790666385382604,
+        -5.4201457741338365e-06,
+        0.0006350150504153583,
+        0.032498491354266405,
+        -0.00563007691186513,
+        -0.049595773489297904,
+        -0.0015353092180434163,
+        -0.011433466264816715,
+        -0.00017885529890124244,
+        -0.002124495973352212,
+        -0.0009032287979590158,
+        -0.006852180621547196,
+        0.048249280351557906,
+        0.004262866463765023,
+        -0.00459588547636069,
+        -8.953778390350296e-05,
+        -2.461724202080152e-05,
+        0.0009112633348964427
+      ],
+      "largest_pose_error_joint": "left_ankle_roll_joint",
+      "ankle_errors_deg": {
+        "left_ankle_pitch_joint": -0.3280635402126629,
+        "left_ankle_roll_joint": 0.787122955960073,
+        "right_ankle_pitch_joint": -0.03201752641027818,
+        "right_ankle_roll_joint": -0.4790666385382604
+      },
+      "maximum_ankle_error_deg": 0.787122955960073,
+      "foot_placement_error_mm": 1.1858259226447625,
+      "foot_heading_errors_deg": [
+        -0.008525050960157357,
+        0.05019479042587457
+      ]
+    },
+    "independent_standing": {
+      "continuous_standing_s": 4.02,
+      "joint_error_deg": 5.84375511726218,
+      "joint_speed_rad_s": 0.22380017228824778,
+      "tilt_error_deg": 0.5978564855558159,
+      "gyro_rad_s": 0.022976331357146478,
+      "relative_foot_change_mm": 2.3485355856197607
+    },
+    "joint_error_deg": 6.897171484537308,
+    "joint_speed_rad_s": 0.35500996470930124,
+    "tilt_error_deg": 0.8034443059606882,
+    "gyro_rad_s": 0.06346041684764715,
+    "relative_foot_change_mm": 4.703531265787663
+  },
+  "final_foot_load_N": [
+    166.82540204821302,
+    201.06736875855103
+  ],
+  "button": {
+    "target_m": [
+      0.451,
+      -0.089,
+      -0.07402610546062771
+    ],
+    "press_frame": 80,
+    "maximum_press_error_m": 0.0009708481604729911,
+    "reference": "mid_button_under_push_001__A480",
+    "reference_frames": 154,
+    "height_above_ground_m": 0.7150000000000001,
+    "reference_button_height_m": 0.6810261054606278,
+    "reference_pelvis_height_m": 0.7890261054606278,
+    "offset_from_reference_m": [
+      0.062,
+      -0.03899999999999999,
+      0.03397389453937229
+    ],
+    "maximum_reference_tilt_deg": 6.177110387238227,
+    "within_tilt_limit": true,
+    "peak_travel_mm": 6.921351396489855,
+    "peak_right_force_n": 2.4278841557229027,
+    "peak_wall_force_n": 0.0,
+    "trigger_s": 31.538,
+    "released": true,
+    "wrong_contact": false,
+    "success": true
+  },
+  "model": "/home/jeir/cyw/SuperMimic_ws/checkpoint_test/motion-10frames-round-084000/policy_motion.onnx"
+}

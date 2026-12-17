@@ -1,0 +1,44 @@
+{
+  "mode": {
+    "mode_code": 0,
+    "mode": {
+      "form": "0",
+      "name": "ai"
+    },
+    "fsm_code": 0,
+    "fsm": 4,
+    "retried": []
+  },
+  "observations": [
+    {
+      "state_age_ms": 0.163,
+      "standing_cmd_age_ms": 0.617,
+      "command_sources": 1,
+      "enabled_motors": 29
+    },
+    {
+      "state_age_ms": 0.628,
+      "standing_cmd_age_ms": 0.314,
+      "command_sources": 1,
+      "enabled_motors": 29
+    },
+    {
+      "state_age_ms": 0.343,
+      "standing_cmd_age_ms": 0.048,
+      "command_sources": 1,
+      "enabled_motors": 29
+    },
+    {
+      "state_age_ms": 0.452,
+      "standing_cmd_age_ms": 0.158,
+      "command_sources": 1,
+      "enabled_motors": 29
+    },
+    {
+      "state_age_ms": 0.058,
+      "standing_cmd_age_ms": 0.482,
+      "command_sources": 1,
+      "enabled_motors": 29
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -21,8 +21,8 @@
+ LIFT_ALIGN_S = 1.50
+ LIFT_HEIGHT_ALIGN_S = 1.05
+ LIFT_ALIGN_RAMP_S = .32
+-RAMP_TIME = .55
+-APPROACH_REFERENCE_S = 1.10
++RAMP_TIME = .72
++APPROACH_REFERENCE_S = 1.50
+ SLOW_DISTANCE_M = .180
+ FINE_DISTANCE_M = .065
+ REALIGN_DISTANCE_M = .025
+@@ -39,6 +39,7 @@
+ CONTACT_ENTRY_S = .32
+ CONTACT_REALIGN_S = .40
+ FORCE_CONFIRM_TICKS = 2
++PRECONTACT_FORCE_CONFIRM_S = .12
+ FORCE_SPIKE_OVERRIDE_N = 25.0
+ CONTACT_FORCE_RATE_N_S = 8.
+ CONTACT_PUSH_RATE_M_S = .012
+@@ -146,6 +147,7 @@
+         self.press_bias = 0.
+         self.contact_ticks = self.load_ticks = 0
+         self.force_confirm_ticks = 0
++        self.precontact_force_ticks = 0
+         self.loading = False
+         self.contact_face_ready = False
+         self.contact_x = None
+@@ -160,11 +162,11 @@
+         self.approach_torque = np.zeros(len(ARM))
+         self.contact_entry_torque = np.zeros(len(ARM))
+ 
+-    def abort(self, step, reason):
++    def abort(self, step, reason, *, tick=None, force=None):
+         self.trigger_reason = reason
+         self.released = self.cancel_forward_velocity = True
+         self.arm_step_limit = self.original_limit
+-        self.trigger = (None, step + 1, None)
++        self.trigger = (tick, step + 1, force)
+         self.target_force_active = False
+ 
+     def force_trigger_enabled(self, hand_gap_m):
+@@ -204,9 +206,17 @@
+                 self.contact_entry_torque = self.approach_torque.copy()
+                 self.loading = True
+                 self.rate = 0.
+-        elif eligible and not self.contact_face_ready and force is not None and force >= self.threshold:
+-            self.abort(step, "反力达到设定值时指尖已偏离键帽")
+-            return
++        if eligible and force is not None and force >= self.threshold:
++            if not self.loading:
++                self.precontact_force_ticks += 1
++                if self.precontact_force_ticks >= round(PRECONTACT_FORCE_CONFIRM_S / self.dt):
++                    self.abort(step, "指尖接触未确认，反力持续达到设定值", tick=tick, force=force)
++                    return
++            elif not self.contact_face_ready:
++                self.abort(step, "反力达到设定值时指尖已偏离键帽", tick=tick, force=force)
++                return
++        else:
++            self.precontact_force_ticks = 0
+         super().take_sample(step, force, tick, hand_gap_m=hand_gap_m)
+ 
+     def withdrawal_progress(self, step):
+@@ -346,7 +356,8 @@
+         nearby_rate = FINE_RATE + (1. - FINE_RATE) * smoothstep(clearance_scale)
+         # 键面越近、横向与高度合成误差越大，前推比例越小。
+         near = 1. - smoothstep((clearance - REALIGN_DISTANCE_M) / (SLOW_DISTANCE_M - REALIGN_DISTANCE_M))
+-        off_axis = smoothstep((face_error - ALIGN_TOLERANCE) / (REALIGN_ERROR_M - ALIGN_TOLERANCE))
++        off_axis = smoothstep((face_error - LIFT_TRACK_TOLERANCE)
++                              / (START_ALIGN_TOLERANCE - LIFT_TRACK_TOLERANCE))
+         target_rate = float(min(ramp, nearby_rate) * (1. - .74 * near * off_axis))
+         self.rate += float(np.clip(target_rate - self.rate, -self.dt / .16, self.dt / .32))
+         self.cursor = min(self.cursor + self.rate, self.last)

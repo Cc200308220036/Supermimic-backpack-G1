@@ -1,0 +1,96 @@
+{
+  "status": "完成",
+  "frames": 229,
+  "dt_s": 0.02,
+  "anchor_marker_m": [
+    0.4392776908569288,
+    -0.2248478897517319,
+    0.8711580413721207
+  ],
+  "align_frame": 94,
+  "alignment_wait_s": 2.5,
+  "alignment_tolerance_mm": 10.0,
+  "stable_ticks_required": 5,
+  "stable_ticks_at_exit": 5,
+  "entered_push": true,
+  "forward_start_s": 4.36,
+  "align_best_yz_mm": 8.379044285806144,
+  "align_last_xyz_mm": [
+    -80.62401686614484,
+    -7.390086198662632,
+    -6.132095941870475
+  ],
+  "align_last_yz_mm": 9.602914904546862,
+  "align_end_bias_yz_mm": [
+    -36.256003762546975,
+    42.741593539987974
+  ],
+  "prepush_cap_peak_n": 0.0,
+  "whole_cap_peak_n": 26.422629906202225,
+  "push_cap_peak_n": 26.422629906202225,
+  "fingertip_peak_n": 0.0,
+  "hand_peak_n": 26.422629906202225,
+  "whole_pole_peak_n": 0.0,
+  "max_button_travel_mm": 27.385876421835142,
+  "hold_median_yz_mm": 59.97811261481022,
+  "hold_median_xyz_mm": [
+    31.195205138268456,
+    58.86824448257702,
+    11.48192660488534
+  ],
+  "push_min_yz_mm": 11.471936979837198,
+  "virtual_button_triggered": true,
+  "arm_pd": [
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ]
+  ],
+  "physics_warnings": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "release_xyz_error_mm": [
+    -80.62401686614484,
+    -7.390086198662632,
+    -6.132095941870475
+  ],
+  "same_observation_release_target_difference_deg": {
+    "right_shoulder_pitch_joint": -2.9515477437319553,
+    "right_shoulder_roll_joint": -15.350609176856196,
+    "right_shoulder_yaw_joint": -13.14410477644537,
+    "right_elbow_joint": -17.129866095937775,
+    "right_wrist_roll_joint": -2.7984743165515495,
+    "right_wrist_pitch_joint": 4.131980438032901,
+    "right_wrist_yaw_joint": -5.457706633672142
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "latest-1": {
+    "baseline": {
+      "wait_at_frame94_s": 1.0,
+      "tip_yz_at_first_frame94_mm": 69.77505142794382,
+      "clearance_at_push_mm": 114.62513453244227,
+      "button_contact_before_push_n": 0.0,
+      "trigger": [
+        503,
+        113,
+        "接触后未在限定时间或行程内达到反力",
+        8.701017852408345,
+        -0.006201715766996796,
+        [
+          11.862400635922699,
+          7.312719885813529,
+          5.24996082735496
+        ]
+      ],
+      "finger_tick": null,
+      "withdrew": [
+        568,
+        0.11942469114139648
+      ],
+      "ended": true,
+      "maximum_iter_ms": 2.30884399934439,
+      "minimum_align_yz_mm": 8.91717811208164,
+      "cap_peak_n": 12.946340771088941,
+      "fingertip_peak_n": 0.0,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 20.659690729212905,
+      "post_trigger_sink_mm": 50.42244417202024,
+      "post_trigger_cap_peak_n": 12.946340771088941,
+      "post_trigger_fingertip_peak_n": 0.0,
+      "post_trigger_estimated_peak_n": 8.701017852408345,
+      "force_peak_tick": 503,
+      "post_trigger_forward_mm": 0.0
+    },
+    "feedback": {
+      "wait_at_frame94_s": 0.48,
+      "tip_yz_at_first_frame94_mm": 43.30357872795312,
+      "clearance_at_push_mm": 113.61981566525614,
+      "button_contact_before_push_n": 0.0,
+      "trigger": [
+        483,
+        115,
+        "接触后未在限定时间或行程内达到反力",
+        9.362121788502249,
+        0.002159884265189538,
+        [
+          13.370842223927815,
+          8.265643467765148,
+          4.380146992976064
+        ]
+      ],
+      "finger_tick": null,
+      "withdrew": [
+        546,
+        0.11956687567383606
+      ],
+      "ended": true,
+      "maximum_iter_ms": 2.6675379995140247,
+      "minimum_align_yz_mm": 7.010467220438974,
+      "cap_peak_n": 13.204821469336856,
+      "fingertip_peak_n": 0.0,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 20.799168681875045,
+      "post_trigger_sink_mm": 46.46644719174298,
+      "post_trigger_cap_peak_n": 13.204821469336856,
+      "post_trigger_fingertip_peak_n": 0.0,
+      "post_trigger_estimated_peak_n": 9.362121788502249,
+      "force_peak_tick": 483,
+      "post_trigger_forward_mm": 0.0
+    }
+  },
+  "latest-2": {
+    "baseline": {
+      "wait_at_frame94_s": 0.98,
+      "tip_yz_at_first_frame94_mm": 67.83820664946695,
+      "clearance_at_push_mm": 114.58576685066069,
+      "button_contact_before_push_n": 0.0,
+      "trigger": [
+        516,
+        117,
+        "接触后未在限定时间或行程内达到反力",
+        8.756323007627605,
+        -0.02132101443659351,
+        [
+          10.665934094016617,
+          3.587854806169119,
+          5.687368649803015
+        ]
+      ],
+      "finger_tick": null,
+      "withdrew": [
+        577,
+        0.11937619692969181
+      ],
+      "ended": true,
+      "maximum_iter_ms": 2.457866999975522,
+      "minimum_align_yz_mm": 8.859285951848866,
+      "cap_peak_n": 12.668487469431808,
+      "fingertip_peak_n": 0.0,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 20.551708690739336,
+      "post_trigger_sink_mm": 32.60669457536447,
+      "post_trigger_cap_peak_n": 12.668487469431808,
+      "post_trigger_fingertip_peak_n": 0.0,
+      "post_trigger_estimated_peak_n": 8.756323007627605,
+      "force_peak_tick": 516,
+      "post_trigger_forward_mm": 0.0
+    },
+    "feedback": {
+      "wait_at_frame94_s": 0.48,
+      "tip_yz_at_first_frame94_mm": 42.14713516721422,
+      "clearance_at_push_mm": 113.74681002230203,
+      "button_contact_before_push_n": 0.0,
+      "trigger": [
+        494,
+        117,
+        "接触后未在限定时间或行程内达到反力",
+        8.78333634445448,
+        -0.021145535730840992,
+        [
+          10.773897846722447,
+          3.511330797627471,
+          5.689704142750385
+        ]
+      ],
+      "finger_tick": null,
+      "withdrew": [
+        555,
+        0.11860302249661492
+      ],
+      "ended": true,
+      "maximum_iter_ms": 2.548426999055664,
+      "minimum_align_yz_mm": 6.778225606134365,
+      "cap_peak_n": 12.664638398962373,
+      "fingertip_peak_n": 0.0,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 20.557641006421246,
+      "post_trigger_sink_mm": 34.22478699633369,
+      "post_trigger_cap_peak_n": 12.664638398962373,
+      "post_trigger_fingertip_peak_n": 0.0,
+      "post_trigger_estimated_peak_n": 8.78333634445448,
+      "force_peak_tick": 494,
+      "post_trigger_forward_mm": 0.0
+    }
+  },
+  "previous-1": {
+    "baseline": {
+      "wait_at_frame94_s": 2.68,
+      "tip_yz_at_first_frame94_mm": 89.37204169269758,
+      "clearance_at_push_mm": 88.18161342358954,
+      "button_contact_before_push_n": 0.0,
+      "trigger": [
+        601,
+        114,
+        "接触后未在限定时间或行程内达到反力",
+        7.945852459974413,
+        -0.020167517628722875,
+        [
+          16.808897230179866,
+          2.70933092538575,
+          2.8379824230150286
+        ]
+      ],
+      "finger_tick": [
+        300,
+        112
+      ],
+      "withdrew": [
+        665,
+        0.11036216698838702
+      ],
+      "ended": true,
+      "maximum_iter_ms": 4.0300210002897074,
+      "minimum_align_yz_mm": 5.307596093892708,
+      "cap_peak_n": 7.924960289287532,
+      "fingertip_peak_n": 7.3059431371116,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 20.51129001991396,
+      "post_trigger_sink_mm": 31.44799979550117,
+      "post_trigger_cap_peak_n": 7.736956778514774,
+      "post_trigger_fingertip_peak_n": 6.819407895104441,
+      "post_trigger_estimated_peak_n": 7.945852459974413,
+      "force_peak_tick": 601,
+      "post_trigger_forward_mm": 0.0003224348801844634
+    },
+    "feedback": {
+      "wait_at_frame94_s": 1.04,
+      "tip_yz_at_first_frame94_mm": 59.61796731794452,
+      "clearance_at_push_mm": 86.843638586174,
+      "button_contact_before_push_n": 0.0,
+      "trigger": [
+        234,
+        114,
+        "达到反力设定值",
+        10.386452299571781,
+        0.007238265447312486,
+        [
+          17.348463757018706,
+          12.257393622613938,
+          3.6761924861703488
+        ]
+      ],
+      "finger_tick": [
+        210,
+        108
+      ],
+      "withdrew": [
+        298,
+        0.10459795405165051
+      ],
+      "ended": true,
+      "maximum_iter_ms": 5.984236999211134,
+      "minimum_align_yz_mm": 4.286547814342307,
+      "cap_peak_n": 10.642187231580152,
+      "fingertip_peak_n": 9.449673001209245,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 20.999428285490904,
+      "post_trigger_sink_mm": 29.81889826991202,
+      "post_trigger_cap_peak_n": 8.642709151646098,
+      "post_trigger_fingertip_peak_n": 6.944070776372517,
+      "post_trigger_estimated_peak_n": 10.386452299571781,
+      "force_peak_tick": 234,
+      "post_trigger_forward_mm": 0.03603195035239981
+    }
+  }
+}

@@ -13,7 +13,7 @@ from training.p4_config import make_env_cfg
 
 
 class VelocityCommand:
-    """机身坐标指令：前进 0～2 m/s，侧移 ±0.5 m/s，转向 ±1 rad/s。"""
+    """机身坐标指令：前后 -1～2 m/s，侧移 ±0.75 m/s，转向 ±1 rad/s。"""
 
     def __init__(self):
         self.target = np.zeros(3)
@@ -23,7 +23,7 @@ class VelocityCommand:
         value = np.asarray(value, dtype=float)
         if value.shape != (3,) or not np.isfinite(value).all():
             raise ValueError("速度指令应包含三个有限数值")
-        self.target[:] = np.clip(value, [0, -.5, -1], [2, .5, 1])
+        self.target[:] = np.clip(value, [-1, -.75, -1], [2, .75, 1])
         speed = np.linalg.norm(self.target[:2])
         if speed > 2:
             self.target[:2] *= 2 / speed

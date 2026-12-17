@@ -1,8 +1,10 @@
 """用发布的速度模型在原生平地仿真复测连续升降速。"""
 
 import argparse
+import json
 import os
 from pathlib import Path
+import re
 import sys
 
 os.environ.setdefault("MUJOCO_GL", "egl")
@@ -22,6 +24,13 @@ from train import write  # noqa: E402
 
 HEADINGS = (0, 90, 180, 270)
 MIN_SPEED = 0.15
+LINE_FEEDBACK = dict(
+    lateral_gain_per_s=1.1,
+    heading_gain_per_s=1.3,
+    lateral_limit_m_s=0.08,
+    lateral_limit_fraction=0.4,
+    yaw_limit_rad_s=0.20,
+)
 ROUTES = {
     "slow": [
         (1, 0, "站立"),
@@ -48,6 +57,45 @@ ROUTES = {
 }
 
 
+class StraightLineFeedback:
+    def __init__(self, data, min_speed):
+        self.origin = data.qpos[:2].copy()
+        self.yaw = heading(data.qpos[3:7])
+        self.normal = np.array([-np.sin(self.yaw), np.cos(self.yaw)])
+        self.min_speed = min_speed
+
+    def __call__(self, data, goal):
+        speed, lateral, turn = goal
+        if speed <= 0 or lateral != 0 or turn != 0:
+            return goal
+        angle = heading(data.qpos[3:7]) - self.yaw
+        sine, cosine = np.sin(angle), np.cos(angle)
+        error = (data.qpos[:2] - self.origin) @ self.normal
+        side_limit = min(
+            LINE_FEEDBACK["lateral_limit_m_s"],
+            LINE_FEEDBACK["lateral_limit_fraction"] * float(speed),
+        )
+        side = np.clip(
+            -LINE_FEEDBACK["lateral_gain_per_s"] * error, -side_limit, side_limit
+        )
+        yaw_limit = LINE_FEEDBACK["yaw_limit_rad_s"] * min(
+            float(speed) / self.min_speed, 1.0
+        )
+        yaw_rate = np.clip(
+            -LINE_FEEDBACK["heading_gain_per_s"] * np.arctan2(sine, cosine),
+            -yaw_limit,
+            yaw_limit,
+        )
+        return np.array(
+            [
+                speed * cosine + side * sine,
+                np.clip(side * cosine - speed * sine, -side_limit, side_limit),
+                yaw_rate,
+            ],
+            dtype=goal.dtype,
+        )
+
+
 def schedule(segments):
     speed, phase = [], []
     initial = 0.0
@@ -61,13 +109,25 @@ def schedule(segments):
     ), np.array(phase)
 
 
-def measure(geo, result, names, poses, commands, phase, min_speed=MIN_SPEED):
+def measure(
+    geo,
+    result,
+    names,
+    poses,
+    commands,
+    phase,
+    min_speed=MIN_SPEED,
+    *,
+    check_upper_body=False,
+):
     n = len(poses) - 1
     commands, phase = commands[:n], phase[:n]
-    vx = result["velocity"][:, 0]
+    vx = result.get("along_line_speed", result["velocity"][:, 0])
     avg = uniform_filter1d(vx, FPS // 2, mode="nearest")
     support = result["force"] > 10
-    feet, hands, sole, tilt, gaps = geo.inspect(poses, True)
+    feet, hands, sole, tilt, gaps = geo.inspect(
+        poses, True, check_upper_body=check_upper_body
+    )
     yaw = np.degrees(np.unwrap(heading(poses[:, 3:7]))) - np.degrees(
         heading(poses[0, 3:7])
     )
@@ -110,6 +170,7 @@ def measure(geo, result, names, poses, commands, phase, min_speed=MIN_SPEED):
     return dict(
         completed=not result["fell"],
         completed_s=n * DT,
+        forward_progress_m=float((poses[-1, :2] - poses[0, :2]) @ along),
         ramp_speed_mae_m_s=float(abs(avg[ramp] - commands[ramp, 0]).mean())
         if ramp.any()
         else None,
@@ -136,7 +197,11 @@ def measure(geo, result, names, poses, commands, phase, min_speed=MIN_SPEED):
         swing_height_p90_mm=[
             float(1000 * np.percentile(s, 90)) if len(s) else None for s in swing
         ],
-        hand_to_leg_min_mm=(1000 * gaps.min(0)).tolist(),
+        **{
+            ("hand_to_body_min_mm" if check_upper_body else "hand_to_leg_min_mm"): (
+                1000 * gaps.min(0)
+            ).tolist()
+        },
         arm_opposite_correlation=correlation(feet[1:], hands[1:], poses[1:], move)
         if move.sum() >= FPS
         else None,
@@ -150,7 +215,17 @@ def measure(geo, result, names, poses, commands, phase, min_speed=MIN_SPEED):
     )
 
 
-def run(checkpoint, label, output_root=RUN / "evaluation", min_speed=MIN_SPEED):
+def run(
+    checkpoint,
+    label,
+    output_root=RUN / "evaluation",
+    min_speed=MIN_SPEED,
+    *,
+    line_feedback=False,
+    along_line_speed=False,
+    routes=ROUTES,
+    check_upper_body=False,
+):
     model, controller, feet = gait.scene()
     names = controller.layout["joint_names"]
     geometry = Geometry(names)
@@ -170,12 +245,18 @@ def run(checkpoint, label, output_root=RUN / "evaluation", min_speed=MIN_SPEED):
         label=label,
         min_target_m_s=min_speed,
         max_target_m_s=0.50,
+        speed_frame="start_heading" if along_line_speed else "body_heading",
+        line_feedback=LINE_FEEDBACK if line_feedback else None,
         cases=[],
     )
-    for route, segments in ROUTES.items():
+    for route, segments in routes.items():
         goal, phase = schedule(
             [
-                (duration, min_speed if speed == MIN_SPEED else speed, name)
+                (
+                    duration,
+                    min_speed if routes is ROUTES and speed == MIN_SPEED else speed,
+                    name,
+                )
                 for duration, speed, name in segments
             ]
         )
@@ -186,9 +267,26 @@ def run(checkpoint, label, output_root=RUN / "evaluation", min_speed=MIN_SPEED):
             orientation = Rotation.from_quat(start.qpos[3:7], scalar_first=True)
             start.qpos[3:7] = (turn * orientation).as_quat(scalar_first=True)
             mujoco.mj_forward(model, start)
-            result = gait.run(model, controller, feet, start, network, goal)
+            feedback = StraightLineFeedback(start, min_speed) if line_feedback else None
+            result = gait.run(
+                model, controller, feet, start, network, goal, command_filter=feedback
+            )
             poses = result["qpos"][:, mapping]
-            metrics = measure(geometry, result, names, poses, goal, phase, min_speed)
+            if along_line_speed:
+                yaw = heading(poses[1:, 3:7]) - heading(poses[0, 3:7])
+                vx, vy = result["velocity"][:, :2].T
+                result["along_line_speed"] = vx * np.cos(yaw) - vy * np.sin(yaw)
+                result.setdefault("applied_commands", goal[: len(vx)])
+            metrics = measure(
+                geometry,
+                result,
+                names,
+                poses,
+                goal,
+                phase,
+                min_speed,
+                check_upper_body=check_upper_body,
+            )
             report["cases"].append(dict(case=route, heading_deg=direction, **metrics))
             np.savez_compressed(
                 output / f"{route}-{direction}.npz",
@@ -213,7 +311,46 @@ if __name__ == "__main__":
     parser.add_argument("label")
     parser.add_argument("--output", type=Path, default=RUN / "evaluation")
     parser.add_argument("--min-speed", type=float, default=MIN_SPEED)
+    parser.add_argument(
+        "--routes", type=Path, help="额外的评测路线表 JSON，速度按表中原值执行"
+    )
+    parser.add_argument(
+        "--check-upper-body",
+        action="store_true",
+        help="同时检查髋腿、躯干、背包和另一只手",
+    )
+    parser.add_argument(
+        "--compare-line-feedback",
+        action="store_true",
+        help="同一权重分别评测反馈关闭和开启",
+    )
     args = parser.parse_args()
     if not 0 < args.min_speed < 0.50:
         parser.error("最低行走速度须在 0 和 0.50 米/秒之间")
-    run(args.checkpoint, args.label, args.output, args.min_speed)
+    options = dict(check_upper_body=args.check_upper_body)
+    if args.routes is not None:
+        routes = json.loads(args.routes.read_text())
+        if not routes or any(
+            not re.fullmatch(r"[a-zA-Z0-9_-]+", name)
+            or not segments
+            or any(
+                duration < DT or not 0 <= speed <= 0.50
+                for duration, speed, _ in segments
+            )
+            for name, segments in routes.items()
+        ):
+            parser.error("路线需要有效名称、时长和 0～0.50 米/秒的速度")
+        options["routes"] = routes
+    if args.compare_line_feedback:
+        for enabled, suffix in ((False, "off"), (True, "on")):
+            run(
+                args.checkpoint,
+                f"{args.label}-{suffix}",
+                args.output,
+                args.min_speed,
+                line_feedback=enabled,
+                along_line_speed=True,
+                **options,
+            )
+    else:
+        run(args.checkpoint, args.label, args.output, args.min_speed, **options)

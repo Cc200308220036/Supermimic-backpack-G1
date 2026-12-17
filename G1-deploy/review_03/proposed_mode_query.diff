@@ -1,0 +1,104 @@
+--- a/G1_work/standing_handover_fixed/robot_runtime.py
++++ b/G1_work/standing_handover_fixed/robot_runtime.py
+@@ -36,7 +36,7 @@
+     status_is_locked,
+ )
+ from .standing_sequence import FIXED_STAND_VERIFIED, RESTORE_STANCE_NS, StandingSequence
+-from .vendor_standing import restore_vendor_control
++from .vendor_standing import VENDOR_MODE, restore_vendor_control
+ 
+ 
+ SHADOW_SECONDS = 12.0
+@@ -180,10 +180,15 @@
+     return False
+ 
+ 
+-def shadow(observer, package, folder, *, query=None, cancel_on_stop=False):
+-    before = query.read() if query is not None else None
+-    if before is not None and before["fsm_code"] == 0 and before["fsm"] != 4:
+-        raise RuntimeError(f"官方锁定站立状态查询返回 {before}")
++def require_official_lock(query):
++    status = query.read()
++    if not status_is_locked(status) or status["mode"].get("name") != VENDOR_MODE:
++        raise RuntimeError(f"官方锁定站立状态查询返回 {status}")
++    return status
++
++
++def shadow(observer, package, folder, *, query, cancel_on_stop=False):
++    before = require_official_lock(query)
+     source_state, command, writers = observer.latest()
+     original, state, base = package.validate_takeover_start(
+         source_state, command, writers
+@@ -255,7 +260,7 @@
+                 step += 1
+             deadline = max(deadline + period, sample_time + period // 2)
+         gap_max_ns, gaps = observer.gap_measurement()
+-        after = query.read() if query is not None else None
++        after = require_official_lock(query)
+         line(events, event="shadow_finished", mode=after, samples=len(records))
+ 
+     if not records:
+@@ -281,8 +286,7 @@
+     )
+     deadline_misses = int(np.count_nonzero(cycle >= period))
+     ready = (
+-        (query is None or (status_is_locked(before) and status_is_locked(after)))
+-        and first_delta == 0.0
++        first_delta == 0.0
+         and not errors
+         and gap_max_ms < MAX_AGE_NS / 1e6
+         and deadline_misses == 0
+@@ -394,12 +398,14 @@
+ 
+ 
+ def send_first_frame(
+-    observer, switcher, writer, package, log, *, original, commands, base, phase
++    observer, switcher, writer, package, log, *, original, commands, base, phase, query
+ ):
+     official_publisher = original.handle
+     stage = "pre_release_check"
+     snapshot = observer.latest()
+     try:
++        require_official_lock(query)
++        snapshot = observer.latest()
+         live_state, live_command, live_publishers = snapshot
+         live_values, _, _ = package.validate_takeover_start(
+             live_state, live_command, live_publishers
+@@ -514,7 +520,7 @@
+         raise
+ 
+ 
+-def drive(observer, switcher, package, folder):
++def drive(observer, switcher, package, folder, *, query):
+     wait_for_remote_start(observer, folder)
+     snapshot = observer.latest()
+     _, original, _ = snapshot
+@@ -667,7 +673,7 @@
+         cleanup.callback(stop_publishing, writer, log)
+         first_ns, last_official_ns = send_first_frame(
+             observer, switcher, writer, package, log,
+-            original=original, commands=commands, base=base, phase=sequence.phase,
++            original=original, commands=commands, base=base, phase=sequence.phase, query=query,
+         )
+         planned = (first_ns, commands, 0)
+         worker = Thread(target=infer_loop, daemon=True)
+@@ -766,16 +772,17 @@
+             return
+         package = StandingPackage(args.bundle)
+         package.load_model()
++        query = ModeQuery()
+         if not shadow(
+             observer,
+             package,
+             folder,
+-            query=None if args.send else ModeQuery(),
++            query=query,
+             cancel_on_stop=args.send,
+         ):
+             raise SystemExit("只读验证发现通信或推理超时，详情见本次运行记录")
+         if args.send:
+-            drive(observer, motion_switcher(), package, folder)
++            drive(observer, motion_switcher(), package, folder, query=query)
+     except RemoteStopped:
+         with (folder / "events.jsonl").open("a") as events:
+             line(events, event="remote_stop", received_ns=observer.remote()[2])

@@ -1,0 +1,15 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -259,8 +259,10 @@
+             self.previous_contact_x = tip[0]
+             self.load_force = min(self.threshold, self.load_force + CONTACT_FORCE_RATE_N_S * self.dt)
+             deficit = self.load_force - self.filtered_force
+-            advance_rate = min(.003 + .004 * deficit, CONTACT_PUSH_RATE_M_S) if deficit > 0. else 0.
+-            self.contact_advance = min(CONTACT_TARGET_TRAVEL_M, self.contact_advance + advance_rate * self.dt)
++            # 接触确认后沿键面法向匀速补进，到目标反力时立即撤离。
++            self.contact_advance = min(
++                CONTACT_TARGET_TRAVEL_M, self.contact_advance + CONTACT_PUSH_RATE_M_S * self.dt,
++            )
+             self.force_trim = float(np.clip(self.force_trim + 6. * deficit * self.dt, 0., 8.))
+             return "接触后低速补进，逐步加力"
+ 

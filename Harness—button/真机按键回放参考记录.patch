@@ -1,0 +1,65 @@
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -429,7 +429,7 @@
+             self.armed_aim = dict(aim)
+             self.last_aim = dict(aim)
+             self.play_confirm.reset()
+-            self._live_events.put(("armed", self.action_number + 1, dict(aim)))
++            self._live_events.put(("armed", self.action_number + 1, dict(aim), joints_arr, self.clip.aligned))
+             changed = True
+         self._refresh_live_snapshot(can_arm=can_arm, force=changed)
+ 
+--- a/motion/G1_work/button_deployment/live_planner.py
++++ b/motion/G1_work/button_deployment/live_planner.py
+@@ -1,6 +1,6 @@
+ """R1+Y 独立站稳后的在线锚定与独立子进程坐标规划。"""
+ 
+-from contextlib import contextmanager
++from contextlib import contextmanager, suppress
+ import io
+ import json
+ from multiprocessing import get_context
+@@ -646,6 +646,31 @@
+         except OSError:
+             pass
+ 
++    def _save_tracking_reference(self, action_number, aim, joints, rotations):
++        if self.log_path is None:
++            return None
++        name = f"reference-{action_number:03d}-{monotonic_ns()}.npz"
++        path = self.log_path.with_name(name)
++        temporary = path.with_suffix(".tmp")
++        q = joints[:, :len(a483.NAMES)].copy()
++        press = aim.get("_press_profile")
++        if press is not None:
++            arm = [i for i, name in enumerate(a483.NAMES)
++                   if name.startswith(("right_shoulder", "right_elbow", "right_wrist"))]
++            q[:, arm] += press["blend"][:, None] * (press["position"] - q[:, arm])
++        try:
++            with temporary.open("wb") as handle:
++                np.savez(handle, joint_names=a483.NAMES, joint_position_rad=q,
++                         pelvis_rotation=rotations, target_xyz=aim["foot_relative_target_m"],
++                         anchor_yaw_deg=aim["anchor_yaw_deg"])
++            temporary.replace(path)
++        except OSError as error:
++            self._emit(f"第 {action_number} 次按键的回放参考保存失败：{error}")
++            with suppress(OSError):
++                temporary.unlink(missing_ok=True)
++            return None
++        return name
++
+     def _drain_trial_events(self):
+         events = self.trial.drain_live_events()
+         for event in events:
+@@ -690,8 +715,9 @@
+                 else:
+                     self._show_prompt()
+             elif kind == "armed":
+-                _, next_num, aim = event
+-                self._record(event="armed", action_number=next_num, aim=aim)
++                _, next_num, aim, joints, rotations = event
++                reference_file = self._save_tracking_reference(next_num, aim, joints, rotations)
++                self._record(event="armed", action_number=next_num, aim=aim, reference_file=reference_file)
+                 tx, ty, tz = aim["anchor_target_m"]
+                 fx, fy, fz = aim["foot_relative_target_m"]
+                 rx, ry, rz = aim["target_m"]

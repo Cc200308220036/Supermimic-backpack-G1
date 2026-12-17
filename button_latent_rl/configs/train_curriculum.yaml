@@ -1,0 +1,33 @@
+seed: 42
+short_envs: 64
+short_iterations: 12
+steps: 32
+init_noise_std: 0.20
+timed_arm_support: true
+contact_noise_max_std: 0.45
+stage3_noise_max_std: 0.25
+ppo:
+  num_learning_epochs: 5
+  num_mini_batches: 4
+  clip_param: 0.2
+  entropy_coef: 0.005
+  learning_rate: 0.0003
+  schedule: adaptive
+  desired_kl: 0.01
+  gamma: 0.99
+  lam: 0.95
+# 初始水平骨盆系中的 x、y、z（米），最后一项为偏角（度）。
+target_ranges:
+  - [[0.35, 0.50], [-0.22, 0.10], [-0.05, 0.48], [0, 0]]
+  - [[0.30, 0.55], [-0.30, 0.20], [-0.22, 0.58], [-8, 8]]
+  - [[0.28, 0.58], [-0.35, 0.25], [-0.38, 0.62], [-12, 12]]
+course_envs: 2048
+course_iterations: 3000
+promotion_window: 200
+save_every: 50
+standing_frames:
+  - 231018/high_button_push_001__A480.npz
+  - 231018/high_button_push_001__A482.npz
+  - 231018/high_button_push_001__A483.npz
+  - 231019/mid_button_push_002__A484.npz
+  - 231018/mid_button_under_push_001__A480.npz

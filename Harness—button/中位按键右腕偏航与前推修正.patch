@@ -1,0 +1,86 @@
+--- a/motion/G1_work/button_deployment/press_kinematics.py
++++ b/motion/G1_work/button_deployment/press_kinematics.py
+@@ -16,9 +16,11 @@
+ def make_waypoints(marker, starting_path, entry):
+     center = entry.press_frame - 1
+     first, last = center - entry.hold_frames, center + entry.hold_frames
+-    align, withdraw = first - entry.clearance_hold, last + entry.clearance_hold
++    # 同一段水平行程在推进和撤回时使用相同的时间。
++    horizontal_frames = 2 * entry.clearance_hold
++    align, withdraw = first - horizontal_frames, last + horizontal_frames
+     travel = entry.ramp_frames + entry.clearance_hold
+-    return_reference = align - 2 * entry.clearance_hold - travel
++    return_reference = first - 3 * entry.clearance_hold - travel
+     start = 0
+     finish = min(len(starting_path) - 1, withdraw + travel + 2 * entry.clearance_hold)
+     release = finish - entry.clearance_hold
+@@ -94,7 +96,10 @@
+         start, lifted, *_, finish = span
+         arm = command_arm.copy()
+         # 位移残差以米计。小幅姿态约束保留记录中可达到的肩、肘和腕构型。
+-        pose_weight = 0.003
++        pose_weight = np.full(len(RIGHT_ARM_JOINTS), 0.003)
++        # 同一手端位置可由多组关节角达到，让腕偏航更接近记录中的自然姿态。
++        wrist_yaw = list(RIGHT_ARM_JOINTS).index(a483.NAMES.index("right_wrist_yaw_joint"))
++        pose_weight[wrist_yaw] = 0.0035
+         continuity_weight = 0.002
+         identity = np.eye(len(RIGHT_ARM_JOINTS))
+         for i in range(start + 1, finish):
+--- a/motion/G1_work/standing_handover_fixed/press_profile.py
++++ b/motion/G1_work/standing_handover_fixed/press_profile.py
+@@ -51,7 +51,7 @@
+                  + np.abs(data.geom_xmat[arm, 2]) * model.geom_size[arm, 1]).max()
+         return tip, float(front - center[0])
+ 
+-    def contact_correction(self, q, base, height, press_fraction):
++    def contact_correction(self, q, base, height, press_fraction, *, lateral_target=None):
+         import mujoco
+ 
+         tip, _ = self.measure(q, base)
+@@ -62,9 +62,15 @@
+         # 键帽下方有杆，接触时在键面内的高度容差中向上预留一半。
+         error = np.clip(height + .5 * MAX_ERROR_M * press_fraction - tip[2], -MAX_ERROR_M, MAX_ERROR_M)
+         # 规划记录的是手部胶囊轴端。接近键帽时，逐渐换算到轴端前方的实际接触表面。
+-        forward = -press_fraction * self.model.geom_size[self.hand, 0]
++        contact_offset = self.model.geom_size[self.hand, 0]
++        lateral_error = 0.0
++        if lateral_target is not None:
++            lateral_error = np.clip(lateral_target - tip[1], -MAX_ERROR_M, MAX_ERROR_M)
++            # 直接抬手动作在接触时沿法向留半个位置容差，吸收手端的动态压入量。
++            contact_offset += .5 * MAX_ERROR_M
++        forward = -press_fraction * contact_offset
+         normal = arm_jacobian @ arm_jacobian.T + .0004 * np.eye(3)
+-        return arm_jacobian.T @ np.linalg.solve(normal, [forward, 0., 2.0 * error])
++        return arm_jacobian.T @ np.linalg.solve(normal, [forward, 2.0 * lateral_error, 2.0 * error])
+ 
+ 
+ class PressProfile:
+@@ -160,7 +166,10 @@
+                 fade = min(1., approach, (back - step) / (back - withdrawn))
+                 ramp = pressed - aligned
+                 fraction = np.clip(min((step - aligned) / ramp, (withdrawn - step) / ramp), 0., 1.)
+-                offset = self.geometry.contact_correction(q, self.from_world @ base, self.target[2], fraction)
++                offset = self.geometry.contact_correction(
++                    q, self.from_world @ base, self.target[2], fraction,
++                    lateral_target=self.target[1] if self.lift_height is not None else None,
++                )
+                 target += fade * offset
+             # 同时约束位置环和前馈计算收到的请求，给实测速率留出跟随余量。
+             previous = motor.previous[arm]
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -717,6 +717,14 @@
+                     arm_gains = gains[PRESS_ARM_JOINTS]
+                     gains[PRESS_ARM_JOINTS] = arm_gains + weight * (PRESS_ARM_GAINS - arm_gains)
+                     self._play_press.apply(self.step, raw, q, dq, base, gains, motor)
++                    course = self._play_press.course
++                    if course is not None and course[1] < self.step <= course[2]:
++                        # 按实际发送的位置增量计算肩俯仰速度，经原力矩限幅与重力补偿一起下发。
++                        joint = RIGHT_SHOULDER_PITCH
++                        travel = np.clip(raw[joint] - motor.previous[joint],
++                                         -self._play_press.arm_step_limit, self._play_press.arm_step_limit)
++                        support_torque = np.broadcast_to(support_torque, q.shape).copy()
++                        support_torque[joint] += gains[joint, 1] * travel / self.package.dt
+             elif self.end_hold_ns is not None:
+                 # 收手后小幅补偿静态偏差，保持模型对姿态变化的响应。
+                 progress = smoothstep((now_ns - self.end_hold_ns) / HOLD_NS)

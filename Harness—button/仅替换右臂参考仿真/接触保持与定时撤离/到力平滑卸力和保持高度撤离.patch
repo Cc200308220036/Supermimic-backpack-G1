@@ -1,0 +1,114 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -140,6 +140,7 @@
+         self.load_force = 0.
+         self.force_trim = 0.
+         self.filtered_force = 0.
++        self.approach_torque = np.zeros(len(ARM))
+ 
+     def abort(self, step, reason):
+         self.trigger_reason = reason
+@@ -421,7 +422,8 @@
+             deficit = self.load_force - self.filtered_force
+             request = self.load_force + .65 * deficit + self.force_trim - 60. * self.contact_velocity_x
+             effort += geo.jacobian[0, geo.arm_dofs] * np.clip(request, 0., 23.)
+-            support[ARM] = np.clip(effort, -5., 5.)
++            self.approach_torque = np.clip(effort, -5., 5.)
++            support[ARM] = self.approach_torque
+             return support
+         if (self.open and not self.realigning and self.cursor >= self.first
+                 and self.clearance <= .018 and np.linalg.norm(self.error[1:]) <= ALIGN_TOLERANCE):
+@@ -430,15 +432,22 @@
+             deficit = self.press_x - (self.target[0] + self.error[0])
+             axial = contact_progress * np.clip(420. * deficit, 0., 6.)
+             effort += geo.jacobian[0, geo.arm_dofs] * axial
+-        support[ARM] = np.clip(effort, -2.0, 2.0)
++        self.approach_torque = np.clip(effort, -2.0, 2.0)
++        support[ARM] = self.approach_torque
+         return support
+ 
++    def arm_target(self, step, raw, q, base, previous):
++        target = super().arm_target(step, raw, q, base, previous)
++        if self.retreat is not None and step <= self.withdraw:
++            return previous + self.retreat.unload_blend * (target - previous)
++        return target
++
+     def shape_right_arm(self, step, raw, previous, now_ns, support, *, q=None, base=None, arm_request=None):
+         support, velocity = super().shape_right_arm(
+             step, raw, previous, now_ns, support, q=q, base=base, arm_request=arm_request,
+         )
+         if self.retreat is not None and q is not None and step <= self.withdraw:
+-            support[ARM] += self.retreat.motor_support(step, raw, q, base)
++            support[ARM] = self.retreat.motor_support(step, raw, q, base, support[ARM])
+         return support, velocity
+ 
+     def result_for_log(self):
+--- a/motion/G1_work/button_deployment/reference_retreat.py
++++ b/motion/G1_work/button_deployment/reference_retreat.py
+@@ -10,6 +10,7 @@
+ 
+ HANDOVER_S = .32
+ WITHDRAWAL_S = 1.70
++UNLOAD_S = .16
+ 
+ 
+ def blend_preview(source, target, progress):
+@@ -43,6 +44,13 @@
+         self.gravity = np.empty(press.geometry.model.nv)
+         self.tip, front = press.geometry.measure(q, press.from_world @ base)
+         self.distance = max(0., APPROACH_CLEARANCE_M + .010 - (press.target[0] - front))
++        self.last_tip_yz = self.tip[1:].copy()
++        self.tip_velocity_yz = np.zeros(2)
++        self.pressing_torque = press.approach_torque.copy()
++
++    @property
++    def unload_blend(self):
++        return smoothstep(self.press.withdrawal_tick * self.press.dt / UNLOAD_S)
+ 
+     def goal(self, _frames, base):
+         clip = self.clip
+@@ -78,20 +86,24 @@
+         joints[:, velocity_offset + self.other] = rate[:, None] * self.travel
+         return joints, self.rotations(progress).as_matrix()
+ 
+-    def motor_support(self, step, raw, q, base):
++    def motor_support(self, step, raw, q, base, support):
+         press = self.press
+         geo = press.geometry
+         base = press.from_world @ base
+         tip, _ = geo.measure(q, base)
++        velocity_yz = (tip[1:] - self.last_tip_yz) / press.dt
++        self.tip_velocity_yz = .65 * self.tip_velocity_yz + .35 * velocity_yz
++        self.last_tip_yz = tip[1:].copy()
+         commanded = q.copy()
+         commanded[ARM] = raw[ARM]
+         predicted_tip, _ = geo.measure(commanded, base)
+         goal_x = self.tip[0] - self.distance * press.withdrawal_progress(step)
+         if step >= self.last and press.clearance < APPROACH_CLEARANCE_M:
+             goal_x = min(goal_x, tip[0] - (APPROACH_CLEARANCE_M + .010 - press.clearance))
+-        # 撤销剩余的前推量，保留手臂承重所需的角度，并按实测高度补偿下沉。
++        # 沿键面法向退开时保持进点的横向位置与高度，并抑制下沉速度。
++        hold_yz = self.tip[1:] - tip[1:] - .085 * self.tip_velocity_yz
+         correction = np.r_[np.clip(goal_x - predicted_tip[0], -.100, 0.),
+-                           np.clip(self.tip[1:] - tip[1:], -.070, .070)]
++                           np.clip(hold_yz, -.070, .070)]
+         mujoco.mj_comPos(geo.model, geo.data)
+         mujoco.mj_jacSite(geo.model, geo.data, geo.jacobian, None, geo.tcp)
+         jacobian = geo.jacobian[:, geo.arm_dofs]
+@@ -99,6 +111,9 @@
+             jacobian @ jacobian.T + .025**2 * np.eye(3), correction,
+         )
+         correction_nm = press.motor.kp[ARM] * np.clip(displacement, -.20, .20)
++        # 撤离期间给高度误差单独补力，退到净距后交回落臂参考。
++        height_force = np.clip(180. * hold_yz[1], -6., 6.)
++        correction_nm += jacobian[2] * height_force
+         if press.return_gravity is None:
+             geo.measure(q, base)
+             mujoco.mj_comPos(geo.model, geo.data)
+@@ -108,4 +123,5 @@
+             correction_nm += ramp * tail * np.clip(
+                 .5 * self.gravity[geo.arm_dofs], -3.0, 3.0,
+             )
+-        return correction_nm
++        # 到力当拍开始卸力，从上拍按压力矩平滑接到撤离力矩。
++        return self.pressing_torque + self.unload_blend * (support + correction_nm - self.pressing_torque)

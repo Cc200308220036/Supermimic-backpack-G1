@@ -1,0 +1,8 @@
+{
+  "enable": "F1",
+  "takeover": "Y",
+  "stand": "X",
+  "high": "A",
+  "pause": "B",
+  "exit": "SELECT"
+}

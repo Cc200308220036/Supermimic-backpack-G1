@@ -1,0 +1,95 @@
+{
+  "case": "wall",
+  "fixture": "wall",
+  "target_xy_pelvis_m": [
+    0.486,
+    -0.035
+  ],
+  "target_z_ground_m": 0.795,
+  "target_xyz_anchor_m": [
+    0.486,
+    -0.035,
+    0.0093
+  ],
+  "anchor_pelvis_height_m": 0.7857,
+  "stop_force_n": 10.0,
+  "arm_load_enabled": true,
+  "status": "completed",
+  "stood_cleanly": true,
+  "stepped": false,
+  "retreat_max_abs_dz_mm": 11.13,
+  "return_reason": "持续遇阻且指尖接触未确认",
+  "reached_force_setpoint": false,
+  "two_samples_confirmed": false,
+  "release_cap_force_n": 0.0,
+  "trigger_frame": 125,
+  "trigger_force_est_n": 4.21,
+  "true_cap_force_peak_n": 0.0,
+  "true_wall_force_peak_n": 12.07,
+  "est_force_peak_n": 7.85,
+  "cap_travel_mm": 0.0,
+  "cap_pressed": false,
+  "palm_down_min": 0.944,
+  "finger_forward_min": 0.908,
+  "stroke_duration_ms": 0.0,
+  "contact_hold_ms": 0.0,
+  "tare_n": 1.516,
+  "cap_contacts": [],
+  "first_contact_tick": {},
+  "self_contacts": {
+    "robot/left_hip_collision + robot/left_wrist_collision": [
+      0,
+      587,
+      0.165
+    ],
+    "robot/right_hip_collision + robot/right_wrist_collision": [
+      0,
+      587,
+      1.743
+    ],
+    "robot/right_hand_collision + robot/right_hip_collision": [
+      2,
+      45,
+      0.301
+    ],
+    "robot/left_hand_collision + robot/left_hip_collision": [
+      428,
+      496,
+      0.058
+    ]
+  },
+  "collision_samples": 1141,
+  "touched_parts": [
+    "test_wall"
+  ],
+  "entry_align_yz_err_mm": 69.27,
+  "push_median_yz_err_mm": 5.46,
+  "push_max_yz_err_mm": 27.46,
+  "contact_yz_err_mm": 4.14,
+  "contact_y_mm": 1.24,
+  "contact_z_mm": 3.95,
+  "align_wait_s": 0.5,
+  "realign_pause_s": 0.0,
+  "push_duration_s": 3.68,
+  "peak_pelvis_tilt_deg": 6.48,
+  "end_pelvis_tilt_deg": 3.72,
+  "peak_torso_tilt_deg": 8.16,
+  "end_torso_tilt_deg": 6.36,
+  "max_foot_slip_mm": 24.09,
+  "max_foot_sep_change_mm": 26.34,
+  "max_foot_lift_mm": 3.29,
+  "min_pelvis_z_m": 0.7814,
+  "peak_arm_torque_nm": 4.92,
+  "arm_torque_rate_rms_nm_s": 3.87,
+  "max_motor_ff_nm": [
+    0.88,
+    0.57,
+    0.25,
+    0.4,
+    0.19,
+    0.21,
+    0.4
+  ],
+  "wall_time_s": 2.83,
+  "passed": true
+}

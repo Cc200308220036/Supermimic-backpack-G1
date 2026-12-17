@@ -1,0 +1,17 @@
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -717,6 +717,14 @@
+                     arm_gains = gains[PRESS_ARM_JOINTS]
+                     gains[PRESS_ARM_JOINTS] = arm_gains + weight * (PRESS_ARM_GAINS - arm_gains)
+                     self._play_press.apply(self.step, raw, q, dq, base, gains, motor)
++                    course = self._play_press.course
++                    if course is not None and course[1] < self.step <= course[2]:
++                        # 按实际发送的位置增量计算肩俯仰速度，经原力矩限幅与重力补偿一起下发。
++                        joint = RIGHT_SHOULDER_PITCH
++                        travel = np.clip(raw[joint] - motor.previous[joint],
++                                         -self._play_press.arm_step_limit, self._play_press.arm_step_limit)
++                        support_torque = np.broadcast_to(support_torque, q.shape).copy()
++                        support_torque[joint] += gains[joint, 1] * travel / self.package.dt
+             elif self.end_hold_ns is not None:
+                 # 收手后小幅补偿静态偏差，保持模型对姿态变化的响应。
+                 progress = smoothstep((now_ns - self.end_hold_ns) / HOLD_NS)

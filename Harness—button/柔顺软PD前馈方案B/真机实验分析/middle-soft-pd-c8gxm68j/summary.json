@@ -1,0 +1,64 @@
+{
+  "run_dir": "/home/jeir/chenyiwei/Supermimic_ws/Harness-button-soft-pd/runs/middle-soft-pd-c8gxm68j",
+  "scheme": "scheme_b_soft_pd_feedforward",
+  "reference": "mid_button_push_002__A484",
+  "execute": true,
+  "realtime_preflight": false,
+  "stop_force_n": 15.0,
+  "wait_timeout_s": 2.0,
+  "motion_replay": {
+    "frames": 229,
+    "left_right_pd_strict_match": true,
+    "right_arm_kp": [
+      14.251,
+      14.251,
+      14.251,
+      14.251,
+      14.251,
+      16.778,
+      16.778
+    ],
+    "right_arm_kd": [
+      0.907,
+      0.907,
+      0.907,
+      0.907,
+      0.907,
+      1.068,
+      1.068
+    ],
+    "max_abs_gravity_ff_nm": [
+      3.345,
+      1.736,
+      0.825,
+      1.124,
+      0.158,
+      0.173,
+      0.156
+    ],
+    "max_abs_scheme_b_ff_nm": [
+      2.934,
+      3.705,
+      2.477,
+      3.965,
+      0.51,
+      0.835,
+      0.658
+    ],
+    "max_abs_motor_ff_nm": [
+      2.934,
+      3.705,
+      2.477,
+      3.965,
+      0.51,
+      5.0,
+      2.961
+    ],
+    "command_compute_ms_p99_max": [
+      3.091,
+      3.379
+    ]
+  },
+  "error": "'NoneType' object is not subscriptable",
+  "robot_preflight_ready": true
+}

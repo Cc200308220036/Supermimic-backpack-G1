@@ -1,0 +1,10 @@
+joint_speed_margin: 3.5
+gyro_margin: 1.2
+torque_fraction: 0.75
+joint_position_margin: 0.05
+tilt_margin_deg: 7.0
+low_tilt_margin_deg: 8.0
+foot_displacement_m: 0.12
+wall_impact_n: 40
+fall_height_m: 0.36
+deep_fall_height_m: 0.27

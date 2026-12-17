@@ -132,6 +132,7 @@ class MultiEncoderAE(nn.Module):
     history_length: int,
     *,
     velocity_history_encoder: bool = False,
+    velocity_encoder_hidden_dims: tuple[int, ...] = (256, 256),
   ):
     super().__init__()
     if not task_specs:
@@ -141,6 +142,7 @@ class MultiEncoderAE(nn.Module):
     self.latent_dim = latent_dim
     self.latent_bc_weight = latent_bc_weight
     self.velocity_history_encoder = velocity_history_encoder
+    self.velocity_encoder_hidden_dims = tuple(velocity_encoder_hidden_dims)
     self.task_specs = task_specs
     self._task_names = [ts.name for ts in task_specs]
     # Anchor: the first task. The aux-loss hook regularizes each non-anchor
@@ -156,7 +158,7 @@ class MultiEncoderAE(nn.Module):
       {
         ts.name: build_mlp(
           ts.goal_dim + (history_length * obs_dim if self.encoder_uses_history(ts.name) else 0),
-          (256, 256) if self.encoder_uses_history(ts.name) else hidden_dims,
+          self.velocity_encoder_hidden_dims if self.encoder_uses_history(ts.name) else hidden_dims,
           output_dim=latent_dim,
         )
         for ts in task_specs

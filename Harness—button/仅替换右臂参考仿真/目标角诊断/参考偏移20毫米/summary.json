@@ -1,0 +1,130 @@
+{
+  "reference": "右臂参考.npz",
+  "checkpoint": "motion-10frames-round-084000",
+  "frames": 229,
+  "dt_s": 0.02,
+  "target_m": [
+    0.4392776908569288,
+    -0.2248478897517319,
+    0.8711580413721207
+  ],
+  "arm_gains": [
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ]
+  ],
+  "press_hold_frames": [
+    122,
+    150
+  ],
+  "reach_frame_numbers": [
+    95,
+    122
+  ],
+  "max_abs_reference_nonarm_difference": 0.0,
+  "applied_target_source": "SuperMimic ONNX",
+  "simulation_pressed": true,
+  "button_threshold_mm": 6.0,
+  "threshold_duration_s": 0.04,
+  "max_press_travel_mm": 24.479107323883106,
+  "max_press_frame": 117,
+  "stroke_above_threshold_s": 0.86,
+  "button_contacts": {
+    "robot/right_hand_collision": {
+      "frames": 42,
+      "first_frame": 112,
+      "last_frame": 154,
+      "peak_n": 19.049760826165752
+    },
+    "fingertip_contact": {
+      "frames": 21,
+      "first_frame": 135,
+      "last_frame": 155,
+      "peak_n": 3.921961556692879
+    }
+  },
+  "cap_contact_peak_n": 19.049760826165752,
+  "pole_contact_peak_n": 0.0,
+  "median_press_goal_yz_mm": 28.281421178621244,
+  "median_press_ref_target_yz_measured_pose_mm": 130.9948211115595,
+  "median_press_actual_yz_mm": 33.40020765403818,
+  "median_press_actual_y_mm": 22.4390656030648,
+  "median_press_actual_z_mm": -25.003520911453858,
+  "yz_within_10_count": 0,
+  "closest_3d_error_mm": 33.01677139247385,
+  "closest_3d_frame": 150,
+  "closest_3d_xyz_mm": [
+    6.454106686128669,
+    19.038955865206542,
+    -26.19102631875403
+  ],
+  "closest_x_mm": 20.452058821790743,
+  "closest_x_frame": 117,
+  "mean_abs_arm_angle_error_rad": [
+    0.0867834609736835,
+    0.10654367291998765,
+    0.06525774025070055,
+    0.08137849173835682,
+    0.05096112091269308,
+    0.04153045413981624,
+    0.03450647827122881
+  ],
+  "hold_median_arm_model_minus_reference_deg": [
+    -11.964186696119393,
+    -11.349985069756777,
+    -4.460896799669489,
+    4.1432822519143935,
+    -3.718770034122505,
+    -22.2005640905261,
+    7.924424651982976
+  ],
+  "hold_median_arm_measured_minus_model_deg": [
+    10.066420921304042,
+    15.593151459763906,
+    6.471867162854738,
+    2.5494571248854627,
+    -0.7972581891436797,
+    -3.5922392397470806,
+    -0.15906671295860714
+  ],
+  "peak_arm_motor_torque_nm": 7.029424339825914,
+  "peak_all_motor_torque_nm": 32.56864977537806,
+  "peak_torso_tilt_deg": 10.53640993171572,
+  "end_torso_tilt_deg": 4.928900089778982,
+  "min_pelvis_height_m": 0.7720098350376712,
+  "max_admitted_target_outside_soft_limit_rad": 0.2826577977426439,
+  "physics_warnings": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

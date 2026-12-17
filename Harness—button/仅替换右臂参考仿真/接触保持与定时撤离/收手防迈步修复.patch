@@ -1,0 +1,146 @@
+diff -ruN '--exclude=__pycache__' a/motion/G1_work/button_deployment/reference_push.py b/motion/G1_work/button_deployment/reference_push.py
+--- a/motion/G1_work/button_deployment/reference_push.py	2026-12-15 10:11:02.000000000 +0800
++++ b/motion/G1_work/button_deployment/reference_push.py	2026-12-15 13:49:38.009021205 +0800
+@@ -31,6 +31,8 @@
+ CONTACT_HOLD_S = 3.5
+ CONTACT_FORCE_N = 1.2
+ CONTACT_TICKS = 3
++FORCE_CONFIRM_TICKS = 2
++FORCE_SPIKE_OVERRIDE_N = 25.0
+ CONTACT_FORCE_RATE_N_S = 8.
+ CONTACT_PUSH_RATE_M_S = .012
+ CONTACT_TRAVEL_M = .020
+@@ -38,6 +40,7 @@
+ N = len(NAMES)
+ DQ_ARM = N + ARM
+ WRIST_ROLL_SPEED_RAD_S = 2.2
++LOWERING_RESPONSE_S = .12
+ WRIST_ROLL = NAMES.index("right_wrist_roll_joint")
+ 
+ 
+@@ -101,6 +104,7 @@
+         self.alignment_pose = self._array(data["alignment_pose"], (self.geometry.model.nq,))
+         self.limits = package.soft_limits[ARM]
+         self.retreat = None
++        self.lowering_velocity = None
+         self.motor = motor
+         self.previous_error = None
+         self.error_velocity = np.zeros(2)
+@@ -131,6 +135,7 @@
+         self.pause_ticks = self.press_hold_ticks = 0
+         self.press_bias = 0.
+         self.contact_ticks = self.load_ticks = 0
++        self.force_confirm_ticks = 0
+         self.loading = False
+         self.contact_x = None
+         self.contact_yz = None
+@@ -152,6 +157,15 @@
+     def force_trigger_enabled(self, hand_gap_m):
+         return self.loading
+ 
++    def force_reached(self, force):
++        if not self.target_force_active or force is None:
++            self.force_confirm_ticks = 0
++            return False
++        if force >= max(2.5 * self.threshold, FORCE_SPIKE_OVERRIDE_N):
++            return True
++        self.force_confirm_ticks = self.force_confirm_ticks + 1 if force >= self.threshold else 0
++        return self.force_confirm_ticks >= FORCE_CONFIRM_TICKS or self.filtered_force >= self.threshold
++
+     def take_sample(self, step, force, tick, *, hand_gap_m):
+         if force is not None and np.isfinite(force):
+             self.filtered_force += .24 * (force - self.filtered_force)
+@@ -443,10 +457,29 @@
+         return target
+ 
+     def shape_right_arm(self, step, raw, previous, now_ns, support, *, q=None, base=None, arm_request=None):
++        lowering = self.retreat is not None and step > self.withdraw
++        if lowering:
++            # 从撤离的末速度接入二阶临界阻尼，缓和落臂启动和末段减速。
++            if self.lowering_velocity is None:
++                self.lowering_velocity = self.command_velocity.copy()
++            interval = self.period if self.last_command_ns is None else (now_ns - self.last_command_ns) / 1e9
++            interval = min(max(interval, self.period / 2), self.period)
++            elapsed = interval / LOWERING_RESPONSE_S
++            decay = np.exp(-elapsed)
++            goal = raw[ARM] if arm_request is None else arm_request[0]
++            error = previous[ARM] - goal
++            travel = interval * self.lowering_velocity + elapsed * error
++            requested = goal + decay * (error + travel)
++            self.lowering_velocity = decay * (self.lowering_velocity - travel / LOWERING_RESPONSE_S)
++            raw[ARM] = requested if arm_request is None else np.clip(requested, *arm_request[1:])
++
+         support, velocity = super().shape_right_arm(
+             step, raw, previous, now_ns, support, q=q, base=base, arm_request=arm_request,
+         )
+-        if self.retreat is not None and q is not None and step <= self.withdraw:
++        if lowering:
++            # 以后续位置限幅后的实际指令续接滤波状态。
++            self.lowering_velocity += (raw[ARM] - requested) / interval
++        if self.retreat is not None and q is not None and step <= self.retreat.end:
+             support[ARM] = self.retreat.motor_support(step, raw, q, base, support[ARM])
+         return support, velocity
+ 
+diff -ruN '--exclude=__pycache__' a/motion/G1_work/button_deployment/reference_retreat.py b/motion/G1_work/button_deployment/reference_retreat.py
+--- a/motion/G1_work/button_deployment/reference_retreat.py	2026-12-15 10:11:02.000000000 +0800
++++ b/motion/G1_work/button_deployment/reference_retreat.py	2026-12-15 13:45:44.068706348 +0800
+@@ -47,6 +47,7 @@
+         self.last_tip_yz = self.tip[1:].copy()
+         self.tip_velocity_yz = np.zeros(2)
+         self.pressing_torque = press.approach_torque.copy()
++        self.last_retreat_support = np.zeros_like(self.pressing_torque)
+ 
+     @property
+     def unload_blend(self):
+@@ -87,6 +88,11 @@
+         return joints, self.rotations(progress).as_matrix()
+ 
+     def motor_support(self, step, raw, q, base, support):
++        if step > self.last:
++            # 保留最后一拍的撤离补偿，随落臂参考平滑退出。
++            weight = 1. - smoothstep((step - self.last) / self.handover_frames)
++            return support + weight * self.last_retreat_support
++
+         press = self.press
+         geo = press.geometry
+         base = press.from_world @ base
+@@ -124,4 +130,6 @@
+                 .5 * self.gravity[geo.arm_dofs], -3.0, 3.0,
+             )
+         # 到力当拍开始卸力，从上拍按压力矩平滑接到撤离力矩。
+-        return self.pressing_torque + self.unload_blend * (support + correction_nm - self.pressing_torque)
++        torque = self.pressing_torque + self.unload_blend * (support + correction_nm - self.pressing_torque)
++        self.last_retreat_support = torque - support
++        return torque
+diff -ruN '--exclude=__pycache__' a/motion/G1_work/standing_handover_fixed/press_force.py b/motion/G1_work/standing_handover_fixed/press_force.py
+--- a/motion/G1_work/standing_handover_fixed/press_force.py	2026-12-15 09:52:20.000000000 +0800
++++ b/motion/G1_work/standing_handover_fixed/press_force.py	2026-12-15 13:45:44.060572999 +0800
+@@ -104,6 +104,9 @@
+     def force_trigger_enabled(self, hand_gap_m):
+         return hand_gap_m is not None and hand_gap_m <= MAX_ERROR_M
+ 
++    def force_reached(self, force):
++        return self.target_force_active and force is not None and force >= self.threshold
++
+     def take_sample(self, step, force, tick, *, hand_gap_m):
+         _, align, press, withdraw, _ = self.course
+         hold_end = max(self.force_end, withdraw - (press - align))
+@@ -121,7 +124,7 @@
+         if self.released or step < align or step > hold_end:
+             return
+         lost_feedback = force is None and self.threshold is not None
+-        reached = self.target_force_active and force is not None and force >= self.threshold
++        reached = self.force_reached(force)
+         if self.approach_sample_seen and (lost_feedback or reached):
+             self.trigger_reason = "力矩反馈不足" if lost_feedback else "达到反力设定值"
+             self.released = True
+@@ -173,6 +176,9 @@
+             goal[0] = min(goal[0], tip[0] - (APPROACH_CLEARANCE_M + MAX_ERROR_M - clearance))
+         commanded = q.copy()
+         commanded[arm] = previous
++        commanded_tip, _ = geometry.measure(commanded, anchored_base)
++        # 水平撤离阶段只允许继续后撤，不因身体后摆把右臂反推向前。
++        goal[0] = min(goal[0], commanded_tip[0])
+         return previous + geometry.retreat_correction(commanded, anchored_base, goal, self.release_attitude)
+ 
+     def withdrawal_progress(self, step):

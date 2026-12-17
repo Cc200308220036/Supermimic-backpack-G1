@@ -1,0 +1,610 @@
+--- a/middle_remote.py
++++ b/middle_remote.py
+@@ -4,6 +4,7 @@
+ from contextlib import contextmanager
+ from functools import partial
+ import json
++from math import isfinite
+ from pathlib import Path
+ import sys
+ from tempfile import mkdtemp
+@@ -37,7 +38,19 @@
+     parser.add_argument("--shoulder-roll-feedforward", action="store_true", help="在重力前馈中加入右肩侧摆")
+     parser.add_argument("--full-arm-feedforward", action="store_true",
+                         help="启用右臂七轴重力前馈，右肩俯仰和侧摆按模型值的 100%% 补偿")
++    parser.add_argument("--record-arm-torque", action="store_true", help="放慢前推并记录右臂七轴原始力矩、周期均值及估算反力")
++    parser.add_argument("--stop-force-n", type=float, help="按键坐标系 X 向收手反力，单位牛，同时开启力矩记录")
++    parser.add_argument("--torque-sample-seconds", type=float, help="仅订阅并保存指定秒数的右臂原始反馈")
+     args = parser.parse_args()
++    if args.stop_force_n is not None:
++        if not isfinite(args.stop_force_n) or args.stop_force_n <= 0:
++            parser.error("--stop-force-n 需要有限正数")
++        args.record_arm_torque = True
++    if args.torque_sample_seconds is not None:
++        if args.execute or args.record_arm_torque or not isfinite(args.torque_sample_seconds) or args.torque_sample_seconds <= 0:
++            parser.error("--torque-sample-seconds 用于独立的只读采样，时长应为有限正数")
++    if args.record_arm_torque and not args.recompute_arm:
++        parser.error("动作力矩记录需要 --recompute-arm")
+     if (args.shoulder_roll_feedforward or args.full_arm_feedforward) and not args.gravity_feedforward:
+         parser.error("--shoulder-roll-feedforward 和 --full-arm-feedforward 需要与 --gravity-feedforward 一起使用")
+ 
+@@ -51,12 +64,17 @@
+ 
+     runs = PACKAGE / "runs"
+     runs.mkdir(exist_ok=True)
++    if args.torque_sample_seconds is not None:
++        from standing_handover_fixed.arm_torque_log import capture_only
++        return capture_only(ROBOT_STATE_INTERFACE, args.torque_sample_seconds, runs)
+     run = Path(mkdtemp(prefix="middle-remote-", dir=runs))
+     reference = REFERENCES["middle"]
+     summary = {
+         "run_dir": str(run),
+         "reference": reference,
+         "execute": args.execute,
++        "record_arm_torque": args.record_arm_torque,
++        "stop_force_n": args.stop_force_n,
+         "gravity_feedforward": args.gravity_feedforward,
+         "shoulder_roll_feedforward": args.shoulder_roll_feedforward,
+         "full_arm_feedforward": args.full_arm_feedforward,
+@@ -72,6 +90,8 @@
+             package = a483.A483Package(BUNDLE, LIMITS)
+             trial = a483.A483Trial(package, planner.base_clip(package), repeat=args.execute, live_target=True)
+ 
++            trial.record_arm_torque = args.record_arm_torque
++            trial.stop_force_n = args.stop_force_n
+             stop_event = Event()
+ 
+             @contextmanager
+--- a/motion/G1_work/standing_handover_fixed/observe_robot.py
++++ b/motion/G1_work/standing_handover_fixed/observe_robot.py
+@@ -2,6 +2,8 @@
+ 
+ import argparse
+ import csv
++from collections import deque
++from struct import Struct
+ from dataclasses import dataclass
+ from datetime import datetime
+ import gc
+@@ -23,6 +25,8 @@
+ NAMES = json.loads((HERE / "locked_standing.json").read_text())["joint_names"]
+ COMMAND_FIELDS = ("q", "dq", "kp", "kd", "tau", "mode")
+ STATE_FIELDS = ("q", "dq", "tau_est", "mode")
++ARM_TORQUE_AXES = tuple(i for i, name in enumerate(NAMES) if name.startswith(("right_shoulder_", "right_elbow_", "right_wrist_")))
++ARM_TORQUE_SAMPLE = Struct("<QQI7d")  # 接收时间、发布者、设备计数和七轴估算力矩
+ 
+ 
+ def normalize_dds_handle(handle):
+@@ -37,7 +41,7 @@
+ 
+ 
+ class Observer:
+-    def __init__(self, interface, *, receive_state=True, receive_command=True):
++    def __init__(self, interface, *, receive_state=True, receive_command=True, arm_torque=False):
+         from unitree_sdk2py.core.channel import (
+             ChannelFactoryInitialize,
+             ChannelSubscriber,
+@@ -49,6 +53,7 @@
+         ChannelFactoryInitialize(0, interface)
+         self.lock = Lock()
+         self.last_state = None
++        self.arm_samples = deque(maxlen=96) if arm_torque else None
+         self.remote_buttons = None
+         self.remote_stop_ns = 0
+         self.official_damping_requested = False
+@@ -78,6 +83,9 @@
+                 self.state_gap_max_ns = max(self.state_gap_max_ns, gap)
+                 if gap > 20_000_000:
+                     self.state_gaps.append((reading.received_ns, gap))
++            if self.arm_samples is not None:
++                axes = (message.motor_state[i].tau_est for i in ARM_TORQUE_AXES)
++                self.arm_samples.append(ARM_TORQUE_SAMPLE.pack(reading.received_ns, reading.handle, message.tick, *axes))
+             self.last_state = reading
+             if (
+                 buttons is not None
+@@ -102,6 +110,10 @@
+     def latest(self):
+         with self.lock:
+             return self.last_state, self.last_command, dict(self.commands_by_writer)
++
++    def state_with_arm_samples(self):
++        with self.lock:
++            return self.last_state, b"".join(self.arm_samples)
+ 
+     def remote(self):
+         with self.lock:
+--- a/motion/G1_work/standing_handover_fixed/process_observer.py
++++ b/motion/G1_work/standing_handover_fixed/process_observer.py
+@@ -27,36 +27,36 @@
+     return os.sched_getparam(0).sched_priority
+ 
+ 
+-def pack_state(reading):
++def pack_state(reading, arm_samples=b""):
+     if reading is None:
+         return None
+     message = reading.message
+     return (reading.received_ns, reading.handle, message.mode_machine, message.mode_pr,
+             message.tick, tuple(message.imu_state.quaternion), tuple(message.imu_state.gyroscope),
+-            state_values(message), tuple(motor.mode for motor in message.motor_state[len(NAMES):]))
++            state_values(message), tuple(motor.mode for motor in message.motor_state[len(NAMES):]), arm_samples)
+ 
+ 
+ def unpack_state(snapshot):
+     if snapshot is None:
+         return None
+-    received_ns, handle, mode_machine, mode_pr, tick, quat, gyro, motors, extra_modes = snapshot
++    received_ns, handle, mode_machine, mode_pr, tick, quat, gyro, motors, extra_modes, arm_samples = snapshot
+     motors.setflags(write=False)
+     motor_state = [SimpleNamespace(**dict(zip(STATE_FIELDS, row))) for row in motors]
+     motor_state.extend(SimpleNamespace(mode=mode) for mode in extra_modes)
+     message = SimpleNamespace(mode_machine=mode_machine, mode_pr=mode_pr, tick=tick,
+                               imu_state=SimpleNamespace(quaternion=quat, gyroscope=gyro),
+-                              motor_state=motor_state, decoded_state_values=motors)
++                              motor_state=motor_state, decoded_state_values=motors, arm_torque_packet=arm_samples)
+     return Reading(received_ns, handle, message)
+ 
+ 
+-def receive_feedback(interface, packet, length, generation, gap_reset, lock, stopped, *, cpu_affinity=None):
++def receive_feedback(interface, packet, length, generation, gap_reset, lock, stopped, *, cpu_affinity=None, arm_torque=False):
+     if cpu_affinity is not None:
+         # 在创建接收端前绑核，让数据分发线程继承反馈进程的核范围。
+         os.sched_setaffinity(0, cpu_affinity)
+         if os.sched_getaffinity(0) != cpu_affinity:
+             raise RuntimeError(f"独立反馈进程未获得所需的 CPU {sorted(cpu_affinity)}")
+     prioritize_feedback_threads()
+-    observer = Observer(interface, receive_command=False)
++    observer = Observer(interface, receive_command=False, arm_torque=arm_torque)
+     priority = prioritize_feedback_threads()
+     size = len(packet)
+     view = memoryview(packet).cast("B")
+@@ -67,9 +67,13 @@
+         if reset != gap_reset.value:
+             reset = gap_reset.value
+             observer.reset_gap_measurement()
+-        state, _, _ = observer.latest()
++        if arm_torque:
++            state, samples = observer.state_with_arm_samples()
++        else:
++            state, _, _ = observer.latest()
++            samples = b""
+         if state is not old_state:
+-            state_packet = pack_state(state)
++            state_packet = pack_state(state, samples)
+             old_state = state
+         if state is not None and not checked_after_first_state:
+             priority = prioritize_feedback_threads()
+@@ -89,7 +93,7 @@
+ 
+ 
+ class ProcessObserver:
+-    def __init__(self, interface, *, cpu_affinity=None):
++    def __init__(self, interface, *, cpu_affinity=None, arm_torque=False):
+         if cpu_affinity is not None:
+             missing = cpu_affinity - os.sched_getaffinity(0)
+             if missing:
+@@ -105,7 +109,7 @@
+             target=receive_feedback, name="standing-feedback",
+             args=(interface, self.packet, self.length, self.generation, self.gap_reset,
+                   self.packet_lock, self.stopped),
+-            kwargs={"cpu_affinity": cpu_affinity},
++            kwargs={"cpu_affinity": cpu_affinity, "arm_torque": arm_torque},
+         )
+         self.cache_lock = Lock()
+         self.cached_generation = 0
+--- a/motion/G1_work/standing_handover_fixed/press_profile.py
++++ b/motion/G1_work/standing_handover_fixed/press_profile.py
+@@ -172,6 +172,9 @@
+                 )
+                 target += fade * offset
+             # 同时约束位置环和前馈计算收到的请求，给实测速率留出跟随余量。
++            retract_q = getattr(self, "retract_q", None)
++            if retract_q is not None:
++                target = retract_q
+             previous = motor.previous[arm]
+             target = np.clip(target, previous - self.arm_step_limit, previous + self.arm_step_limit)
+         kp, kd = gains[arm].T
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -91,8 +91,8 @@
+ 
+ 
+ @contextmanager
+-def observe_motion(interface):
+-    with ProcessObserver(interface, cpu_affinity=FEEDBACK_CPUS) as observer:
++def observe_motion(interface, *, arm_torque=False):
++    with ProcessObserver(interface, cpu_affinity=FEEDBACK_CPUS, arm_torque=arm_torque) as observer:
+         # 同名的反馈接收线程在子进程中。这里只选择主进程的组播接收线程。
+         receivers = []
+         for task in Path("/proc/self/task").iterdir():
+@@ -268,6 +268,9 @@
+         self.package = package
+         self.clip = clip
+         self.align_only = align_only
++        self.record_arm_torque = False
++        self.stop_force_n = None
++        self.torque_intervals = None
+         self.live_target = bool(live_target)
+         self.repeat = (repeat and not align_only
+                        and np.allclose(clip.joints[0, :len(NAMES)], clip.joints[-1, :len(NAMES)], atol=1e-6)
+@@ -346,9 +349,16 @@
+             play_gravity.setflags(write=False)
+         play_press = None
+         press = aim.pop("_press_profile", None)
++        if self.record_arm_torque and press is None:
++            self._live_events.put(("arm_rejected", "力矩记录模式需要已重算的右臂轨迹"))
++            return
+         if press is not None:
+             try:
+-                play_press = PressProfile(press, len(self.clip.joints), self.package.motor)
++                if self.record_arm_torque:
++                    from .press_force import ContactReturn
++                    play_press = ContactReturn(press, len(self.clip.joints), self.package.motor, self.stop_force_n)
++                else:
++                    play_press = PressProfile(press, len(self.clip.joints), self.package.motor)
+             except (KeyError, TypeError, ValueError) as error:
+                 self._live_events.put(("arm_rejected", str(error)))
+                 return
+@@ -528,6 +538,35 @@
+             "foot_placement_error_mm": float(1000 * np.linalg.norm(actual_sep[:2] - expected_sep)),
+             "foot_heading_errors_deg": np.rad2deg(np.arctan2(np.sin(toe_diff), np.cos(toe_diff))).tolist(),
+         }
++
++    def read_arm_torque(self, reading, state, base, gyro):
++        from .arm_torque_log import TorqueIntervals
++        if self.torque_intervals is None:
++            self.torque_intervals = TorqueIntervals(self.package.dt)
++        record = self.torque_intervals.read(reading, reading.message.arm_torque_packet)
++        record.update(phase=self.phase, reference_frame=self.step+1 if self.phase==PLAY else None,
++                      action_number=self.action_number, stop_force_n=self.stop_force_n,
++                      push_reaction_n=None, return_trigger=False, returning=False)
++        press = self._play_press
++        if self.phase != PLAY or press is None:
++            return record
++        force = None
++        if record["mean_tau_nm"] is not None:
++            feedback = state.copy()
++            feedback[PRESS_ARM_JOINTS, 2] = record["mean_tau_nm"]
++            first = press.estimator.prev is None
++            value = press.estimator.estimate(feedback, base, gyro, record["interval_s"])
++            if not first and np.isfinite(value):
++                force = value
++            else:
++                record["sample_status"] = "反力估算初始化或无效"
++        else:
++            press.estimator.prev = None
++        was_returning = press.released
++        press.take_sample(self.step, state, force, reading.received_ns)
++        record.update(push_reaction_n=force, return_trigger=press.released and not was_returning,
++                      returning=press.released, return_reason=press.trigger_reason)
++        return record
+ 
+     def update(self, state, base, gyro, now_ns, *, foot_separation=None):
+         waiting = None
+@@ -711,14 +750,15 @@
+                 support_torque = self.align_torque * (1 - progress)
+             elif self.phase == PLAY:
+                 if self._play_gravity_torque_nm is not None:
+-                    support_torque = self._play_gravity_torque_nm[self.step]
++                    gravity_step = getattr(self._play_press, "gravity_step", None)
++                    support_torque = self._play_gravity_torque_nm[self.step if gravity_step is None else gravity_step]
+                 if self._play_press is not None:
+                     weight = self._play_press.blend[self.step]
+                     arm_gains = gains[PRESS_ARM_JOINTS]
+                     gains[PRESS_ARM_JOINTS] = arm_gains + weight * (PRESS_ARM_GAINS - arm_gains)
+                     self._play_press.apply(self.step, raw, q, dq, base, gains, motor)
+                     course = self._play_press.course
+-                    if course is not None and course[1] < self.step <= course[2]:
++                    if course is not None and course[1] < self.step <= course[2] and not getattr(self._play_press, "released", False):
+                         # 按实际发送的位置增量计算肩俯仰速度，经原力矩限幅与重力补偿一起下发。
+                         joint = RIGHT_SHOULDER_PITCH
+                         travel = np.clip(raw[joint] - motor.previous[joint],
+@@ -807,7 +847,7 @@
+         return
+ 
+     package.load_robot_model(model_path)
+-    observer_context = (observe_motion(interface)
++    observer_context = (observe_motion(interface, arm_torque=trial.record_arm_torque)
+                         if execute else nullcontext(Observer(interface)))
+     with observer_context as observer:
+         query = ModeQuery()
+--- a/motion/G1_work/standing_handover_fixed/robot_runtime.py
++++ b/motion/G1_work/standing_handover_fixed/robot_runtime.py
+@@ -108,6 +108,7 @@
+         self.folder = folder
+         self.events = events
+         self.frames = frames
++        self.torque_stream = None
+         self.pending = Queue(maxsize=256)
+         self.finished = Event()
+         self.error = None
+@@ -122,6 +123,8 @@
+     def __exit__(self, exc_type, error, traceback):
+         self.finished.set()
+         self.worker.join()
++        if self.torque_stream is not None:
++            self.torque_stream.close()
+         if self.error is not None:
+             if error is None:
+                 self.check()
+@@ -144,6 +147,15 @@
+ 
+     def frame(self, **record):
+         self._submit(partial(line, self.frames, **record))
++
++    def arm_torque(self, record):
++        self._submit(partial(self._write_arm_torque, record))
++
++    def _write_arm_torque(self, record):
++        if self.torque_stream is None:
++            from .arm_torque_log import open_log
++            self.torque_stream = open_log(self.folder)
++        line(self.torque_stream, **record)
+ 
+     def verified(self, result):
+         self._submit(partial(self._write_result, {"passed": True, **result}))
+@@ -789,6 +801,8 @@
+                 now = monotonic_ns()
+                 foot_separation = package.geometry.separation(state[:, 0], base)
+                 feet_ready_ns = monotonic_ns()
++                if getattr(sequence, "record_arm_torque", False):
++                    log.arm_torque(sequence.read_arm_torque(reading, state, base, gyro))
+                 metrics = sequence.update(
+                     state, base, gyro, now, foot_separation=foot_separation
+                 )
+--- /dev/null
++++ b/motion/G1_work/standing_handover_fixed/press_force.py
+@@ -0,0 +1,123 @@
++from .press_profile import PressProfile
++import numpy as np
++import mujoco
++from .a483_reach import (
++    KINEMATICS,
++    RIGHT_ARM_JOINTS,
++    right_hand_endpoint,
++)
++from .observe_robot import NAMES
++
++
++class PushReaction:
++    """利用关节反馈和固定双脚近似，重建手端在按键坐标系中的外力。"""
++
++    def __init__(self, yaw):
++        self.model = m = mujoco.MjModel.from_xml_path(str(KINEMATICS))
++        self.data = mujoco.MjData(m)
++        self.pos = np.array([m.joint(n).qposadr.item() for n in NAMES])
++        self.vel = np.array([m.joint(n).dofadr.item() for n in NAMES])
++        self.arm = self.vel[RIGHT_ARM_JOINTS]
++        self.hand = m.geom("right_hand_collision").id
++        self.feet = [m.site(f"{side}_foot").id for side in ("left", "right")]
++        self.J = np.empty((3, m.nv))
++        self.mass_acc = np.empty(m.nv)
++        self.prev = None
++        self.forward = np.array([np.cos(yaw), np.sin(yaw), 0.0])
++
++    def estimate(self, state, orientation, gyro, dt):
++        m, d = self.model, self.data
++        d.qpos[self.pos] = state[:, 0]
++        mujoco.mju_mat2Quat(d.qpos[3:7], orientation.ravel())
++        d.qvel[:3] = 0
++        d.qvel[3:6] = gyro
++        d.qvel[self.vel] = state[:, 1]
++        mujoco.mj_fwdPosition(m, d)
++        feet_velocity = np.zeros(3)
++        for foot in self.feet:
++            mujoco.mj_jacSite(m, d, self.J, None, foot)
++            feet_velocity += self.J @ d.qvel
++        d.qvel[:3] = -0.5 * feet_velocity
++        mujoco.mj_fwdVelocity(m, d)
++        acc = np.zeros(m.nv) if self.prev is None else (d.qvel - self.prev) / dt
++        self.prev = d.qvel.copy()
++        mujoco.mj_mulM(m, d, self.mass_acc, acc)
++        residual = (
++            state[RIGHT_ARM_JOINTS, 2]
++            - (self.mass_acc + d.qfrc_bias - d.qfrc_passive)[self.arm]
++        )
++        tip = right_hand_endpoint(m, d, self.hand)
++        mujoco.mj_jac(m, d, self.J, None, tip, m.geom_bodyid[self.hand])
++        # 手端胶囊轴端处的轴向反力。切向负荷同时参加估计。
++        J = self.J[:, self.arm]
++        force = np.linalg.solve(J @ J.T + 1.0e-6 * np.eye(3), J @ residual)
++        return float(self.forward @ force)
++
++
++class ContactReturn(PressProfile):
++    """记录前推实测姿态，触发后撤销前推并沿本轮经过的姿态后撤。"""
++
++    def __init__(self, profile, frames, motor, threshold, approach_ticks=4):
++        super().__init__(profile, frames, motor)
++        if self.course is None or self.lift_height is None:
++            raise ValueError("反力记录需要中位直接抬手轨迹")
++        self.threshold = threshold
++        self.estimator = PushReaction(self.anchor_yaw)
++        self.trigger_reason = None
++        self.original_limit = self.arm_step_limit
++        self.approach_ticks = approach_ticks
++        self.at_step = None
++        self.held_ticks = 0
++        self.history = []
++        self.released = False
++        self.retract_q = None
++        self.gravity_step = None
++        self.trigger = None
++
++    def take_sample(self, step, state, force, tick):
++        _, align, press, withdraw, _ = self.course
++        hold_end = withdraw - (press - align)
++        self.arm_step_limit = self.original_limit
++        if not self.released and align <= step <= press:
++            self.arm_step_limit = self.original_limit / self.approach_ticks
++        if self.at_step != step:
++            self.at_step = step
++            self.held_ticks = 0
++        self.held_ticks += 1
++        if self.released:
++            if step <= withdraw and self.history:
++                self.gravity_step, self.retract_q = self.history.pop()
++            elif step > withdraw:
++                self.gravity_step = None
++                self.retract_q = None
++            return
++        if step < align or step > hold_end:
++            return
++        lost_feedback = force is None and self.threshold is not None
++        reached = (
++            self.threshold is not None and force is not None and force >= self.threshold
++        )
++        if self.history and (
++            (step >= align and lost_feedback) or (step > align and reached)
++        ):
++            self.trigger_reason = "力矩反馈不足" if lost_feedback else "达到反力设定值"
++            self.released = True
++            self.arm_step_limit = self.original_limit
++            self.trigger = (tick, step + 1, force)
++            self.gravity_step, self.retract_q = self.history.pop()
++        else:
++            self.history.append((step, state[RIGHT_ARM_JOINTS, 0].copy()))
++
++    def waiting_for(self, step, q, base):
++        if self.released and self.course[1] <= step < self.course[3]:
++            return None
++        wait = super().waiting_for(step, q, base)
++        if wait is not None:
++            return wait
++        if (
++            not self.released
++            and self.course[1] <= step < self.course[2]
++            and self.held_ticks < self.approach_ticks
++        ):
++            return "放慢前推"
++        return None
+--- /dev/null
++++ b/motion/G1_work/standing_handover_fixed/arm_torque_log.py
+@@ -0,0 +1,127 @@
++"""右臂七轴原始反馈、控制周期均值及机上只读采集。"""
++
++import json
++from pathlib import Path
++from tempfile import mkdtemp
++from time import monotonic, sleep
++
++import numpy as np
++
++from .observe_robot import ARM_TORQUE_AXES, ARM_TORQUE_SAMPLE, NAMES, Observer
++
++
++def open_log(folder):
++    stream = (folder / "arm_force.jsonl").open("x")
++    header = {
++        "type": "columns",
++        "samples": [
++            "received_ns",
++            "source",
++            "device_tick",
++            *[NAMES[i] for i in ARM_TORQUE_AXES],
++        ],
++        "torque_unit": "N m",
++        "force_unit": "N",
++        "force_axis": "anchor +X, positive resistance",
++    }
++    stream.write(json.dumps(header) + "\n")
++    stream.flush()
++    return stream
++
++
++class TorqueIntervals:
++    def __init__(self, period):
++        self.period = period
++        self.previous_ns = None
++        self.previous_tick = None
++        self.previous_source = None
++
++    def read(self, reading, packet):
++        end = reading.received_ns
++        start = self.previous_ns
++        rows = [
++            row
++            for row in ARM_TORQUE_SAMPLE.iter_unpack(packet)
++            if (start is None or start < row[0]) and row[0] <= end
++        ]
++        distinct = []
++        reason = None
++        last_ns = start
++        max_gap = 0
++        for ns, source, tick, *tau in rows:
++            if source != reading.handle or (
++                self.previous_source is not None and self.previous_source != source
++            ):
++                reason = "反馈来源变化"
++            if last_ns is not None:
++                max_gap = max(max_gap, ns - last_ns)
++                if ns <= last_ns:
++                    reason = "反馈时间异常"
++            last_ns = ns
++            if (
++                self.previous_tick is not None
++                and self.previous_tick != tick
++                and (tick - self.previous_tick) % (1 << 32) >= (1 << 31)
++            ):
++                reason = "设备计数回退"
++            if tick != self.previous_tick:
++                distinct.append(tau)
++            self.previous_tick = tick
++            self.previous_source = source
++        if start is None:
++            reason = "首次采样"
++        elif not rows or rows[-1][0] != end or len(distinct) < 3:
++            reason = "新力矩样本不足"
++        elif end - start > 2 * self.period * 1e9 or max_gap > self.period * 1e9 / 2:
++            reason = "反馈间隔过长"
++        if rows and not np.isfinite([r[3:] for r in rows]).all():
++            reason = "力矩数值异常"
++            rows = [
++                (*row[:3], *(v if np.isfinite(v) else None for v in row[3:]))
++                for row in rows
++            ]
++        mean = np.mean(distinct, axis=0) if distinct and reason is None else None
++        self.previous_ns = end
++        return {
++            "received_ns": end,
++            "interval_s": None if start is None else (end - start) * 1e-9,
++            "samples": rows,
++            "unique_ticks": len(distinct),
++            "max_gap_ms": max_gap * 1e-6,
++            "sample_status": reason or "正常",
++            "mean_tau_nm": None if mean is None else mean.tolist(),
++        }
++
++
++def capture_only(interface, seconds, runs):
++    folder = Path(mkdtemp(prefix="arm-torque-", dir=runs))
++    print(f"本次只读采样 {folder}", flush=True)
++    period = 0.02
++    batches = TorqueIntervals(period)
++    count = 0
++    observer = Observer(interface, receive_command=False, arm_torque=True)
++    try:
++        deadline = monotonic() + seconds
++        with open_log(folder) as stream:
++            while monotonic() < deadline:
++                sleep(min(period, max(0.0, deadline - monotonic())))
++                reading, packet = observer.state_with_arm_samples()
++                if reading is None or reading.received_ns == batches.previous_ns:
++                    continue
++                row = batches.read(reading, packet)
++                count += len(row["samples"])
++                stream.write(
++                    json.dumps(
++                        {"phase": "只读采样", **row},
++                        ensure_ascii=False,
++                        allow_nan=False,
++                    )
++                    + "\n"
++                )
++                stream.flush()
++    finally:
++        observer.state_channel.Close()
++    if not count:
++        raise RuntimeError("采样期间未收到电机反馈")
++    print(f"已记录 {count} 条七轴力矩，文件 {folder / 'arm_force.jsonl'}", flush=True)
++    return 0

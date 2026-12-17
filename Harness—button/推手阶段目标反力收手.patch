@@ -1,0 +1,97 @@
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -558,7 +558,8 @@
+         record = self.torque_intervals.read(reading, reading.message.arm_torque_packet)
+         record.update(phase=self.phase, reference_frame=self.step+1 if self.phase==PLAY else None,
+                       action_number=self.action_number, stop_force_n=self.stop_force_n,
+-                      push_reaction_n=None, return_trigger=False, returning=False)
++                      push_reaction_n=None, hand_gap_m=None, target_force_active=False,
++                      return_trigger=False, returning=False)
+         press = self._play_press
+         if self.phase != PLAY or press is None:
+             return record
+@@ -570,15 +571,19 @@
+             value, press.previous_velocity = press.estimator.estimate(
+                 feedback, base, gyro, record["interval_s"], press.previous_velocity, press.from_world[0],
+             )
+-            if not first and np.isfinite(value):
++            gap = press.target[0] - press.estimator.hand_front_x(press.from_world[0])
++            if np.isfinite(gap):
++                record["hand_gap_m"] = float(gap)
++            if not first and np.isfinite(value) and record["hand_gap_m"] is not None:
+                 force = value
+             else:
+                 record["sample_status"] = "反力估算初始化或无效"
+         else:
+             press.previous_velocity = None
+         was_returning = press.released
+-        press.take_sample(self.step, state, force, reading.received_ns)
++        press.take_sample(self.step, state, force, reading.received_ns, hand_gap_m=record["hand_gap_m"])
+         record.update(push_reaction_n=force, return_trigger=press.released and not was_returning,
++                      target_force_active=bool(press.target_force_active),
+                       returning=press.released, return_reason=press.trigger_reason)
+         return record
+ 
+--- a/motion/G1_work/standing_handover_fixed/press_force.py
++++ b/motion/G1_work/standing_handover_fixed/press_force.py
+@@ -2,6 +2,7 @@
+ import numpy as np
+ import mujoco
+ from .a483_reach import (
++    MAX_ERROR_M,
+     RIGHT_ARM_JOINTS,
+     right_hand_endpoint,
+ )
+@@ -21,6 +22,14 @@
+         self.feet = [m.site(f"{side}_foot").id for side in ("left", "right")]
+         self.J = np.empty((3, m.nv))
+         self.mass_acc = np.empty(m.nv)
++
++    def hand_front_x(self, forward):
++        """手部胶囊最前点相对双足中点沿按键前向的坐标，使用本周期的运动学结果。"""
++        d = self.data
++        center = d.geom_xpos[self.hand] - d.site_xpos[self.feet].mean(axis=0)
++        axis = d.geom_xmat[self.hand].reshape(3, 3)[:, 2]
++        radius, half_length = self.model.geom_size[self.hand, :2]
++        return float(forward @ center + radius + half_length * abs(forward @ axis))
+ 
+     def estimate(self, state, orientation, gyro, dt, previous_velocity, forward):
+         m, d = self.model, self.data
+@@ -58,6 +67,7 @@
+         if self.course is None or self.lift_height is None:
+             raise ValueError("反力记录需要中位直接抬手轨迹")
+         self.threshold = threshold
++        self.target_force_active = False
+         self.estimator = estimator if estimator is not None else PushReaction(self.geometry.model)
+         self.previous_velocity = None
+         self.trigger_reason = None
+@@ -71,9 +81,13 @@
+         self.gravity_step = None
+         self.trigger = None
+ 
+-    def take_sample(self, step, state, force, tick):
++    def take_sample(self, step, state, force, tick, *, hand_gap_m):
+         _, align, press, withdraw, _ = self.course
+         hold_end = withdraw - (press - align)
++        self.target_force_active = (
++            not self.released and self.threshold is not None and align < step <= press
++            and hand_gap_m is not None and hand_gap_m <= MAX_ERROR_M
++        )
+         self.arm_step_limit = self.original_limit
+         if not self.released and align <= step <= press:
+             self.arm_step_limit = self.original_limit / self.approach_ticks
+@@ -91,12 +105,8 @@
+         if step < align or step > hold_end:
+             return
+         lost_feedback = force is None and self.threshold is not None
+-        reached = (
+-            self.threshold is not None and force is not None and force >= self.threshold
+-        )
+-        if self.history and (
+-            (step >= align and lost_feedback) or (step > align and reached)
+-        ):
++        reached = self.target_force_active and force is not None and force >= self.threshold
++        if self.history and (lost_feedback or reached):
+             self.trigger_reason = "力矩反馈不足" if lost_feedback else "达到反力设定值"
+             self.released = True
+             self.arm_step_limit = self.original_limit

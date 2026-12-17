@@ -1,0 +1,211 @@
+--- a/motion/G1_work/button_deployment/reference_retreat.py
++++ b/motion/G1_work/button_deployment/reference_retreat.py
+@@ -2,10 +2,12 @@
+ 
+ import mujoco
+ import numpy as np
++from scipy.interpolate import CubicSpline
+ from scipy.spatial.transform import Rotation, Slerp
+ 
+ from standing_handover_fixed.a483_reach import APPROACH_CLEARANCE_M, RIGHT_ARM_JOINTS as ARM
+-from standing_handover_fixed.control import smoothstep
++from standing_handover_fixed.control import StandingReference, smoothstep
++from standing_handover_fixed.observe_robot import NAMES
+ 
+ 
+ HANDOVER_S = .32
+@@ -13,19 +15,46 @@
+ UNLOAD_S = .16
+ 
+ 
+-def blend_preview(source, target, progress):
+-    """混合各个未来帧的关节目标，并沿旋转最短路径混合骨盆姿态。"""
+-    weight = smoothstep(progress)
+-    if weight == 0.:
+-        return source
+-    if weight == 1.:
+-        return target
+-    source_joints, source_rotations = source
+-    target_joints, target_rotations = target
+-    relative = source_rotations.swapaxes(-1, -2) @ target_rotations
+-    delta = Rotation.from_matrix(relative).as_rotvec()
+-    rotations = source_rotations @ Rotation.from_rotvec(weight * delta).as_matrix()
+-    return source_joints + weight * (target_joints - source_joints), rotations
++WAIST = np.array([i for i, name in enumerate(NAMES) if name.startswith("waist_")])
++
++
++class SupportedStance:
++    """以撤离开始时的双脚位姿构造平退到落臂的连续骨盆和腰腿参考。"""
++
++    def __init__(self, press, clip, q, base):
++        geometry = press.foot_geometry
++        self.legs = geometry.index.ravel()
++        self.body = np.r_[self.legs, WAIST]
++        self.feet = geometry.foot_poses(q, base)
++        self.goal_angles = clip.joints[-1, :len(q)].copy()
++        self.goal_rotation = clip.aligned[-1]
++        self.rotations = Slerp([0., 1.], Rotation.from_matrix([base, self.goal_rotation]))
++        nominal_feet = geometry.foot_poses(self.goal_angles, self.goal_rotation)
++        self.pelvis_shift = np.mean(
++            [anchor[0] - nominal[0] for anchor, nominal in zip(self.feet, nominal_feet)], axis=0,
++        )
++
++        # 在等间距的骨盆进度处求解双腿，再用连续的关节角和角速度送入模型。
++        knots = np.linspace(0., 1., 7)
++        angles = [q[self.legs].copy()]
++        seed = q.copy()
++        for value, rotation in zip(knots[1:], self.rotations(knots[1:]).as_matrix()):
++            targets = [(point - value * self.pelvis_shift, attitude) for point, attitude in self.feet]
++            seed = geometry.solve_feet(seed, rotation, targets, press.body_limits)
++            angles.append(seed[self.legs])
++        self.leg_curve = CubicSpline(knots, np.asarray(angles))
++        self.waist_start = q[WAIST].copy()
++        self.waist_change = self.goal_angles[WAIST] - self.waist_start
++        self.goal_angles[self.legs] = angles[-1]
++
++    def apply(self, joints, progress, progress_rate):
++        weight = smoothstep(progress)
++        rate = 30. * progress**2 * (1. - progress)**2 * progress_rate
++        joints[:, self.legs] = self.leg_curve(weight)
++        joints[:, len(NAMES) + self.legs] = self.leg_curve(weight, 1) * rate[:, None]
++        joints[:, WAIST] = self.waist_start + weight[:, None] * self.waist_change
++        joints[:, len(NAMES) + WAIST] = rate[:, None] * self.waist_change
++        return self.rotations(weight).as_matrix()
+ 
+ 
+ class ReferenceRetreat:
+@@ -36,11 +65,12 @@
+         self.last = press.withdraw
+         self.handover_frames = round(HANDOVER_S / press.dt)
+         self.end = self.last + self.handover_frames
+-        self.incoming = press.preview()
+-        self.other = np.setdiff1d(np.arange(q.size), ARM)
++        self.incoming, self.incoming_rotations = press.preview()
++        self.stance = SupportedStance(press, clip, q, base)
++        self.body_columns = np.r_[self.stance.body, len(q) + self.stance.body]
++        self.other = np.setdiff1d(np.arange(q.size), np.r_[ARM, self.stance.body])
+         self.start = q[self.other].copy()
+         self.travel = clip.joints[self.last, self.other] - self.start
+-        self.rotations = Slerp([0., 1.], Rotation.from_matrix([base, clip.aligned[self.last]]))
+         self.gravity = np.empty(press.geometry.model.nv)
+         self.tip, front = press.geometry.measure(q, press.from_world @ base)
+         self.distance = max(0., APPROACH_CLEARANCE_M + .010 - (press.target[0] - front))
+@@ -57,17 +87,30 @@
+         clip = self.clip
+         withdrawal = self.withdrawal_preview()
+         if clip.frame <= self.last:
+-            # 到力当拍沿用上拍的预览，右臂仍由撤离控制立即接管。
+             elapsed = max(0, self.press.withdrawal_tick - 1) / self.handover_frames
+-            joints, rotation = blend_preview(self.incoming, withdrawal, elapsed)
++            weight = smoothstep(elapsed)
++            joints = self.incoming + weight * (withdrawal - self.incoming)
+         else:
+-            # 通过撤离净距检查后，再把未来参考逐步接回原落臂段。
+             frames = np.minimum(clip.frame + clip.offsets, len(clip.joints) - 1)
+-            lowering = clip.joints[frames], clip.aligned[frames]
+             elapsed = (clip.frame - self.last) / self.handover_frames
+-            joints, rotation = blend_preview(withdrawal, lowering, elapsed)
++            joints = withdrawal + smoothstep(elapsed) * (clip.joints[frames] - withdrawal)
++
++        cycles = self.press.withdrawal_cycles + len(clip.joints) - 1 - self.last
++        elapsed = self.press.withdrawal_tick + max(0, clip.frame - self.last)
++        progress = np.minimum((elapsed + clip.offsets) / cycles, 1.)
++        rotation = self.stance.apply(joints, progress, 1. / (cycles * self.press.dt))
++        if clip.frame <= self.last and weight < 1.:
++            # 到力时沿用上一拍的参考，再逐渐接入测得脚位构造的参考。
++            before = self.incoming[:, self.body_columns]
++            joints[:, self.body_columns] = before + weight * (joints[:, self.body_columns] - before)
++            change = self.incoming_rotations.swapaxes(-1, -2) @ rotation
++            delta = Rotation.from_matrix(change).as_rotvec()
++            rotation = self.incoming_rotations @ Rotation.from_rotvec(weight * delta).as_matrix()
+         relative = (base.T @ rotation)[..., :2]
+         return np.r_[joints.ravel(), relative.ravel()].astype(np.float32)
++
++    def standing_reference(self):
++        return StandingReference(self.stance.goal_angles, self.stance.goal_rotation)
+ 
+     def withdrawal_preview(self):
+         clip = self.clip
+@@ -85,7 +128,7 @@
+         joints[:, self.other] = self.start + progress[:, None] * self.travel
+         rate = 30. * unit**2 * (1. - unit)**2 / (cycles * self.press.dt)
+         joints[:, velocity_offset + self.other] = rate[:, None] * self.travel
+-        return joints, self.rotations(progress).as_matrix()
++        return joints
+ 
+     def motor_support(self, step, raw, q, base, support):
+         if step > self.last:
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -100,6 +100,8 @@
+         self.alignment_goal = self._array(data["alignment_goal"], (3,))
+         self.alignment_pose = self._array(data["alignment_pose"], (self.geometry.model.nq,))
+         self.limits = package.soft_limits[ARM]
++        self.foot_geometry = package.geometry
++        self.body_limits = package.soft_limits
+         self.retreat = None
+         self.motor = motor
+         self.previous_error = None
+@@ -375,8 +377,13 @@
+         if self.released:
+             if self.retreat is None:
+                 self.retreat = ReferenceRetreat(self, clip, q, base)
+-            return self.retreat if step < self.retreat.end else None
++            return self.retreat
+         return self
++
++    def standing_reference(self, default):
++        if self.retreat is None:
++            return default
++        return self.retreat.standing_reference()
+ 
+     def adjusted_arm(self, frames):
+         fade = 1. - smoothstep((frames - self.align) / (self.first - self.align))
+--- a/motion/G1_work/standing_handover_fixed/geometry.py
++++ b/motion/G1_work/standing_handover_fixed/geometry.py
+@@ -53,10 +53,14 @@
+ 
+     def shifted_pelvis(self, q, base, shift, limits):
+         """为骨盆平移求解关节参考，保持两只脚的世界位置和朝向。"""
++        targets = [(position - shift, orientation) for position, orientation in self.foot_poses(q, base)]
++        return self.solve_feet(q, base, targets, limits)
++
++    def solve_feet(self, q, base, targets, limits):
++        """按给定骨盆朝向和两脚相对骨盆的目标位姿求解双腿。"""
+         result = q.copy()
+         for side, indexes in enumerate(self.index):
+-            position, orientation = self._foot_pose(side, q[indexes], base)
+-            target = position - shift
++            target, orientation = targets[side]
+             jacobian = np.empty((6, len(indexes)))
+             lower, upper = limits[indexes].T
+             angles = np.clip(q[indexes], lower, upper)
+@@ -70,6 +74,6 @@
+                 delta = np.linalg.lstsq(jacobian, np.r_[distance, turn], rcond=1e-5)[0]
+                 angles = np.clip(angles + np.clip(delta, -.12, .12), lower, upper)
+             else:
+-                raise RuntimeError("当前站姿无法在关节软限位内构造双脚原位的后移参考")
++                raise RuntimeError("当前双脚目标位姿超出腿部关节软限位下的可达范围")
+             result[indexes] = angles
+         return result
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -626,7 +626,8 @@
+             else:
+                 self.press_wait_ticks += 1
+             if self.step == len(self.clip.joints):
+-                self.plan.reference = self.final
++                standing_reference = getattr(self._play_press, "standing_reference", None)
++                self.plan.reference = self.final if standing_reference is None else standing_reference(self.final)
+                 self.plan.anchor = foot_separation.copy()
+                 self.phase = END_HOLD
+                 self._play_gravity_torque_nm = None
+@@ -846,7 +847,7 @@
+                 progress = smoothstep((now_ns - self.end_hold_ns) / HOLD_NS)
+                 joints = REPEAT_SETTLE_JOINTS if self.repeat else [LEFT_WRIST_PITCH]
+                 trim_limit = np.deg2rad(2.5)
+-                error = self.final.q[joints] - raw[joints]
++                error = self.plan.reference.q[joints] - raw[joints]
+                 raw[joints] += progress * np.clip(error, -trim_limit, trim_limit)
+                 if self.phase == END_HOLD and self._arm_handoff is not None:
+                     support_torque, _ = self._arm_handoff(

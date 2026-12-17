@@ -70,7 +70,9 @@ def align_heading(reference, measured):
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]) @ reference
 
 
-def load_inference():
+def load_inference(model_path=MODEL_PATH):
+    if not Path(model_path).is_file():
+        raise FileNotFoundError(f"模型文件不存在 {model_path}")
     try:
         import onnxruntime as ort
     except ModuleNotFoundError as error:
@@ -78,12 +80,12 @@ def load_inference():
             raise
         from onnx.reference import ReferenceEvaluator
 
-        return ReferenceEvaluator(str(MODEL_PATH))
+        return ReferenceEvaluator(str(model_path))
 
     options = ort.SessionOptions()
     options.intra_op_num_threads = 1
     options.inter_op_num_threads = 1
-    return ort.InferenceSession(str(MODEL_PATH), sess_options=options, providers=["CPUExecutionProvider"])
+    return ort.InferenceSession(str(model_path), sess_options=options, providers=["CPUExecutionProvider"])
 
 
 def infer(session, history, goal):

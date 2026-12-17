@@ -1,0 +1,87 @@
+{
+  "frame_count": 229,
+  "planar_goal_overlays_applied": false,
+  "lookahead_s": 0.9,
+  "arm_joint_names": [
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "original_ref_deg": [
+    -38.814,
+    -19.846,
+    35.159,
+    52.487,
+    -32.068,
+    23.922,
+    -40.084
+  ],
+  "replaced_ref_deg": [
+    -12.648,
+    -27.522,
+    11.11,
+    41.666,
+    -38.14,
+    31.005,
+    -80.154
+  ],
+  "output_with_replaced_ref_deg": [
+    -24.088,
+    -37.902,
+    7.014,
+    45.378,
+    -41.51,
+    9.52,
+    -72.152
+  ],
+  "output_with_original_ref_same_feedback_deg": [
+    -36.714,
+    -31.895,
+    10.526,
+    48.294,
+    -45.781,
+    10.443,
+    -67.322
+  ],
+  "shift_in_ref_deg": [
+    25.531,
+    -7.932,
+    -24.758,
+    -10.654,
+    -6.029,
+    6.094,
+    -40.521
+  ],
+  "shift_in_output_deg": [
+    13.027,
+    -6.713,
+    -4.209,
+    -2.641,
+    3.966,
+    -0.441,
+    -5.068
+  ],
+  "output_shift_with_held_future_deg": [
+    1.787,
+    -10.827,
+    -36.024,
+    -3.017,
+    -23.832,
+    4.823,
+    -5.789
+  ],
+  "output_shift_with_original_ref_dq_deg": [
+    3.218,
+    7.435,
+    2.62,
+    -3.839,
+    7.452,
+    -1.494,
+    6.083
+  ],
+  "other_joint_output_rms_shift_deg": 10.930465931238013
+}

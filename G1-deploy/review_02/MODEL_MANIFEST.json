@@ -1,0 +1,675 @@
+{
+  "snapshot": "上一轮从 G1 指定目录读取的文件，含两段 2026 年 12 月 5 日记录",
+  "runtime_entry": "G1_work/standing_handover_fixed/robot_runtime.py",
+  "reference_generator": "G1_work/standing_handover_fixed/robot_standing.py:233",
+  "reference_geometry": "G1_work/standing_handover_fixed/geometry.py:51",
+  "model_selection": "当前入口按固定路径加载 76000；84000 为本地候选",
+  "comparison_method": "逐字节比较、ONNX 图元信息、训练保存轮次及配置数组比较",
+  "zero_input_action_max_difference": 3.3430676460266113,
+  "model_assets": {
+    "076000": {
+      "file": "checkpoint_test/motion-10frames-round-076000/policy_motion.onnx",
+      "file_bytes": 35324455,
+      "training_configuration": "checkpoint_test/motion-10frames-round-076000/configuration.json",
+      "completed_rounds": 76000,
+      "training_iteration": 75999,
+      "model_version": 0,
+      "ir_version": 8,
+      "opsets": [
+        18
+      ],
+      "equal_to_g1_snapshot": true,
+      "inputs": [
+        {
+          "name": "history",
+          "shape": [
+            1,
+            10,
+            93
+          ],
+          "dtype": "FLOAT"
+        },
+        {
+          "name": "goal",
+          "shape": [
+            1,
+            640
+          ],
+          "dtype": "FLOAT"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "actions",
+          "shape": [
+            1,
+            29
+          ],
+          "dtype": "FLOAT"
+        }
+      ]
+    },
+    "084000": {
+      "file": "checkpoint_test/motion-10frames-round-084000/policy_motion.onnx",
+      "file_bytes": 35318319,
+      "training_configuration": "G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-only-proprio10-encoder-fix-200000/checkpoints/iter-083999/configuration.json",
+      "completed_rounds": 84000,
+      "training_iteration": 83999,
+      "model_version": 84000,
+      "ir_version": 8,
+      "opsets": [
+        18
+      ],
+      "equal_to_g1_snapshot": false,
+      "inputs": [
+        {
+          "name": "history",
+          "shape": [
+            1,
+            10,
+            93
+          ],
+          "dtype": "FLOAT"
+        },
+        {
+          "name": "goal",
+          "shape": [
+            1,
+            640
+          ],
+          "dtype": "FLOAT"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "actions",
+          "shape": [
+            1,
+            29
+          ],
+          "dtype": "FLOAT"
+        }
+      ]
+    }
+  },
+  "equal_snapshot_files": [
+    "control.py",
+    "geometry.py",
+    "observe_robot.py",
+    "remote_control.py",
+    "robot_runtime.py",
+    "robot_standing.py",
+    "standing_sequence.py",
+    "vendor_standing.py",
+    "locked_standing.json",
+    "assets/standing.npz",
+    "assets/policy_motion.onnx"
+  ],
+  "deployment_layout": {
+    "action_offset": [
+      -0.31200000643730164,
+      0.0,
+      0.0,
+      0.6690000295639038,
+      -0.3630000054836273,
+      0.0,
+      -0.31200000643730164,
+      0.0,
+      0.0,
+      0.6690000295639038,
+      -0.3630000054836273,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.20000000298023224,
+      0.20000000298023224,
+      0.0,
+      0.6000000238418579,
+      0.0,
+      0.0,
+      0.0,
+      0.20000000298023224,
+      -0.20000000298023224,
+      0.0,
+      0.6000000238418579,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "action_scale": [
+      0.5475464463233948,
+      0.3506614565849304,
+      0.5475464463233948,
+      0.3506614565849304,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.5475464463233948,
+      0.3506614565849304,
+      0.5475464463233948,
+      0.3506614565849304,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.5475464463233948,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.07450087368488312,
+      0.07450087368488312,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.4385773241519928,
+      0.07450087368488312,
+      0.07450087368488312
+    ],
+    "history_length": 10,
+    "goal_reference_frames": 10,
+    "goal_reference_stride": 5,
+    "policy_dt_s": 0.02,
+    "sensor_dim": 93,
+    "actor_goal_dim": 640
+  },
+  "matching_training_fields": {
+    "076000": [
+      "action_offset",
+      "action_scale",
+      "history_length",
+      "goal_reference_frames",
+      "goal_reference_stride",
+      "policy_dt_s",
+      "sensor_dim",
+      "actor_goal_dim"
+    ],
+    "084000": [
+      "action_offset",
+      "action_scale",
+      "history_length",
+      "goal_reference_frames",
+      "goal_reference_stride",
+      "policy_dt_s",
+      "sensor_dim",
+      "actor_goal_dim"
+    ]
+  },
+  "training_control": "checkpoint_test/configs/robot/g1_backpack_control_contract.json",
+  "standing_asset": "G1_work/standing_handover_fixed/assets/standing.npz",
+  "standing_asset_bytes": 177907,
+  "reference": "接管实测关节角与骨盆朝向生成单个固定目标，骨盆后移 0.040 米",
+  "transfer_steps_each": 70,
+  "captured_mode": [
+    5,
+    0
+  ],
+  "joint_mapping": [
+    {
+      "model_index": 0,
+      "motor_slot": 0,
+      "joint_name": "left_hip_pitch_joint",
+      "sign_in_code": 1,
+      "kp": 40.17923863450712,
+      "kd": 2.557889775413375,
+      "soft_limit_rad": [
+        -2.2601749897003174,
+        2.6092751026153564
+      ],
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ]
+    },
+    {
+      "model_index": 1,
+      "motor_slot": 1,
+      "joint_name": "left_hip_roll_joint",
+      "sign_in_code": 1,
+      "kp": 99.09842777666111,
+      "kd": 6.308801853496639,
+      "soft_limit_rad": [
+        -0.3490649461746216,
+        2.792564868927002
+      ],
+      "torque_limit_nm": [
+        -139.0,
+        139.0
+      ]
+    },
+    {
+      "model_index": 2,
+      "motor_slot": 2,
+      "joint_name": "left_hip_yaw_joint",
+      "sign_in_code": 1,
+      "kp": 40.17923863450712,
+      "kd": 2.557889775413375,
+      "soft_limit_rad": [
+        -2.481839895248413,
+        2.481839895248413
+      ],
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ]
+    },
+    {
+      "model_index": 3,
+      "motor_slot": 3,
+      "joint_name": "left_knee_joint",
+      "sign_in_code": 1,
+      "kp": 99.09842777666111,
+      "kd": 6.308801853496639,
+      "soft_limit_rad": [
+        0.061086297035217285,
+        2.7314467430114746
+      ],
+      "torque_limit_nm": [
+        -139.0,
+        139.0
+      ]
+    },
+    {
+      "model_index": 4,
+      "motor_slot": 4,
+      "joint_name": "left_ankle_pitch_joint",
+      "sign_in_code": 1,
+      "kp": 28.50124619574858,
+      "kd": 1.814445686584846,
+      "soft_limit_rad": [
+        -0.8028565645217896,
+        0.4537865221500397
+      ],
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ]
+    },
+    {
+      "model_index": 5,
+      "motor_slot": 5,
+      "joint_name": "left_ankle_roll_joint",
+      "sign_in_code": 1,
+      "kp": 28.50124619574858,
+      "kd": 1.814445686584846,
+      "soft_limit_rad": [
+        -0.23561999201774597,
+        0.23561999201774597
+      ],
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ]
+    },
+    {
+      "model_index": 6,
+      "motor_slot": 6,
+      "joint_name": "right_hip_pitch_joint",
+      "sign_in_code": 1,
+      "kp": 40.17923863450712,
+      "kd": 2.557889775413375,
+      "soft_limit_rad": [
+        -2.2601749897003174,
+        2.6092751026153564
+      ],
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ]
+    },
+    {
+      "model_index": 7,
+      "motor_slot": 7,
+      "joint_name": "right_hip_roll_joint",
+      "sign_in_code": 1,
+      "kp": 99.09842777666111,
+      "kd": 6.308801853496639,
+      "soft_limit_rad": [
+        -2.792564868927002,
+        0.3490649461746216
+      ],
+      "torque_limit_nm": [
+        -139.0,
+        139.0
+      ]
+    },
+    {
+      "model_index": 8,
+      "motor_slot": 8,
+      "joint_name": "right_hip_yaw_joint",
+      "sign_in_code": 1,
+      "kp": 40.17923863450712,
+      "kd": 2.557889775413375,
+      "soft_limit_rad": [
+        -2.481839895248413,
+        2.481839895248413
+      ],
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ]
+    },
+    {
+      "model_index": 9,
+      "motor_slot": 9,
+      "joint_name": "right_knee_joint",
+      "sign_in_code": 1,
+      "kp": 99.09842777666111,
+      "kd": 6.308801853496639,
+      "soft_limit_rad": [
+        0.061086297035217285,
+        2.7314467430114746
+      ],
+      "torque_limit_nm": [
+        -139.0,
+        139.0
+      ]
+    },
+    {
+      "model_index": 10,
+      "motor_slot": 10,
+      "joint_name": "right_ankle_pitch_joint",
+      "sign_in_code": 1,
+      "kp": 28.50124619574858,
+      "kd": 1.814445686584846,
+      "soft_limit_rad": [
+        -0.8028565645217896,
+        0.4537865221500397
+      ],
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ]
+    },
+    {
+      "model_index": 11,
+      "motor_slot": 11,
+      "joint_name": "right_ankle_roll_joint",
+      "sign_in_code": 1,
+      "kp": 28.50124619574858,
+      "kd": 1.814445686584846,
+      "soft_limit_rad": [
+        -0.23561999201774597,
+        0.23561999201774597
+      ],
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ]
+    },
+    {
+      "model_index": 12,
+      "motor_slot": 12,
+      "joint_name": "waist_yaw_joint",
+      "sign_in_code": 1,
+      "kp": 40.17923863450712,
+      "kd": 2.557889775413375,
+      "soft_limit_rad": [
+        -2.3561999797821045,
+        2.3561999797821045
+      ],
+      "torque_limit_nm": [
+        -88.0,
+        88.0
+      ]
+    },
+    {
+      "model_index": 13,
+      "motor_slot": 13,
+      "joint_name": "waist_roll_joint",
+      "sign_in_code": 1,
+      "kp": 28.50124619574858,
+      "kd": 1.814445686584846,
+      "soft_limit_rad": [
+        -0.46799996495246887,
+        0.46799996495246887
+      ],
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ]
+    },
+    {
+      "model_index": 14,
+      "motor_slot": 14,
+      "joint_name": "waist_pitch_joint",
+      "sign_in_code": 1,
+      "kp": 28.50124619574858,
+      "kd": 1.814445686584846,
+      "soft_limit_rad": [
+        -0.46799996495246887,
+        0.46799996495246887
+      ],
+      "torque_limit_nm": [
+        -50.0,
+        50.0
+      ]
+    },
+    {
+      "model_index": 15,
+      "motor_slot": 15,
+      "joint_name": "left_shoulder_pitch_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -2.801219940185547,
+        2.3824195861816406
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 16,
+      "motor_slot": 16,
+      "joint_name": "left_shoulder_roll_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -1.3962149620056152,
+        2.0595147609710693
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 17,
+      "motor_slot": 17,
+      "joint_name": "left_shoulder_yaw_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -2.3561999797821045,
+        2.3561999797821045
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 18,
+      "motor_slot": 18,
+      "joint_name": "left_elbow_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -0.8901199102401733,
+        1.9373198747634888
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 19,
+      "motor_slot": 19,
+      "joint_name": "left_wrist_roll_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -1.7749979496002197,
+        1.7749979496002197
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 20,
+      "motor_slot": 20,
+      "joint_name": "left_wrist_pitch_joint",
+      "sign_in_code": 1,
+      "kp": 16.77832748089279,
+      "kd": 1.06814150219,
+      "soft_limit_rad": [
+        -1.4529869556427002,
+        1.4529869556427002
+      ],
+      "torque_limit_nm": [
+        -5.0,
+        5.0
+      ]
+    },
+    {
+      "model_index": 21,
+      "motor_slot": 21,
+      "joint_name": "left_wrist_yaw_joint",
+      "sign_in_code": 1,
+      "kp": 16.77832748089279,
+      "kd": 1.06814150219,
+      "soft_limit_rad": [
+        -1.4529869556427002,
+        1.4529869556427002
+      ],
+      "torque_limit_nm": [
+        -5.0,
+        5.0
+      ]
+    },
+    {
+      "model_index": 22,
+      "motor_slot": 22,
+      "joint_name": "right_shoulder_pitch_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -2.801219940185547,
+        2.3824195861816406
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 23,
+      "motor_slot": 23,
+      "joint_name": "right_shoulder_roll_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -2.0595147609710693,
+        1.3962149620056152
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 24,
+      "motor_slot": 24,
+      "joint_name": "right_shoulder_yaw_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -2.3561999797821045,
+        2.3561999797821045
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 25,
+      "motor_slot": 25,
+      "joint_name": "right_elbow_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -0.8901199102401733,
+        1.9373198747634888
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 26,
+      "motor_slot": 26,
+      "joint_name": "right_wrist_roll_joint",
+      "sign_in_code": 1,
+      "kp": 14.25062309787429,
+      "kd": 0.907222843292423,
+      "soft_limit_rad": [
+        -1.7749979496002197,
+        1.7749979496002197
+      ],
+      "torque_limit_nm": [
+        -25.0,
+        25.0
+      ]
+    },
+    {
+      "model_index": 27,
+      "motor_slot": 27,
+      "joint_name": "right_wrist_pitch_joint",
+      "sign_in_code": 1,
+      "kp": 16.77832748089279,
+      "kd": 1.06814150219,
+      "soft_limit_rad": [
+        -1.4529869556427002,
+        1.4529869556427002
+      ],
+      "torque_limit_nm": [
+        -5.0,
+        5.0
+      ]
+    },
+    {
+      "model_index": 28,
+      "motor_slot": 28,
+      "joint_name": "right_wrist_yaw_joint",
+      "sign_in_code": 1,
+      "kp": 16.77832748089279,
+      "kd": 1.06814150219,
+      "soft_limit_rad": [
+        -1.4529869556427002,
+        1.4529869556427002
+      ],
+      "torque_limit_nm": [
+        -5.0,
+        5.0
+      ]
+    }
+  ]
+}

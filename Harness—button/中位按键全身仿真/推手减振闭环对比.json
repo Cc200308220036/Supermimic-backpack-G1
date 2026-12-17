@@ -1,0 +1,164 @@
+{
+  "source_run": "middle-remote-r4rl2uqd",
+  "accepted_target_m": [
+    0.5759500976684045,
+    -0.0885011377127874,
+    0.928027525944179
+  ],
+  "z_measurement_band_hz": [
+    2,
+    12
+  ],
+  "z_rms_reduction_pct": 4.226904926672937,
+  "z_last_second_reduction_pct": 4.136519029099661,
+  "closed_loop": {
+    "latest 350": [
+      {
+        "variant": "before",
+        "comparison_start_s": 1.86,
+        "comparison_end_s": 3.932,
+        "samples": 104,
+        "z_rms_mm": 0.9403639015485374,
+        "z_last_second_rms_mm": 1.0512636828817716,
+        "first_contact_y_mm": 7.037902941805147,
+        "first_contact_finger": "middle",
+        "contact_mean_y_mm": 5.712353390917908,
+        "peak_contact_force_n": 5.1635493714128655,
+        "estimated_force_at_return_n": null,
+        "return_reason": null,
+        "travel_mm": 14.734167380833656,
+        "completed": true,
+        "pending_steps": []
+      },
+      {
+        "variant": "after",
+        "comparison_start_s": 1.86,
+        "comparison_end_s": 3.932,
+        "samples": 104,
+        "z_rms_mm": 0.9006156134653285,
+        "z_last_second_rms_mm": 1.0077779605933532,
+        "first_contact_y_mm": 6.059976463932207,
+        "first_contact_finger": "middle",
+        "contact_mean_y_mm": 5.449739093669829,
+        "peak_contact_force_n": 5.152527825526721,
+        "estimated_force_at_return_n": null,
+        "return_reason": null,
+        "travel_mm": 14.677844190741821,
+        "completed": true,
+        "pending_steps": []
+      }
+    ],
+    "latest 2600": [
+      {
+        "variant": "before",
+        "comparison_start_s": 1.86,
+        "comparison_end_s": 3.932,
+        "samples": 104,
+        "z_rms_mm": 0.9403639015485374,
+        "z_last_second_rms_mm": 1.0512636828817716,
+        "first_contact_y_mm": 7.037902941805147,
+        "first_contact_finger": "middle",
+        "contact_mean_y_mm": 8.391763644272896,
+        "peak_contact_force_n": 13.452619594966702,
+        "estimated_force_at_return_n": 16.452697210285166,
+        "return_reason": "达到反力设定值",
+        "travel_mm": 5.101383830931746,
+        "completed": true,
+        "pending_steps": []
+      },
+      {
+        "variant": "after",
+        "comparison_start_s": 1.86,
+        "comparison_end_s": 3.932,
+        "samples": 104,
+        "z_rms_mm": 0.9006156134653285,
+        "z_last_second_rms_mm": 1.0077779605933532,
+        "first_contact_y_mm": 6.059976463932207,
+        "first_contact_finger": "middle",
+        "contact_mean_y_mm": 7.777394371944726,
+        "peak_contact_force_n": 13.358234748463188,
+        "estimated_force_at_return_n": 15.185311966590314,
+        "return_reason": "达到反力设定值",
+        "travel_mm": 4.924871400347266,
+        "completed": true,
+        "pending_steps": []
+      }
+    ]
+  },
+  "force_confirmation_replay": [
+    {
+      "action": 1,
+      "frame": 116,
+      "estimated_force_n": 15.69,
+      "command_delta_xyz_mm": [
+        -0.738,
+        1.516,
+        -0.381
+      ]
+    },
+    {
+      "action": 1,
+      "frame": 117,
+      "estimated_force_n": 15.191,
+      "command_delta_xyz_mm": [
+        -0.452,
+        1.643,
+        -1.304
+      ]
+    },
+    {
+      "action": 1,
+      "frame": 118,
+      "estimated_force_n": 15.369,
+      "command_delta_xyz_mm": [
+        -0.001,
+        1.251,
+        -0.072
+      ]
+    },
+    {
+      "action": 1,
+      "frame": 119,
+      "estimated_force_n": 17.96,
+      "command_delta_xyz_mm": [
+        -0.589,
+        0.097,
+        -1.837
+      ]
+    },
+    {
+      "action": 2,
+      "frame": 117,
+      "estimated_force_n": 15.439,
+      "command_delta_xyz_mm": [
+        -0.736,
+        1.105,
+        -2.058
+      ]
+    },
+    {
+      "action": 2,
+      "frame": 117,
+      "estimated_force_n": 17.639,
+      "command_delta_xyz_mm": [
+        -0.759,
+        1.161,
+        -2.075
+      ]
+    }
+  ],
+  "confirmed_return": [
+    {
+      "action": 1,
+      "frame": 119,
+      "estimated_force_n": 17.113881477636205,
+      "review_cycles": 4
+    },
+    {
+      "action": 2,
+      "frame": 117,
+      "estimated_force_n": 16.36871753963183,
+      "review_cycles": 2
+    }
+  ]
+}

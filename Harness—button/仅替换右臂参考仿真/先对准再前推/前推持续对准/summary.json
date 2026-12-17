@@ -1,0 +1,102 @@
+{
+  "status": "完成",
+  "frames": 229,
+  "dt_s": 0.02,
+  "anchor_marker_m": [
+    0.4392776908569288,
+    -0.2248478897517319,
+    0.8711580413721207
+  ],
+  "reference_release_ramp_s": 0.9,
+  "correct_during_push": true,
+  "align_frame": 94,
+  "alignment_wait_s": 2.5,
+  "alignment_tolerance_mm": 10.0,
+  "stable_ticks_required": 5,
+  "stable_ticks_at_exit": 5,
+  "entered_push": true,
+  "forward_start_s": 4.36,
+  "align_best_yz_mm": 8.379044285806144,
+  "align_last_xyz_mm": [
+    -80.62401686614484,
+    -7.390086198662632,
+    -6.132095941870475
+  ],
+  "align_last_yz_mm": 9.602914904546862,
+  "align_end_bias_yz_mm": [
+    -36.256003762546975,
+    42.741593539987974
+  ],
+  "push_end_bias_yz_mm": [
+    -41.423252716743214,
+    33.769902395300086
+  ],
+  "prepush_cap_peak_n": 0.0,
+  "whole_cap_peak_n": 21.390189261709153,
+  "push_cap_peak_n": 21.390189261709153,
+  "fingertip_peak_n": 10.844691075895765,
+  "hand_peak_n": 10.640697552016736,
+  "whole_pole_peak_n": 0.0,
+  "max_button_travel_mm": 24.9649322109937,
+  "hold_median_yz_mm": 6.48345535062482,
+  "hold_median_xyz_mm": [
+    11.764906787471608,
+    4.463117054532506,
+    3.5961394294360405
+  ],
+  "push_min_yz_mm": 3.3561647847890903,
+  "virtual_button_triggered": true,
+  "arm_pd": [
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ]
+  ],
+  "physics_warnings": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "release_xyz_error_mm": [
+    -80.62401686614484,
+    -7.390086198662632,
+    -6.132095941870475
+  ],
+  "same_observation_release_target_difference_deg": {
+    "right_shoulder_pitch_joint": 0.0,
+    "right_shoulder_roll_joint": 0.0,
+    "right_shoulder_yaw_joint": 0.0,
+    "right_elbow_joint": 0.0,
+    "right_wrist_roll_joint": 0.0,
+    "right_wrist_pitch_joint": 0.0,
+    "right_wrist_yaw_joint": 0.0
+  }
+}

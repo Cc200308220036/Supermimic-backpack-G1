@@ -26,17 +26,19 @@ PADS = {
 }
 RADIUS, HALF_THICKNESS, TRAVEL = 0.03, 0.005, 0.02
 TRIGGER, RELEASE = 0.006, 0.002
+PRESS_HOLD = 0.04
 DT = 0.02
 TURN = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
 
 
-def add_wall(spec, *, pads=PADS, wall_x=WALL_X):
+def add_wall(spec, *, pads=PADS, wall_x=WALL_X, movable_buttons=False):
     face_x = wall_x - (WALL_X - FACE_X)
     spec.worldbody.add_geom(name="wall", type=mujoco.mjtGeom.mjGEOM_BOX,
                             pos=[wall_x + 0.045, 0, 0.85], size=[0.045, WALL_HALF_WIDTH, 0.85],
                             rgba=[0.46, 0.56, 0.63, 1], contype=1, conaffinity=1)
     for name, (y, z, _) in pads.items():
-        body = spec.worldbody.add_body(name=name, pos=[face_x + HALF_THICKNESS, y, z])
+        mount = spec.worldbody.add_body(name=f"{name}_frame", mocap=True) if movable_buttons else spec.worldbody
+        body = mount.add_body(name=name, pos=[face_x + HALF_THICKNESS, y, z])
         body.add_joint(name=name, type=mujoco.mjtJoint.mjJNT_SLIDE, axis=[1, 0, 0],
                        limited=True, range=[0, TRAVEL], stiffness=350, damping=5)
         body.add_geom(name=name, type=mujoco.mjtGeom.mjGEOM_CYLINDER, zaxis=[1, 0, 0],
@@ -44,10 +46,10 @@ def add_wall(spec, *, pads=PADS, wall_x=WALL_X):
                       contype=1, conaffinity=1)
         # 固定轴座连接墙和键帽，只绘制轴座，碰撞由墙和键帽负责。
         body_base = (wall_x + face_x + 2 * HALF_THICKNESS) / 2
-        spec.worldbody.add_geom(name=f"{name}_mount", type=mujoco.mjtGeom.mjGEOM_CYLINDER,
-                                pos=[body_base, y, z], zaxis=[1, 0, 0],
-                                size=[RADIUS * 0.8, wall_x - body_base, 0],
-                                rgba=[0.21, 0.24, 0.26, 1], contype=0, conaffinity=0)
+        mount.add_geom(name=f"{name}_mount", type=mujoco.mjtGeom.mjGEOM_CYLINDER,
+                       pos=[body_base, y, z], zaxis=[1, 0, 0],
+                       size=[RADIUS * 0.8, wall_x - body_base, 0],
+                       rgba=[0.21, 0.24, 0.26, 1], contype=0, conaffinity=0)
     for key in spec.keys:
         key.qpos = [*key.qpos, *np.zeros(len(pads))]
 
@@ -217,7 +219,7 @@ def consecutive(mask, count):
 
 def score_button(travel, forces, other, active, index, dt, names=tuple(PADS)):
     hand = forces[:, index] > 0.001
-    steps = round(0.04 / dt)
+    steps = round(PRESS_HOLD / dt)
     fired = consecutive(active & hand & (travel[:, index] >= TRIGGER), steps)
     wrong = [name for i, name in enumerate(names) if np.any(
         (travel[:, i] >= TRIGGER) & ((i != index) | ~active | (other[:, i] > 0.001)))]

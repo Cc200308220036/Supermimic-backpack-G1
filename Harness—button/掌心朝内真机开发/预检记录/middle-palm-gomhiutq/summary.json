@@ -1,0 +1,24 @@
+{
+  "run_dir": "/home/jeir/chenyiwei/Supermimic_ws/Harness-button-palm-inward/runs/middle-palm-gomhiutq",
+  "execute": false,
+  "reference": "中位掌心朝内",
+  "realtime_preflight": true,
+  "stop_force_n": 15.0,
+  "motion_replay": {
+    "frames": 383,
+    "waypoints": 14,
+    "gains_match_simulation": true,
+    "wrist_roll_deg": 6.548761043659307,
+    "max_right_arm_target_speed_rad_s": 1.7999982837372308,
+    "command_compute_ms_p99_max": [
+      5.602062720226968,
+      34.65423900070164
+    ],
+    "target_xyz_foot_relative_m": [
+      0.5090574937147929,
+      -0.17310503379017395,
+      0.8491208207951736
+    ]
+  },
+  "robot_preflight_ready": true
+}

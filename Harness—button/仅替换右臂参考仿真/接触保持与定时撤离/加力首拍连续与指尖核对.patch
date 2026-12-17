@@ -1,0 +1,193 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -34,6 +34,10 @@
+ CONTACT_HOLD_S = 3.5
+ CONTACT_FORCE_N = 1.2
+ CONTACT_TICKS = 3
++CONTACT_TIP_APPROACH_M = .012
++CONTACT_HAND_LEAD_M = .007
++CONTACT_ENTRY_S = .32
++CONTACT_REALIGN_S = .40
+ FORCE_CONFIRM_TICKS = 2
+ FORCE_SPIKE_OVERRIDE_N = 25.0
+ CONTACT_FORCE_RATE_N_S = 8.
+@@ -143,8 +147,10 @@
+         self.contact_ticks = self.load_ticks = 0
+         self.force_confirm_ticks = 0
+         self.loading = False
++        self.contact_face_ready = False
+         self.contact_x = None
+-        self.contact_yz = None
++        self.contact_entry_arm = None
++        self.contact_missed_ticks = 0
+         self.contact_advance = 0.
+         self.previous_contact_x = None
+         self.contact_velocity_x = 0.
+@@ -152,6 +158,7 @@
+         self.force_trim = 0.
+         self.filtered_force = 0.
+         self.approach_torque = np.zeros(len(ARM))
++        self.contact_entry_torque = np.zeros(len(ARM))
+ 
+     def abort(self, step, reason):
+         self.trigger_reason = reason
+@@ -161,7 +168,7 @@
+         self.target_force_active = False
+ 
+     def force_trigger_enabled(self, hand_gap_m):
+-        return self.loading
++        return self.loading and self.contact_face_ready
+ 
+     def force_reached(self, force):
+         if not self.target_force_active or force is None:
+@@ -177,14 +184,29 @@
+             self.filtered_force += .24 * (force - self.filtered_force)
+         else:
+             force = None
+-        if self.open and not self.released and not self.loading and self.align < step <= self.last:
+-            # 在近键区用连续反力确认接触，随后由力值决定收手。
+-            contact = (hand_gap_m is not None and hand_gap_m <= REALIGN_DISTANCE_M
+-                       and force is not None and force >= CONTACT_FORCE_N)
+-            self.contact_ticks = self.contact_ticks + 1 if contact else 0
++        eligible = self.open and not self.released and self.align < step <= self.last
++        near_contact = (hand_gap_m is not None and hand_gap_m <= REALIGN_DISTANCE_M
++                        and force is not None and force >= CONTACT_FORCE_N)
++        self.contact_face_ready = False
++        if eligible and force is not None and hand_gap_m is not None and (self.loading or near_contact):
++            data = self.estimator.data
++            tip = self.from_world @ (data.site_xpos[self.geometry.tcp] - self.geometry.foot_origin(data))
++            error = tip - self.target
++            # 同时核对键面内偏差和手部外缘。外缘明显领先时，关节反力可能来自手掌。
++            hand_lead = -hand_gap_m - error[0]
++            self.contact_face_ready = bool(
++                error[0] >= -CONTACT_TIP_APPROACH_M and np.linalg.norm(error[1:]) <= ALIGN_TOLERANCE
++                and hand_lead <= CONTACT_HAND_LEAD_M
++            )
++        if not self.loading:
++            self.contact_ticks = self.contact_ticks + 1 if near_contact and self.contact_face_ready else 0
+             if self.contact_ticks >= CONTACT_TICKS:
++                self.contact_entry_torque = self.approach_torque.copy()
+                 self.loading = True
+                 self.rate = 0.
++        elif eligible and not self.contact_face_ready and force is not None and force >= self.threshold:
++            self.abort(step, "反力达到设定值时指尖已偏离键帽")
++            return
+         super().take_sample(step, force, tick, hand_gap_m=hand_gap_m)
+ 
+     def withdrawal_progress(self, step):
+@@ -273,7 +295,6 @@
+         if self.loading:
+             if self.contact_x is None:
+                 self.contact_x = self.previous_contact_x = tip[0]
+-                self.contact_yz = tip[1:].copy()
+                 self.load_force = float(np.clip(self.filtered_force, 0., self.threshold))
+             self.load_ticks += 1
+             if tip[0] - self.contact_x > CONTACT_TRAVEL_M:
+@@ -285,6 +306,14 @@
+             measured_speed = (tip[0] - self.previous_contact_x) / self.dt
+             self.contact_velocity_x = .68 * self.contact_velocity_x + .32 * measured_speed
+             self.previous_contact_x = tip[0]
++            if not self.contact_face_ready:
++                self.force_trim = 0.
++                self.contact_missed_ticks += 1
++                if self.contact_missed_ticks >= round(CONTACT_REALIGN_S / self.dt):
++                    self.abort(step, "指尖偏离键帽，结束本次按压")
++                    return "平滑撤离"
++                return "接触后重新对准指尖"
++            self.contact_missed_ticks = 0
+             self.load_force = min(self.threshold, self.load_force + CONTACT_FORCE_RATE_N_S * self.dt)
+             deficit = self.load_force - self.filtered_force
+             # 接触确认后沿键面法向匀速补进，到目标反力时立即撤离。
+@@ -387,6 +416,8 @@
+             "body_correction_yz_mm": (1000. * self.body_correction).tolist(),
+             "press_tracking_bias_mm": 1000. * self.press_bias,
+             "reference_push_loading": self.loading,
++            "contact_ready_ticks": self.contact_ticks,
++            "contact_face_ready": self.contact_face_ready,
+             "contact_hold_x_m": self.contact_x,
+             "contact_advance_mm": 1000. * self.contact_advance,
+             "withdrawal_tick": self.withdrawal_tick,
+@@ -413,22 +444,28 @@
+ 
+     def shape_approach(self, raw, q, base):
+         if self.contact_x is not None:
+-            # 保持全身参考进度，单独沿键面法向补进手端。
+-            commanded = q.copy()
+-            previous_arm = q[ARM] if self.load_ticks == 1 else self.motor.previous[ARM]
+-            commanded[ARM] = previous_arm
++            previous_arm = self.motor.previous[ARM]
++            if self.contact_entry_arm is None:
++                self.contact_entry_arm = previous_arm.copy()
++                raw[ARM] = previous_arm
++                return
+             geo = self.geometry
+-            tip, _ = geo.measure(commanded, self.from_world @ base)
++            geo.measure(q, self.from_world @ base)
+             mujoco.mj_comPos(geo.model, geo.data)
+             mujoco.mj_jacSite(geo.model, geo.data, geo.jacobian, None, geo.tcp)
+             jacobian = geo.jacobian[:, geo.arm_dofs]
+-            center = smoothstep(self.load_ticks * self.dt / .65)
+-            goal_yz = self.contact_yz + center * (self.target[1:] - self.contact_yz)
+-            goal = np.r_[self.contact_x + self.contact_advance, goal_yz]
++            blend = smoothstep((self.load_ticks - 1) * self.dt / CONTACT_ENTRY_S)
++            goal = np.r_[self.contact_x + self.contact_advance, self.target[1:]]
++            actual = self.target + self.error
++            offset = np.clip(goal - actual, [-.040, -.025, -.025], [.018, .025, .025])
++            if not self.contact_face_ready:
++                offset[0] = min(0., offset[0])
+             correction = jacobian.T @ np.linalg.solve(
+-                jacobian @ jacobian.T + .025**2 * np.eye(3), goal - tip,
++                jacobian @ jacobian.T + .025**2 * np.eye(3), offset,
+             )
+-            raw[ARM] = np.clip(previous_arm + np.clip(correction, -.02, .02), *self.limits.T)
++            goal_arm = raw[ARM] + np.clip(correction, -.12, .12)
++            raw[ARM] = np.clip(self.contact_entry_arm + blend * (goal_arm - self.contact_entry_arm),
++                               *self.limits.T)
+         if self.open:
+             previous = self.motor.previous[WRIST_ROLL]
+             increment = WRIST_ROLL_SPEED_RAD_S * self.dt
+@@ -449,8 +486,11 @@
+         if self.loading:
+             deficit = self.load_force - self.filtered_force
+             request = self.load_force + .65 * deficit + self.force_trim - 60. * self.contact_velocity_x
+-            effort += geo.jacobian[0, geo.arm_dofs] * np.clip(request, 0., 23.)
+-            self.approach_torque = np.clip(effort, -5., 5.)
++            if self.contact_face_ready:
++                effort += geo.jacobian[0, geo.arm_dofs] * np.clip(request, 0., 23.)
++            torque = np.clip(effort, -5., 5.)
++            blend = smoothstep((self.load_ticks - 1) * self.dt / CONTACT_ENTRY_S)
++            self.approach_torque = self.contact_entry_torque + blend * (torque - self.contact_entry_torque)
+             support[ARM] = self.approach_torque
+             return support
+         if self.open:
+--- a/motion/G1_work/standing_handover_fixed/press_profile.py
++++ b/motion/G1_work/standing_handover_fixed/press_profile.py
+@@ -52,18 +52,22 @@
+         mujoco.mju_mat2Quat(data.qpos[3:7], base.ravel())
+         mujoco.mj_kinematics(model, data)
+ 
++    def foot_origin(self, data):
++        center = data.site_xpos[self.feet, :2].mean(axis=0)
++        soles = self.soles
++        floor = (data.geom_xpos[soles, 2] - self.model.geom_size[soles, 0]
++                 - np.abs(data.geom_xmat[soles, 8]) * self.model.geom_size[soles, 1]).min()
++        return np.r_[center, floor]
++
+     def measure(self, q, base):
+         self._set_pose(q, base)
+         model, data = self.model, self.data
+-        center = data.site_xpos[self.feet, :2].mean(axis=0)
+-        soles = self.soles
+-        floor = (data.geom_xpos[soles, 2] - model.geom_size[soles, 0]
+-                 - np.abs(data.geom_xmat[soles, 8]) * model.geom_size[soles, 1]).min()
+-        tip = data.site_xpos[self.tcp] - np.r_[center, floor]
++        origin = self.foot_origin(data)
++        tip = data.site_xpos[self.tcp] - origin
+         arm = self.arm
+         front = (data.geom_xpos[arm, 0] + model.geom_size[arm, 0]
+                  + np.abs(data.geom_xmat[arm, 2]) * model.geom_size[arm, 1]).max()
+-        return tip, float(max(front - center[0], tip[0]))
++        return tip, float(max(front - origin[0], tip[0]))
+ 
+     def contact_correction(self, q, base, height, press_fraction, *, lateral_target=None):
+         import mujoco

@@ -1,0 +1,211 @@
+{
+  "only_simulation": true,
+  "training_iteration": 75999,
+  "policy_hz": 50,
+  "physical_step_s": 0.002,
+  "transition_s": 2.8,
+  "planned_fixed_stand_s": 5.0,
+  "initial": "同一真机接管初始姿态，仿真统一从零速度和同一足底接触高度开始",
+  "sling_model": "躯干上方虚拟吊点，记录中的吊架力未知，主对照取初始体重 90%，另作 100% 匹配对照",
+  "training_reference": "g1/csv/221128/neutral_idle_loop_001__A076.csv",
+  "training_clip_frame": 0,
+  "cases": [
+    {
+      "case": "pelvis_back_40mm",
+      "support_initial_fraction": 0.9,
+      "ground_clearance_mm": 0.0,
+      "end_time_s": 1.436,
+      "stop": {
+        "time_s": 1.436,
+        "reason": "关节实测角超出运行范围",
+        "absolute_tilt_deg": 9.939636837351056,
+        "relative_tilt_deg": 8.332710804291704,
+        "gyro_rad_s": 0.3613114619842657,
+        "left_ankle_rad": -0.1527165529989677,
+        "joint_max_rad_s": 0.8623050344011846
+      },
+      "completed_transition": false,
+      "full_training_gains_first_s": null,
+      "longest_stable_hold_s": 0.0,
+      "stable_samples": 0,
+      "hold_s": 0.0,
+      "max_absolute_tilt_deg": 10.285579549903122,
+      "last_hold_tilt_deg": null,
+      "last_hold_ankle_range_rad": null,
+      "max_foot_site_shift_after_transition_mm": null,
+      "hold_contact_normal_force_median_N": null,
+      "hold_max_relative_foot_change_mm": null,
+      "final_three_s": null,
+      "final_three_s_continuously_stable": false
+    },
+    {
+      "case": "training_first_frame",
+      "support_initial_fraction": 0.9,
+      "ground_clearance_mm": 0.0,
+      "end_time_s": 1.116,
+      "stop": {
+        "time_s": 1.116,
+        "reason": "关节或骨盆速度超过运行范围",
+        "absolute_tilt_deg": 7.1164257330361735,
+        "relative_tilt_deg": 11.546027094867059,
+        "gyro_rad_s": 1.53195455896212,
+        "left_ankle_rad": -0.1789455361978926,
+        "joint_max_rad_s": 3.0479500299639812
+      },
+      "completed_transition": false,
+      "full_training_gains_first_s": null,
+      "longest_stable_hold_s": 0.0,
+      "stable_samples": 0,
+      "hold_s": 0.0,
+      "max_absolute_tilt_deg": 9.403730024323579,
+      "last_hold_tilt_deg": null,
+      "last_hold_ankle_range_rad": null,
+      "max_foot_site_shift_after_transition_mm": null,
+      "hold_contact_normal_force_median_N": null,
+      "hold_max_relative_foot_change_mm": null,
+      "final_three_s": null,
+      "final_three_s_continuously_stable": false
+    },
+    {
+      "case": "pelvis_back_40mm",
+      "support_initial_fraction": 1.0,
+      "ground_clearance_mm": 0.0,
+      "end_time_s": 7.8,
+      "stop": null,
+      "completed_transition": true,
+      "full_training_gains_first_s": 2.8000000000000003,
+      "longest_stable_hold_s": 0.0,
+      "stable_samples": 0,
+      "hold_s": 5.0,
+      "max_absolute_tilt_deg": 10.398950445455517,
+      "last_hold_tilt_deg": 3.168422513792409,
+      "last_hold_ankle_range_rad": [
+        -0.34440298172850303,
+        -0.26982678209094785
+      ],
+      "max_foot_site_shift_after_transition_mm": [
+        56.299251645834026,
+        46.82161519211956
+      ],
+      "hold_contact_normal_force_median_N": [
+        76.66529580331476,
+        49.381977540624604
+      ],
+      "hold_max_relative_foot_change_mm": 56.22215186771742,
+      "final_three_s": {
+        "n": 151,
+        "absolute_tilt_max_deg": 3.1994671036197593,
+        "gyro_rms_rad_s": 0.004093274459324396,
+        "peak_joint_speed_rad_s": 0.027899046877823224,
+        "foot_shift_after_transition_mm": [
+          56.299251645834026,
+          43.221333402703124
+        ],
+        "relative_foot_change_range_mm": [
+          34.326284286873225,
+          41.29196396045303
+        ],
+        "max_joint_tracking_error_range_deg": [
+          17.13403131665238,
+          17.71337920728234
+        ],
+        "violation_samples": {
+          "joint_error_gt_15deg": 151,
+          "relative_foot_change_gt_70mm": 0,
+          "relative_tilt_gt_4deg": 0,
+          "speed_condition": 0
+        }
+      },
+      "final_three_s_continuously_stable": false
+    },
+    {
+      "case": "training_first_frame",
+      "support_initial_fraction": 1.0,
+      "ground_clearance_mm": 0.0,
+      "end_time_s": 7.8,
+      "stop": null,
+      "completed_transition": true,
+      "full_training_gains_first_s": 2.8000000000000003,
+      "longest_stable_hold_s": 0.0,
+      "stable_samples": 0,
+      "hold_s": 5.0,
+      "max_absolute_tilt_deg": 7.028100971611775,
+      "last_hold_tilt_deg": 3.590426300045476,
+      "last_hold_ankle_range_rad": [
+        -0.06930826097494071,
+        -0.050708453930865476
+      ],
+      "max_foot_site_shift_after_transition_mm": [
+        51.328387801054824,
+        8.549697645089571
+      ],
+      "hold_contact_normal_force_median_N": [
+        94.78751602654586,
+        95.86261533904566
+      ],
+      "hold_max_relative_foot_change_mm": 112.40231054221056,
+      "final_three_s": {
+        "n": 151,
+        "absolute_tilt_max_deg": 3.590426300045476,
+        "gyro_rms_rad_s": 0.0014062493787731904,
+        "peak_joint_speed_rad_s": 0.02287075964972854,
+        "foot_shift_after_transition_mm": [
+          51.328387801054824,
+          8.549697645089571
+        ],
+        "relative_foot_change_range_mm": [
+          102.06128809283413,
+          104.97845235043485
+        ],
+        "max_joint_tracking_error_range_deg": [
+          14.47248066356393,
+          14.533861266430943
+        ],
+        "violation_samples": {
+          "joint_error_gt_15deg": 0,
+          "relative_foot_change_gt_70mm": 151,
+          "relative_tilt_gt_4deg": 0,
+          "speed_condition": 0
+        }
+      },
+      "final_three_s_continuously_stable": false
+    }
+  ],
+  "reference_selection": {
+    "training_manifest_clips": 129296,
+    "neutral_idle_non_mirrored_starts_checked": 68,
+    "qualified_starts": 45,
+    "selection_window_s": 0.5,
+    "selection_method": "前 25 帧静止与足底几何筛选，按实机起始关节姿态和脚位接近程度排序",
+    "selected_row": {
+      "clip_id": "g1/csv/221128/neutral_idle_loop_001__A076.csv",
+      "clip_index": 32095,
+      "global_frame": 12949012,
+      "frame_in_clip": 0,
+      "score": 0.2893202139297989,
+      "max_first_dq_rad_s": 0.02688138745725155,
+      "joint_vel_rms_rad_s": 0.011124354787170887,
+      "p95_joint_vel_rad_s": 0.08985090255737305,
+      "p95_base_speed_m_s": 0.002831181278452277,
+      "p95_gyro_rad_s": 0.01483841985464096,
+      "base_tilt_deg": 4.521643161773682,
+      "foot_tilt_deg": [
+        1.013785360544818,
+        1.272538824295246
+      ],
+      "relative_foot_height_m": -0.002208537197834426,
+      "feet_fore_aft_m": -0.01603098031208911,
+      "feet_width_m": 0.2374574632268085,
+      "measured_pose_rms_rad": 0.26873379126311253,
+      "measured_pose_max_rad": 0.6686625480651855,
+      "offset_pose_rms_rad": 0.28251931928741963,
+      "measured_stance_distance_m": 0.020866123113970698
+    },
+    "yaw_alignment": "首帧参考只对齐航向，保留原始关节角、骨盆俯仰与侧倾"
+  },
+  "notes": [
+    "相同的虚拟吊架配置、起始姿态、阻尼首帧和 2.8 秒增益曲线。只在同一设定内比较参考。",
+    "吊架承担比例描述初始虚拟力，脚掌实际载荷取决于仿真接触和吊点运动。",
+    "以最终连续 3 秒满足原项目站立判定作为本次短时结果，关节最大角度误差限值为 15 度，双脚相对位置变化限值为 70 毫米。"
+  ]
+}

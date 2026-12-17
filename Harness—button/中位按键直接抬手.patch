@@ -1,0 +1,268 @@
+--- a/motion/G1_work/button_deployment/press_kinematics.py
++++ b/motion/G1_work/button_deployment/press_kinematics.py
+@@ -17,21 +17,20 @@
+     center = entry.press_frame - 1
+     first, last = center - entry.hold_frames, center + entry.hold_frames
+     align, withdraw = first - entry.clearance_hold, last + entry.clearance_hold
+-    lifted = align - 2 * entry.clearance_hold
+     travel = entry.ramp_frames + entry.clearance_hold
+-    engage = lifted - travel
+-    start = engage - entry.clearance_hold
++    return_reference = align - 2 * entry.clearance_hold - travel
++    start = 0
+     finish = min(len(starting_path) - 1, withdraw + travel + 2 * entry.clearance_hold)
+     release = finish - entry.clearance_hold
+-    lift_start = engage + entry.clearance_hold
+     back = withdraw + entry.clearance_hold
+     lowered = release - entry.clearance_hold
+-    if not (0 <= start < engage < lift_start < lifted < align < first <= last
+-            < withdraw < back < lowered < release < finish < len(starting_path)):
++    if not (0 < entry.clearance_hold < align < first <= last
++            < withdraw < back < lowered < release < finish < len(starting_path)
++            and 0 <= return_reference < align):
+         raise ValueError("参考长度不足以排入抬手、平推和收手")
+ 
+     frames = np.arange(len(starting_path))
+-    blend = smoothstep((frames - start) / (engage - start))
++    blend = smoothstep(frames / entry.clearance_hold)
+     blend *= smoothstep((finish - frames) / (finish - release))
+     goals = starting_path.copy()
+ 
+@@ -39,24 +38,24 @@
+         t = smoothstep((frames[begin:end + 1] - begin) / (end - begin))
+         goals[begin:end + 1] = origin + t[:, None] * (goal - origin)
+ 
+-    # 先在髋外侧准备抬手，再固定前后、左右坐标上抬。
+-    entry_point = starting_path[engage]
++    # 收手仍先退至髋外侧，再落手。
++    entry_point = starting_path[return_reference]
+     standoff = marker - np.array([2 * APPROACH_CLEARANCE_M, 0.0, 0.0])
+     low = entry_point.copy()
+     low[0] = min((entry_point[0] + marker[0]) / 2, standoff[0])
+     raised = low.copy()
+     raised[2] = marker[2]
+     pressed = marker + np.array([entry.press_offset[0], 0.0, 0.0])
+-    move(engage, lift_start, entry_point, low)
+-    move(lift_start, lifted, low, raised)
+-    move(lifted, align, raised, standoff)
++    # 从首帧直接抬到键帽前的对准点，三个坐标共用同一条五次时间曲线。
++    move(start, align, starting_path[start], standoff)
+     move(align, first, standoff, pressed)
+     goals[first:last + 1] = pressed
+     move(last, withdraw, pressed, standoff)
+     move(withdraw, back, standoff, raised)
+     move(back, lowered, raised, low)
+     move(lowered, release, low, starting_path[release])
+-    return goals, blend, (start, lifted, align, first, last, withdraw, finish)
++    # 抬手结束与横向对准共用一个参考帧。
++    return goals, blend, (start, align, align, first, last, withdraw, finish)
+ 
+ 
+ class RecordedArm:
+@@ -91,8 +90,8 @@
+             out[i] = self.hand_at(arm)
+         return out
+ 
+-    def solve(self, measured_arm, command_arm, goals, blend, limits, step, span):
+-        start, *_, finish = span
++    def solve(self, measured_arm, command_arm, goals, blend, limits, step, span, *, lift_step=None):
++        start, lifted, *_, finish = span
+         arm = command_arm.copy()
+         # 位移残差以米计。小幅姿态约束保留记录中可达到的肩、肘和腕构型。
+         pose_weight = 0.003
+@@ -104,8 +103,9 @@
+             carried = arm[i - 1] + command_arm[i] - command_arm[i - 1]
+             return_budget = (finish - i) * step
+             lower, upper = limits[i].T
+-            minimum = np.maximum.reduce([lower, arm[i - 1] - step, command_arm[finish] - return_budget])
+-            maximum = np.minimum.reduce([upper, arm[i - 1] + step, command_arm[finish] + return_budget])
++            increment = lift_step if lift_step is not None and i <= lifted else step
++            minimum = np.maximum.reduce([lower, arm[i - 1] - increment, command_arm[finish] - return_budget])
++            maximum = np.minimum.reduce([upper, arm[i - 1] + increment, command_arm[finish] + return_budget])
+             if np.any(minimum >= maximum):
+                 raise ValueError(f"第 {i + 1} 帧的右臂位置、速度或力矩范围没有公共解")
+ 
+--- a/motion/G1_work/button_deployment/live_press.py
++++ b/motion/G1_work/button_deployment/live_press.py
+@@ -7,7 +7,7 @@
+ from plan_button import world_from_level
+ from standing_handover_fixed.a483_reach import APPROACH_CLEARANCE_M, KINEMATICS, MAX_ERROR_M, RIGHT_ARM_JOINTS
+ from standing_handover_fixed.observe_robot import NAMES
+-from standing_handover_fixed.press_profile import BODY_JOINTS, PressGeometry
++from standing_handover_fixed.press_profile import BODY_JOINTS, PressGeometry, press_step_limit
+ 
+ 
+ def body_feedback(recorded, positions, weights):
+@@ -72,12 +72,12 @@
+         original_arm = joints[:, RIGHT_ARM_JOINTS]
+         original_hand = recorded.positions(original_arm)
+         goals, weights, span = make_waypoints(target_m, original_hand, entry)
+-        _, lifted, aligned, first, last, withdrawn, _ = span
++        start, lifted, aligned, first, last, withdrawn, _ = span
+         motor = package.motor
+         limits = np.broadcast_to(package.soft_limits[RIGHT_ARM_JOINTS],
+                                  (len(joints), len(RIGHT_ARM_JOINTS), 2))
+         arm = recorded.solve(expected_q[:, RIGHT_ARM_JOINTS], original_arm, goals, weights,
+-                             limits, motor.step_limit, span)
++                             limits, motor.step_limit, span, lift_step=press_step_limit(motor))
+         hand = recorded.positions(arm)
+         close = slice(aligned, withdrawn + 1)
+         hold = slice(first, last + 1)
+@@ -114,7 +114,8 @@
+         payload = {
+             "staged_approach": {"steps": [lifted, aligned, first, withdrawn, back],
+                                 "target": np.asarray(target_m).copy(),
+-                                "anchor_yaw": float(np.arctan2(heading[1, 0], heading[0, 0]))},
++                                "anchor_yaw": float(np.arctan2(heading[1, 0], heading[0, 0])),
++                                "lift_height": goals[:aligned + 1, 2].copy()},
+             "position": arm,
+             "blend": weights,
+             "body": expected_q[:, BODY_JOINTS],
+@@ -123,7 +124,7 @@
+         }
+         info = {
+             "body_motion_source": self.source,
+-            "lift_start_frame": lifted + 1 - entry.ramp_frames,
++            "lift_start_frame": start + 1,
+             "lifted_frame": lifted + 1,
+             "alignment_frame": aligned + 1,
+             "withdrawn_frame": withdrawn + 1,
+--- a/motion/G1_work/standing_handover_fixed/press_profile.py
++++ b/motion/G1_work/standing_handover_fixed/press_profile.py
+@@ -9,6 +9,11 @@
+ BODY_JOINTS = np.array([i for i, name in enumerate(NAMES)
+                        if name.startswith("waist_") or "_hip_" in name
+                        or "_ankle_" in name or "_knee_" in name])
++
++
++def press_step_limit(motor):
++    period = motor.step_limit / motor.target_speed
++    return period * min(motor.target_speed, .4 * motor.measured_speed_limit)
+ 
+ 
+ class PressGeometry:
+@@ -85,12 +90,14 @@
+ 
+             steps = np.asarray(course["steps"])
+             if (steps.shape != (5,) or not np.issubdtype(steps.dtype, np.integer)
+-                    or not 0 < steps[0] < steps[1] < steps[2] < steps[3] < steps[4] < frames
++                    or not 0 < steps[0] <= steps[1] < steps[2] < steps[3] < steps[4] < frames
+                     or not np.all(self.blend[steps[0]:steps[3] + 1] == 1)):
+                 raise ValueError("中位按键各阶段的帧序或接管权重异常")
+             self.course = tuple(steps)
+-            control_period = motor.step_limit / motor.target_speed
+-            self.arm_step_limit = control_period * min(motor.target_speed, .4 * motor.measured_speed_limit)
++            self.lift_height = None
++            if "lift_height" in course:
++                self.lift_height = self._array(course["lift_height"], (steps[1] + 1,))
++            self.arm_step_limit = press_step_limit(motor)
+             self.target = self._array(course["target"], (3,))
+             self.anchor_yaw = float(course["anchor_yaw"])
+             if not np.isfinite(self.anchor_yaw):
+@@ -144,8 +151,13 @@
+         target = raw[arm] + weight * (self.position[step] + correction - raw[arm])
+         if self.course is not None:
+             lifted, aligned, pressed, withdrawn, back = self.course
+-            if lifted <= step <= back:
+-                fade = min(1., (step - lifted) / (aligned - lifted), (back - step) / (back - withdrawn))
++            if self.lift_height is not None and step < aligned:
++                offset = self.geometry.contact_correction(q, self.from_world @ base, self.lift_height[step], 0.)
++                target += weight * offset
++            elif lifted <= step <= back:
++                # 一段抬手在同一帧到高并对准。旧动作仍按两帧间距渐入。
++                approach = 1. if lifted == aligned else (step - lifted) / (aligned - lifted)
++                fade = min(1., approach, (back - step) / (back - withdrawn))
+                 ramp = pressed - aligned
+                 fraction = np.clip(min((step - aligned) / ramp, (withdrawn - step) / ramp), 0., 1.)
+                 offset = self.geometry.contact_correction(q, self.from_world @ base, self.target[2], fraction)
+--- a/recompute_middle_press.py
++++ b/recompute_middle_press.py
+@@ -19,6 +19,7 @@
+ from button_deployment.press_kinematics import RecordedArm, make_waypoints
+ from standing_handover_fixed.a483_reach import MAX_ERROR_M, RIGHT_ARM_JOINTS
+ from standing_handover_fixed.geometry import rotation
++from standing_handover_fixed.press_profile import press_step_limit
+ from standing_handover_fixed.robot_standing import predicted_torque
+ 
+ 
+@@ -28,13 +29,13 @@
+ 
+ 
+ def check_motor_commands(package, entry, desired, states, original, previous, anchor_base, *,
+-                         gravity_enabled, shoulder_roll_feedforward=False, full_arm_feedforward=False):
++                         gravity_enabled, lift_frames, shoulder_roll_feedforward=False, full_arm_feedforward=False):
+     support = np.zeros_like(desired)
+     if gravity_enabled:
+         gravity = MiddleArmGravity(
+             shoulder_roll=shoulder_roll_feedforward, full_arm=full_arm_feedforward, motor=package.motor,
+         )
+-        support[:, gravity.joint_indices] = gravity.profile(entry, desired, anchor_base)
++        support[:, gravity.joint_indices] = gravity.profile(entry, desired, anchor_base, lift_frames=lift_frames)
+     package.motor.previous = previous.copy()
+     candidate = original.copy()
+     for i, (raw, state, gains) in enumerate(zip(desired, states, original[:, :, 2:4], strict=True)):
+@@ -49,18 +50,17 @@
+         except RuntimeError as error:
+             estimated = predicted_torque(candidate[i], state)
+             axes = np.flatnonzero(
+-                (np.abs(estimated) > package.motor.torque_limit)
++                (np.abs(estimated) > package.motor.estimated_torque_limit)
++                | (np.abs(candidate[i, :, 4]) > package.motor.torque_limit)
+                 | (candidate[i, :, 0] < package.motor.lower)
+                 | (candidate[i, :, 0] > package.motor.upper)
+             )
+-            details = ", ".join(f"{a483.NAMES[j]} {estimated[j]:.3f} 牛米" for j in axes)
+-            raise ValueError(f"第 {i + 1} 帧控制量超限 {details}") from error
++            details = ", ".join(a483.NAMES[j] for j in axes)
++            raise ValueError(f"第 {i + 1} 帧 {error} {details}".rstrip()) from error
+     torque = np.array([predicted_torque(frame, state)
+                        for frame, state in zip(candidate, states, strict=True)])
+     if not np.allclose(candidate[:, RIGHT_ARM_JOINTS, 0], desired[:, RIGHT_ARM_JOINTS], atol=1e-9, rtol=0):
+         raise ValueError("候选右臂角度经过控制器限速后发生变化")
+-    if (np.abs(torque) > package.motor.torque_limit + 1e-9).any():
+-        raise ValueError("候选合成力矩超出现场限制")
+     return candidate, torque
+ 
+ 
+@@ -115,10 +115,11 @@
+     kd = original[:, RIGHT_ARM_JOINTS, 3]
+     if not np.isfinite(kp).all() or (kp <= 0).any():
+         raise ValueError("记录中的右臂位置增益无效")
+-    limit = motor.torque_limit[RIGHT_ARM_JOINTS]
++    feedforward_limit = motor.torque_limit[RIGHT_ARM_JOINTS]
++    estimated_limit = motor.estimated_torque_limit[RIGHT_ARM_JOINTS]
+     reserve = motor.torque_reserve_nm[RIGHT_ARM_JOINTS]
+     # 限制位置项与阻尼项的合力矩，让原控制器能在前馈范围内保留已有力矩余量。
+-    position_torque_max = limit + np.maximum(0.0, limit - reserve)
++    position_torque_max = feedforward_limit + np.maximum(0.0, estimated_limit - reserve)
+     velocity_term = kd * states[:, RIGHT_ARM_JOINTS, 1]
+     q_min = measured_arm + (velocity_term - position_torque_max) / kp
+     q_max = measured_arm + (velocity_term + position_torque_max) / kp
+@@ -126,7 +127,8 @@
+         np.maximum(motor.lower[RIGHT_ARM_JOINTS], q_min),
+         np.minimum(motor.upper[RIGHT_ARM_JOINTS], q_max),
+     ), axis=-1)
+-    arm = recorded.solve(measured_arm, command_arm, goals, blend, bounds, step, span)
++    arm = recorded.solve(measured_arm, command_arm, goals, blend, bounds, step, span,
++                         lift_step=press_step_limit(motor))
+     hand = recorded.positions(arm)
+     start, lifted, align, first, last, withdraw, finish = span
+     close = slice(align, withdraw + 1)
+@@ -185,7 +187,8 @@
+     full_arm_feedforward = list(gravity_axes) == [a483.NAMES[i] for i in a483.ARM_GRAVITY_FULL_JOINTS]
+     candidate, torque = check_motor_commands(
+         package, entry, desired, states, original, previous, anchor_base,
+-        gravity_enabled=gravity_enabled, shoulder_roll_feedforward=shoulder_roll_feedforward,
++        gravity_enabled=gravity_enabled, lift_frames=(start + 1, lifted + 1),
++        shoulder_roll_feedforward=shoulder_roll_feedforward,
+         full_arm_feedforward=full_arm_feedforward,
+     )
+     unaffected = [joint for joint in range(len(a483.NAMES)) if joint not in RIGHT_ARM_JOINTS]
+@@ -197,6 +200,7 @@
+         [a483.NAMES[j] for j in RIGHT_ARM_JOINTS], np.abs(torque[:, RIGHT_ARM_JOINTS]).max(axis=0).tolist(), strict=True,
+     ))
+     report["right_arm_motor_torque_limit_nm"] = package.motor.torque_limit[RIGHT_ARM_JOINTS].tolist()
++    report["right_arm_estimated_torque_limit_nm"] = estimated_limit.tolist()
+     report["offline_validation_passed"] = True
+     np.savez_compressed(
+         out / "candidate_press.npz", joint_names=np.array(a483.NAMES),

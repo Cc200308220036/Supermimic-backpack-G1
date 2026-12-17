@@ -1,0 +1,116 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -16,6 +16,8 @@
+ ALIGN_TOLERANCE = .010
+ ALIGN_TICKS = 5
+ ALIGN_TIMEOUT = 8.
++LIFT_ALIGN_S = 1.05
++LIFT_ALIGN_RAMP_S = .28
+ RAMP_TIME = .9
+ SLOW_DISTANCE_M = .140
+ FINE_DISTANCE_M = .045
+@@ -52,14 +54,17 @@
+     if max(face_error.max(), press_error.max()) > ALIGN_TOLERANCE:
+         raise ValueError("SuperMimic 右臂参考的指尖规划误差超过 10 毫米")
+ 
++    lift_start = max(0, align - round(LIFT_ALIGN_S / package.dt))
++    lift_ramp = LIFT_ALIGN_RAMP_S / package.dt
+     matrices = np.zeros((len(original), len(ARM), 3))
+-    for frame in range(align, withdraw):
++    for frame in range(lift_start, withdraw):
+         kin.data.qpos[:] = kin.poses[frame]
+         point = kin.hand_at(angles[frame])
+         mujoco.mj_comPos(kin.model, kin.data)
+         mujoco.mj_jac(kin.model, kin.data, kin.jacobian, None, point, kin.body)
+         jacobian = kin.jacobian[:, kin.dofs]
+-        fade = 1. - smoothstep((frame - last) / (withdraw - last))
++        fade = smoothstep((frame - lift_start) / lift_ramp)
++        fade *= 1. - smoothstep((frame - last) / (withdraw - last))
+         matrices[frame] = fade * jacobian.T @ np.linalg.solve(
+             jacobian @ jacobian.T + .015**2 * np.eye(3), np.eye(3),
+         )
+@@ -68,7 +73,8 @@
+     joints[:, DQ_ARM] = np.gradient(angles, package.dt, axis=0)
+     joints[np.ix_([0, len(joints) - 1], DQ_ARM)] = 0.
+     press["reference_push"] = {"alignment_goal": goals[align], "maps": matrices, "last_press": last,
+-                               "alignment_pose": kin.poses[align], "press_x": float(tip[first, 0])}
++                               "alignment_pose": kin.poses[align], "press_x": float(tip[first, 0]),
++                               "lift_start": lift_start, "lift_tip": tip[:align+1]}
+     return joints
+ 
+ 
+@@ -85,6 +91,8 @@
+         self.joints = self._array(joints, (frames, 2 * N))
+         self.maps = self._array(data["maps"], (frames, len(ARM), 3))
+         self.press_x = float(data["press_x"])
++        self.lift_start = int(data["lift_start"])
++        self.lift_tip = self._array(data["lift_tip"], (self.align + 1, 3))
+         self.alignment_goal = self._array(data["alignment_goal"], (3,))
+         self.alignment_pose = self._array(data["alignment_pose"], (self.geometry.model.nq,))
+         self.limits = package.soft_limits[ARM]
+@@ -143,7 +151,7 @@
+             self.error = tip - self.target
+             self.clearance = float(self.target[0] - front)
+             return super().waiting_for(step, q, base)
+-        if step < self.align:
++        if step < self.lift_start:
+             self.cursor = step + 1
+             return None
+         tip, front = self.geometry.measure(q, self.from_world @ base)
+@@ -160,12 +168,22 @@
+         if self.previous_x is not None:
+             self.forward_velocity = .68 * self.forward_velocity + .32 * (error[0] - self.previous_x) / self.dt
+         self.previous_x = float(error[0])
+-        lateral = error[1:]
++        # 抬手末段以同一帧的抬手路径为准，仅修正键面内的跟踪误差。
++        lateral = (tip - self.lift_tip[step])[1:] if step < self.align else error[1:]
+         if self.previous_error is not None:
+             self.error_velocity = .72 * self.error_velocity + .28 * ((lateral - self.previous_error) / self.dt)
+         self.previous_error = lateral.copy()
+         self.filtered = lateral.copy() if self.filtered is None else .83 * self.filtered + .17 * lateral
+         within = np.linalg.norm(lateral) <= ALIGN_TOLERANCE
++        if step < self.align:
++            # 为抬手和腕部转动提前留出净距，避免键面内修正带来前冲。
++            room = APPROACH_CLEARANCE_M + .025 - clearance
++            self.shift_standoff(float(np.clip(3. * room, 0., .045)))
++            if not within and clearance >= APPROACH_CLEARANCE_M + .005:
++                self.correct_bias()
++            self.fit_alignment()
++            self.cursor = step + 1
++            return None
+         if not self.open:
+             aligned = within and -.260 <= error[0] <= -.080 and clearance >= APPROACH_CLEARANCE_M
+             self.steady = self.steady + 1 if aligned else 0
+@@ -182,8 +200,7 @@
+             if not within:
+                 self.correct_bias()
+             if clearance < APPROACH_CLEARANCE_M + .005:
+-                retreat = np.clip(APPROACH_CLEARANCE_M + .005 - clearance, 0., .045)
+-                self.standoff_shift = max(-.035, self.standoff_shift - retreat * self.dt)
++                self.shift_standoff(float(np.clip(APPROACH_CLEARANCE_M + .005 - clearance, 0., .045)))
+             self.fit_alignment()
+             return "指尖对准"
+         if not within:
+@@ -279,6 +296,9 @@
+         measured_tip, _ = self.geometry.measure(measured, self.from_world @ base)
+         return measured_tip[1:] - nominal_tip[1:]
+ 
++    def shift_standoff(self, retreat):
++        self.standoff_shift = max(-.035, self.standoff_shift - retreat * self.dt)
++
+     def correct_bias(self):
+         increment = np.clip(-.9 * self.filtered, -.045, .045) * self.dt
+         self.bias = np.clip(self.bias + increment, -.075, .075)
+@@ -403,6 +423,12 @@
+         if not self.open:
+             frames = np.minimum(int(self.cursor) + self.clip.offsets, self.align)
+             joints = self.joints[frames].copy()
++            offset = np.r_[self.standoff_shift, self.bias]
++            correction = self.maps[frames] @ offset
++            next_frames = np.minimum(frames + 1, self.align)
++            next_correction = self.maps[next_frames] @ offset
++            joints[:, ARM] = np.clip(joints[:, ARM] + correction, *self.limits.T)
++            joints[:, DQ_ARM] += (next_correction - correction) / self.dt
+             hold = frames == self.align
+             joints[np.ix_(hold, ARM)] = self.arm_goal
+             joints[hold, N:] = 0.

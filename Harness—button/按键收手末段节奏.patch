@@ -1,0 +1,33 @@
+--- a/motion/G1_work/standing_handover_fixed/press_force.py
++++ b/motion/G1_work/standing_handover_fixed/press_force.py
+@@ -6,6 +6,7 @@
+     RIGHT_ARM_JOINTS,
+     right_hand_endpoint,
+ )
++from .control import smoothstep
+ from .observe_robot import NAMES
+ 
+ 
+@@ -124,7 +125,7 @@
+     def shape_right_arm(self, step, raw, previous, now_ns, support):
+         """衔接右臂目标和速度。在反力触发的这一拍撤销前推速度。"""
+         arm = RIGHT_ARM_JOINTS
+-        _, aligned, pressed, _, _ = self.course
++        _, aligned, pressed, withdrawn, lowering = self.course
+         gravity = np.broadcast_to(support, raw.shape)[arm]
+         if step <= aligned and not self.released:
+             self.command_gravity = gravity.copy()
+@@ -148,6 +149,13 @@
+                                 self.command_velocity + velocity_step)
+         travel = np.clip(next_velocity * interval, np.minimum(distance, 0.), np.maximum(distance, 0.))
+         travel = np.clip(travel, -speed_limit * interval, speed_limit * interval)
++        if step > lowering:
++            # 退到杆前净距后，七轴沿同一比例减速，连续衔接落臂和末帧站立。
++            blend = smoothstep((step - lowering) / (lowering - withdrawn))
++            travel_limit = (1.0 - 0.5 * blend) * speed_limit * interval
++            largest_step = np.max(np.abs(travel))
++            if largest_step > travel_limit:
++                travel *= travel_limit / largest_step
+         if forward:
+             # 腕部和侧向关节继续按原有的位置限速修正手端对准。
+             self.command_velocity = (raw[arm] - previous[arm]) / interval

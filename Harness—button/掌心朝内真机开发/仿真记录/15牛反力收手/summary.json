@@ -1,0 +1,119 @@
+{
+  "target_force_n": 15.0,
+  "force_input": "仿真键信号取每个控制周期的轴向接触力均值",
+  "period_s": 0.02,
+  "cases": {
+    "original_button": {
+      "stop": null,
+      "nonfoot_ground_contacts": [],
+      "nonhand_button_contacts": [],
+      "pole_contacts": [],
+      "completed_motion_frames": 383,
+      "planned_motion_frames": 383,
+      "left_right_gain_match": true,
+      "right_arm_peak_measured_speed_rad_s": 1.836309847272753,
+      "right_arm_peak_command_speed_rad_s": 1.7999999940184863,
+      "pelvis_peak_angular_speed_rad_s": 0.32251726158812843,
+      "pelvis_peak_yaw_rate_rad_s": 0.31154244893547217,
+      "pelvis_peak_roll_pitch_rate_rad_s": 0.11372072263806123,
+      "wrist_roll_command_range_deg": [
+        6.548761043659307,
+        6.548761043659307
+      ],
+      "wrist_roll_measured_range_deg": [
+        6.128362294184929,
+        7.544775281585548
+      ],
+      "near_key_finger_pitch_min_deg": -3.3625834005388775,
+      "pressing_finger_pitch_range_deg": [
+        3.751003711529093,
+        5.508472593531243
+      ],
+      "motion_palm_inward_angle_max_deg": 36.61945016579756,
+      "near_key_palm_inward_angle_max_deg": 36.61945016579756,
+      "pressing_palm_inward_angle_max_deg": 36.61945016579756,
+      "pressing_palm_pitch_range_deg": [
+        0.04859892467203491,
+        2.1676218471687094
+      ],
+      "motion_palm_down_angle_peak_deg": 18.853380779274612,
+      "min_fingertip_key_center_distance_mm": 9.108989787315188,
+      "button_peak_travel_mm": 11.882822262019797,
+      "button_peak_hand_force_n": 4.162249730812526,
+      "button_pressed": true,
+      "button_longest_press_s": 0.66,
+      "button_released": true,
+      "ending_pelvis_height_m": 0.7856032215638683,
+      "ending_peak_gyro_rad_s": 0.0008334114220547717,
+      "ending_peak_joint_speed_rad_s": 0.008315879251811726,
+      "ending_min_foot_load_n": 170.09407494596047,
+      "spring_stiffness_n_per_m": 350.0,
+      "button_offset_x_m": 0.0,
+      "force_return": {
+        "threshold_n": 15.0,
+        "trigger_frame": null,
+        "trigger_force_n": null,
+        "reason": null,
+        "scheduled_return_frame": 198,
+        "rejoin_frame": 233
+      },
+      "peak_axial_force_n": 4.151925208445996
+    },
+    "higher_reaction_button": {
+      "stop": null,
+      "nonfoot_ground_contacts": [],
+      "nonhand_button_contacts": [],
+      "pole_contacts": [],
+      "completed_motion_frames": 383,
+      "planned_motion_frames": 383,
+      "left_right_gain_match": true,
+      "right_arm_peak_measured_speed_rad_s": 1.836309847272753,
+      "right_arm_peak_command_speed_rad_s": 1.7999999884556799,
+      "pelvis_peak_angular_speed_rad_s": 0.28906434226522754,
+      "pelvis_peak_yaw_rate_rad_s": 0.28734122045750327,
+      "pelvis_peak_roll_pitch_rate_rad_s": 0.10361075388750828,
+      "wrist_roll_command_range_deg": [
+        6.548761043659307,
+        6.548761043659307
+      ],
+      "wrist_roll_measured_range_deg": [
+        6.059201398503871,
+        7.494915653371192
+      ],
+      "near_key_finger_pitch_min_deg": -3.3625834005388775,
+      "pressing_finger_pitch_range_deg": [
+        5.0397920613322755,
+        5.307495328940272
+      ],
+      "motion_palm_inward_angle_max_deg": 34.85493246005622,
+      "near_key_palm_inward_angle_max_deg": 34.85493246005622,
+      "pressing_palm_inward_angle_max_deg": 32.48793873679442,
+      "pressing_palm_pitch_range_deg": [
+        0.5893450858495509,
+        1.1863192666396616
+      ],
+      "motion_palm_down_angle_peak_deg": 18.793371862755897,
+      "min_fingertip_key_center_distance_mm": 15.709260766092061,
+      "button_peak_travel_mm": 7.64792057987524,
+      "button_peak_hand_force_n": 15.350243310919204,
+      "button_pressed": true,
+      "button_longest_press_s": 0.12,
+      "button_released": true,
+      "ending_pelvis_height_m": 0.7855171701079957,
+      "ending_peak_gyro_rad_s": 0.0008602520934565984,
+      "ending_peak_joint_speed_rad_s": 0.008441175969102746,
+      "ending_min_foot_load_n": 169.5123608930242,
+      "spring_stiffness_n_per_m": 2000.0,
+      "button_offset_x_m": -0.02,
+      "force_return": {
+        "threshold_n": 15.0,
+        "trigger_frame": 174,
+        "trigger_force_n": 15.019021756298262,
+        "reason": "达到目标反力",
+        "scheduled_return_frame": 198,
+        "rejoin_frame": 233
+      },
+      "peak_axial_force_n": 15.019021756298262
+    }
+  }
+}

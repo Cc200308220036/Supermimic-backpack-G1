@@ -1,0 +1,19 @@
+{
+  "sampled_at": "2026-12-14T12:38:04+08:00",
+  "read_only": true,
+  "mode": {
+    "mode_code": 0,
+    "mode": {
+      "form": "0",
+      "name": "ai"
+    },
+    "fsm_code": 0,
+    "fsm": 1,
+    "retried": []
+  },
+  "feedback_tick_begin": 2647515,
+  "feedback_tick_end": 2648015,
+  "feedback_advanced": true,
+  "command_seen": true,
+  "command_writers_seen": 1
+}

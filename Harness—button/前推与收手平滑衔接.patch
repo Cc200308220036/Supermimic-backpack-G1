@@ -1,0 +1,125 @@
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -497,6 +497,7 @@
+         self.pose_stable_ns = None
+         self.handover_ns = None
+         self.end_hold_ns = None
++        self._arm_handoff = None
+         self.align_torque = np.zeros_like(self.start_q)
+         self.lift_confirm = remote_pair("上")
+         self.model_confirm = RemoteStart(MODEL_BUTTONS)
+@@ -603,6 +604,7 @@
+                 self.plan.anchor = foot_separation.copy()
+                 self.phase = END_HOLD
+                 self._play_gravity_torque_nm = None
++                self._arm_handoff = getattr(self._play_press, "shape_right_arm", None)
+                 self._play_press = None
+                 self.end_hold_ns = now_ns
+                 self.stable_since = self.stable_peaks = None
+@@ -703,6 +705,7 @@
+                         self.armed_aim = None
+                     self.sent_times.clear()
+                     self.press_wait_ticks = 0
++                    self._arm_handoff = None
+                     self.end_hold_ns = self.result = None
+                     self.plan.reference = self.clip
+                     self.clip.frame = self.step = 0
+@@ -777,7 +780,14 @@
+                     gains[PRESS_ARM_JOINTS] = arm_gains + weight * (PRESS_ARM_GAINS - arm_gains)
+                     self._play_press.apply(self.step, raw, q, dq, base, gains, motor)
+                     course = self._play_press.course
+-                    if course is not None and course[1] < self.step <= course[2] and not getattr(self._play_press, "released", False):
++                    shape_arm = getattr(self._play_press, "shape_right_arm", None)
++                    if shape_arm is not None:
++                        support_torque, shoulder_velocity = shape_arm(
++                            self.step, raw, motor.previous, now_ns, support_torque,
++                        )
++                        if shoulder_velocity:
++                            support_torque[RIGHT_SHOULDER_PITCH] += gains[RIGHT_SHOULDER_PITCH, 1] * shoulder_velocity
++                    elif course is not None and course[1] < self.step <= course[2]:
+                         # 按实际发送的位置增量计算肩俯仰速度，经原力矩限幅与重力补偿一起下发。
+                         joint = RIGHT_SHOULDER_PITCH
+                         travel = np.clip(raw[joint] - motor.previous[joint],
+@@ -791,6 +801,10 @@
+                 trim_limit = np.deg2rad(2.5)
+                 error = self.final.q[joints] - raw[joints]
+                 raw[joints] += progress * np.clip(error, -trim_limit, trim_limit)
++                if self.phase == END_HOLD and self._arm_handoff is not None:
++                    support_torque, _ = self._arm_handoff(
++                        self.step, raw, motor.previous, now_ns, support_torque,
++                    )
+         target, feedforward = motor.update(
+             raw, q, dq, gains=gains.T, support_torque=support_torque,
+             limit_left_knee=self.phase == PLAY or self.end_hold_ns is not None,
+--- a/motion/G1_work/standing_handover_fixed/press_force.py
++++ b/motion/G1_work/standing_handover_fixed/press_force.py
+@@ -80,6 +80,11 @@
+         self.retract_q = None
+         self.gravity_step = None
+         self.trigger = None
++        self.period = motor.step_limit / motor.target_speed
++        self.last_command_ns = None
++        self.command_velocity = np.zeros(len(RIGHT_ARM_JOINTS))
++        self.command_gravity = None
++        self.cancel_forward_velocity = False
+ 
+     def take_sample(self, step, state, force, tick, *, hand_gap_m):
+         _, align, press, withdraw, _ = self.course
+@@ -109,11 +114,57 @@
+         if self.history and (lost_feedback or reached):
+             self.trigger_reason = "力矩反馈不足" if lost_feedback else "达到反力设定值"
+             self.released = True
++            self.cancel_forward_velocity = True
+             self.arm_step_limit = self.original_limit
+             self.trigger = (tick, step + 1, force)
+             self.gravity_step, self.retract_q = self.history.pop()
+         else:
+             self.history.append((step, state[RIGHT_ARM_JOINTS, 0].copy()))
++
++    def shape_right_arm(self, step, raw, previous, now_ns, support):
++        """衔接右臂目标和速度。在反力触发的这一拍撤销前推速度。"""
++        arm = RIGHT_ARM_JOINTS
++        _, aligned, pressed, _, _ = self.course
++        gravity = np.broadcast_to(support, raw.shape)[arm]
++        if step <= aligned and not self.released:
++            self.command_gravity = gravity.copy()
++            return support, 0.0
++
++        interval = self.period if self.last_command_ns is None else (now_ns - self.last_command_ns) / 1e9
++        interval = min(max(interval, self.period / 2), self.period)
++        self.last_command_ns = now_ns
++        forward = step <= pressed and not self.released
++        speed_limit = self.original_limit / self.period
++        if forward:
++            speed_limit /= self.approach_ticks
++        velocity_step = speed_limit * interval / (self.approach_ticks * self.period)
++        if self.cancel_forward_velocity:
++            self.command_velocity.fill(0.)
++            self.cancel_forward_velocity = False
++
++        distance = raw[arm] - previous[arm]
++        desired_velocity = np.clip(distance / interval, -speed_limit, speed_limit)
++        next_velocity = np.clip(desired_velocity, self.command_velocity - velocity_step,
++                                self.command_velocity + velocity_step)
++        travel = np.clip(next_velocity * interval, np.minimum(distance, 0.), np.maximum(distance, 0.))
++        travel = np.clip(travel, -speed_limit * interval, speed_limit * interval)
++        if forward:
++            # 腕部和侧向关节继续按原有的位置限速修正手端对准。
++            self.command_velocity = (raw[arm] - previous[arm]) / interval
++            self.command_velocity[0] = travel[0] / interval
++            raw[arm[0]] = previous[arm[0]] + travel[0]
++            self.command_gravity = gravity.copy()
++            return np.broadcast_to(support, raw.shape).copy(), float(self.command_velocity[0])
++        self.command_velocity = travel / interval
++        raw[arm] = previous[arm] + travel
++
++        if self.command_gravity is None:
++            self.command_gravity = gravity.copy()
++        blend = interval / (self.approach_ticks * self.period)
++        self.command_gravity += blend * (gravity - self.command_gravity)
++        support = np.broadcast_to(support, raw.shape).copy()
++        support[arm] = self.command_gravity
++        return support, 0.0
+ 
+     def waiting_for(self, step, q, base):
+         if self.released and self.course[1] <= step < self.course[3]:

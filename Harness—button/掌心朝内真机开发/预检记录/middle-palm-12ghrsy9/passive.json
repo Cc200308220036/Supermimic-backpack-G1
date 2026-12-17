@@ -1,0 +1,39 @@
+{
+  "mode": {
+    "mode_code": 0,
+    "mode": {
+      "form": "0",
+      "name": ""
+    },
+    "fsm_code": 3102,
+    "fsm": null,
+    "retried": []
+  },
+  "samples": [
+    {
+      "state_age_ms": 0.168658,
+      "standing_cmd_age_ms": null,
+      "command_sources": 0
+    },
+    {
+      "state_age_ms": 0.092564,
+      "standing_cmd_age_ms": null,
+      "command_sources": 0
+    },
+    {
+      "state_age_ms": 0.324881,
+      "standing_cmd_age_ms": null,
+      "command_sources": 0
+    },
+    {
+      "state_age_ms": 0.063427,
+      "standing_cmd_age_ms": null,
+      "command_sources": 0
+    },
+    {
+      "state_age_ms": 0.258723,
+      "standing_cmd_age_ms": null,
+      "command_sources": 0
+    }
+  ]
+}

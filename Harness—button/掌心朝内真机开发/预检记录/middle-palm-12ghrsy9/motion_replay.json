@@ -1,0 +1,29 @@
+{
+  "frames": 383,
+  "commands": 433,
+  "waypoints": 14,
+  "arrival": {
+    "outcome": "到位等待超时",
+    "wait_s": 1.0,
+    "forward_error_mm": 30.27779202639802,
+    "lateral_error_mm": 27.570459413466274,
+    "compensation_nm": [
+      0.8606290313922054,
+      -0.8868000877069796,
+      0.017446358898042247,
+      0.1629441190720671
+    ]
+  },
+  "gains_match_simulation": true,
+  "wrist_roll_deg": 6.548761043659307,
+  "max_right_arm_target_speed_rad_s": 1.7999999999999992,
+  "command_compute_ms_p99_max": [
+    6.2585637199299535,
+    50.17091799982154
+  ],
+  "target_xyz_foot_relative_m": [
+    0.5090574937147929,
+    -0.17310503379017395,
+    0.8491208207951736
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "read_only": true,
+  "ready": false,
+  "samples": 601,
+  "first_command_delta": 0.0,
+  "feedback_age_ms_p99_max": [
+    3.495922,
+    9.0413
+  ],
+  "compute_ms_p99_max": [
+    9.632697,
+    20.186806
+  ],
+  "cycle_ms_p99_max": [
+    11.062838,
+    20.289626
+  ],
+  "deadline_misses": 1,
+  "observed_feedback_gap_max_ms": 11.180748,
+  "observed_feedback_gaps_above_40ms": 0,
+  "while_robot_holds_official_pose_torque_proposals_outside": 0,
+  "errors": 0,
+  "mode_before": {
+    "mode_code": 0,
+    "mode": {
+      "form": "0",
+      "name": "ai"
+    },
+    "fsm_code": 0,
+    "fsm": 4,
+    "retried": []
+  },
+  "mode_after": {
+    "mode_code": 0,
+    "mode": {
+      "form": "0",
+      "name": "ai"
+    },
+    "fsm_code": 0,
+    "fsm": 4,
+    "retried": []
+  }
+}

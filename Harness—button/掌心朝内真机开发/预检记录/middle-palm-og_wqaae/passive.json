@@ -1,0 +1,39 @@
+{
+  "mode": {
+    "mode_code": 0,
+    "mode": {
+      "form": "0",
+      "name": ""
+    },
+    "fsm_code": 3102,
+    "fsm": null,
+    "retried": []
+  },
+  "measurements": [
+    {
+      "state_ms": 0.145056,
+      "command_ms": null,
+      "sources": 0
+    },
+    {
+      "state_ms": 0.09813,
+      "command_ms": null,
+      "sources": 0
+    },
+    {
+      "state_ms": 0.529326,
+      "command_ms": null,
+      "sources": 0
+    },
+    {
+      "state_ms": 0.086065,
+      "command_ms": null,
+      "sources": 0
+    },
+    {
+      "state_ms": 0.474103,
+      "command_ms": null,
+      "sources": 0
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "run_id": "middle-palm-i38mtlwa",
+  "target_m": [
+    0.45749547832335363,
+    -0.18151541581068334,
+    0.8527063086338935
+  ],
+  "vision_offset_y_mm": -8.410382020509394,
+  "capture_to_anchor_y_delta_mm": 0.730169180406387,
+  "lift_vs_plan": {
+    "signed_y_mm_min_median_max": [
+      -7.0434324213250745,
+      11.030312733900205,
+      35.82470482820421
+    ],
+    "peak_y_error_mm": 35.82470482820421,
+    "step_1_based": 20,
+    "elapsed_s": 0.37959450100000003,
+    "command_y_error_at_peak_mm": -0.6893415215530052
+  },
+  "wait_vs_key": {
+    "signed_y_mm_min_median_max": [
+      -9.91695614752111,
+      2.817137590460844,
+      22.614797629846944
+    ],
+    "peak_y_error_mm": 22.614797629846944,
+    "step_1_based": 145,
+    "elapsed_s": 2.997359985,
+    "command_y_error_at_peak_mm": -0.18165425293445447
+  },
+  "gate_y_mm_on_entry": 19.768088992783788,
+  "gate_y_mm_at_approval_feedback": -6.733409366495718,
+  "forward_vs_key": {
+    "signed_y_mm_min_median_max": [
+      -6.9389328824287775,
+      -1.5193384817296374,
+      3.255581204996
+    ],
+    "peak_y_error_mm": -6.9389328824287775,
+    "step_1_based": 176,
+    "elapsed_s": 4.337582055,
+    "command_y_error_at_peak_mm": 9.418460258925343e-05
+  },
+  "press_vs_key": {
+    "signed_y_mm_min_median_max": [
+      -6.427132840120309,
+      -5.048380639411334,
+      -3.8819616725512263
+    ],
+    "peak_y_error_mm": -6.427132840120309,
+    "step_1_based": 198,
+    "elapsed_s": 4.7792057670000005,
+    "command_y_error_at_peak_mm": -0.09114469389992497
+  },
+  "press_cmd_vs_plan": {
+    "signed_y_mm_min_median_max": [
+      -0.09114469389992497,
+      -0.06091696543308878,
+      0.023475299676861683
+    ],
+    "peak_y_error_mm": -0.09114469389992497,
+    "step_1_based": 198,
+    "elapsed_s": 4.7792057670000005,
+    "command_y_error_at_peak_mm": -0.09114469389992497
+  },
+  "joint_counterfactual_axes": [
+    "right_shoulder_pitch_joint",
+    "right_shoulder_roll_joint",
+    "right_shoulder_yaw_joint",
+    "right_elbow_joint",
+    "right_wrist_roll_joint",
+    "right_wrist_pitch_joint",
+    "right_wrist_yaw_joint"
+  ],
+  "joint_counterfactuals": {
+    "lift": {
+      "joint_error_deg": [
+        -3.9059867615118677,
+        6.873260338597537,
+        3.5278721803183846,
+        9.08668243187554,
+        -0.06751385862463728,
+        0.8084119601165349,
+        -0.8541337535077268
+      ],
+      "y_change_mm_if_one_joint_matches_command": [
+        -0.8594930848751237,
+        -59.940297736497364,
+        -10.195202324472241,
+        30.75643816417395,
+        0.008262288781146765,
+        1.3858135309068043,
+        2.319940661611536
+      ]
+    },
+    "press": {
+      "joint_error_deg": [
+        2.131195673011881,
+        2.415712576669754,
+        -1.0891320585001891,
+        -2.3029087636963115,
+        -0.10390596029611147,
+        -0.6986211104355312,
+        -0.0466182653369523
+      ],
+      "y_change_mm_if_one_joint_matches_command": [
+        7.03393607959582,
+        -6.5353648085967055,
+        6.795456061479882,
+        -0.4950409005242129,
+        -0.16960232630849892,
+        0.0361598267573926,
+        0.14323840166388657
+      ]
+    }
+  },
+  "force_in_range_count": 27,
+  "force_in_range_peak_n": 11.299718445978522,
+  "first_hold_wrist_command_displacement_rad": 0.03600000000000003,
+  "end_hold_wrist_max_speed_rad_s": 1.9266799688339233,
+  "estimated_min_shoulder_backpack_distance_mm": 0.8799126279411124,
+  "lowering_vs_plan": {
+    "signed_y_error_mm": -28.089298851979887,
+    "elapsed_s": 8.119972948000001,
+    "step_1_based": 365,
+    "command_y_error_at_peak_mm": -0.33575496345020217
+  }
+}

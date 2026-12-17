@@ -1,0 +1,45 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -19,8 +19,9 @@
+ RAMP_TIME = .9
+ SLOW_DISTANCE_M = .140
+ FINE_DISTANCE_M = .045
+-REALIGN_DISTANCE_M = .085
+-REALIGN_ERROR_M = .015
++REALIGN_DISTANCE_M = .025
++REALIGN_ERROR_M = .025
++RESUME_ERROR_M = .016
+ PRESS_HOLD_S = 1.10
+ FINE_RATE = .26
+ PUSH_TIMEOUT_S = 6.
+@@ -205,11 +206,12 @@
+             self.load_force = max(0., self.filtered_force)
+             return self.build_force(step)
+ 
+-        if clearance <= REALIGN_DISTANCE_M and np.linalg.norm(lateral) > REALIGN_ERROR_M:
++        face_error = np.linalg.norm(lateral)
++        if clearance <= REALIGN_DISTANCE_M and face_error > REALIGN_ERROR_M:
+             self.realigning = True
+             self.realign_ticks = 0
+         if self.realigning:
+-            self.realign_ticks = self.realign_ticks + 1 if within else 0
++            self.realign_ticks = self.realign_ticks + 1 if face_error <= RESUME_ERROR_M else 0
+             if self.realign_ticks < ALIGN_TICKS:
+                 self.rate = 0.
+                 self.pause_ticks += 1
+@@ -226,9 +228,13 @@
+         ramp = smoothstep(self.push_ticks * self.dt / RAMP_TIME)
+         clearance_scale = (clearance - FINE_DISTANCE_M) / (SLOW_DISTANCE_M - FINE_DISTANCE_M)
+         nearby_rate = FINE_RATE + (1. - FINE_RATE) * smoothstep(clearance_scale)
+-        self.rate = min(float(ramp), float(nearby_rate), self.rate + self.dt / .32)
++        # 键面越近、横向与高度合成误差越大，前推比例越小。
++        near = 1. - smoothstep((clearance - REALIGN_DISTANCE_M) / (SLOW_DISTANCE_M - REALIGN_DISTANCE_M))
++        off_axis = smoothstep((face_error - ALIGN_TOLERANCE) / (REALIGN_ERROR_M - ALIGN_TOLERANCE))
++        target_rate = float(min(ramp, nearby_rate) * (1. - .74 * near * off_axis))
++        self.rate += float(np.clip(target_rate - self.rate, -self.dt / .24, self.dt / .32))
+         self.cursor = min(self.cursor + self.rate, self.last)
+-        return None if self.cursor + 1e-9 >= step + 1 else "按指尖状态调整前推速度"
++        return None if self.cursor + 1e-9 >= step + 1 else "按指尖偏差连续减速"
+ 
+     def build_force(self, step):
+         """保持接触时的全身参考，用指尖轴向力斜坡完成按压。"""

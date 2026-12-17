@@ -1,0 +1,285 @@
+{
+  "场景": "在 MuJoCo 内按真机日志里的关节初始状态和键帽坐标重建。键帽总力由仿真直接统计，控制器使用关节反馈估算轴向反力。",
+  "指尖下沉定义": "相对修改前开始加力的上一拍，以相同起点衡量两版轨迹，计算随后 0.40 秒内最大向下位移。",
+  "收手设定值（牛顿）": 10,
+  "控制周期（秒）": 0.02,
+  "逐场对照": {
+    "最新真机键位，第 1 次": {
+      "修改前": {
+        "trigger": [
+          298,
+          117,
+          "达到反力设定值",
+          10.720082261819206,
+          -0.014263293393087184,
+          [
+            1.408177445827552,
+            12.7606513538277,
+            -24.894808650066878
+          ]
+        ],
+        "finger_tick": null,
+        "withdrew": [
+          383,
+          0.10986090103603119
+        ],
+        "ended": true,
+        "maximum_iter_ms": 3.253856993978843,
+        "minimum_align_yz_mm": 9.958575636503557,
+        "cap_peak_n": 5.181973891496957,
+        "fingertip_peak_n": 0.0,
+        "pole_peak_n": 0.0,
+        "stroke_mm": 14.814754954099557,
+        "post_trigger_sink_mm": 23.50174047527087,
+        "post_trigger_cap_peak_n": 5.112407030278581,
+        "post_trigger_fingertip_peak_n": 0.0,
+        "post_trigger_estimated_peak_n": 11.022544654567984,
+        "force_peak_tick": 299,
+        "post_trigger_forward_mm": 0.0,
+        "first_0p4_s_sink_mm": 49.55993679187887,
+        "maximum_sink_before_return_mm": 49.55993679187887,
+        "estimated_force_peak_before_return_n": 10.720082261819206,
+        "sink_reference_tick": 219,
+        "actual_control_cycle_at_force_loading_start": 219,
+        "max_right_arm_command_jump_at_force_loading_start_deg": 7.448451336700702
+      },
+      "修改后": {
+        "trigger": [
+          407,
+          150,
+          "前推对准或到力超时",
+          3.2250513532275,
+          -0.008735448969459214,
+          [
+            -3.708216805928921,
+            4.465672072645699,
+            8.52166225828077
+          ]
+        ],
+        "finger_tick": null,
+        "withdrew": [
+          493,
+          0.10995937758279628
+        ],
+        "ended": true,
+        "maximum_iter_ms": 3.443099994910881,
+        "minimum_align_yz_mm": 9.958575636503557,
+        "cap_peak_n": 3.845387611497469,
+        "fingertip_peak_n": 0.0,
+        "pole_peak_n": 0.0,
+        "stroke_mm": 10.981662603110754,
+        "post_trigger_sink_mm": 25.672526455056357,
+        "post_trigger_cap_peak_n": 3.3011103167688196,
+        "post_trigger_fingertip_peak_n": 0.0,
+        "post_trigger_estimated_peak_n": 8.168577177889436,
+        "force_peak_tick": 416,
+        "post_trigger_forward_mm": 0.08014651050580746,
+        "first_0p4_s_sink_mm": 1.4063441334084548,
+        "maximum_sink_before_return_mm": 2.211047782293085,
+        "estimated_force_peak_before_return_n": 5.238830407561154,
+        "sink_reference_tick": 219,
+        "actual_control_cycle_at_force_loading_start": null,
+        "max_right_arm_command_jump_at_force_loading_start_deg": null
+      },
+      "最初 0.40 秒下沉减小量（毫米）": 48.153592658470416
+    },
+    "最新真机键位，第 2 次": {
+      "修改前": {
+        "trigger": [
+          301,
+          118,
+          "达到反力设定值",
+          10.654953669916615,
+          -0.014050335700188432,
+          [
+            1.2035321901827656,
+            12.948622935477577,
+            -24.75067716897228
+          ]
+        ],
+        "finger_tick": null,
+        "withdrew": [
+          386,
+          0.10985984002269678
+        ],
+        "ended": true,
+        "maximum_iter_ms": 3.1241700053215027,
+        "minimum_align_yz_mm": 10.448470272675086,
+        "cap_peak_n": 5.106233348960534,
+        "fingertip_peak_n": 0.0,
+        "pole_peak_n": 0.0,
+        "stroke_mm": 14.596375667369603,
+        "post_trigger_sink_mm": 23.535874592038873,
+        "post_trigger_cap_peak_n": 5.0420004983223645,
+        "post_trigger_fingertip_peak_n": 0.0,
+        "post_trigger_estimated_peak_n": 10.916732373408546,
+        "force_peak_tick": 302,
+        "post_trigger_forward_mm": 0.0,
+        "first_0p4_s_sink_mm": 49.40333105540385,
+        "maximum_sink_before_return_mm": 49.40333105540385,
+        "estimated_force_peak_before_return_n": 10.654953669916615,
+        "sink_reference_tick": 222,
+        "actual_control_cycle_at_force_loading_start": 222,
+        "max_right_arm_command_jump_at_force_loading_start_deg": 7.448451336700702
+      },
+      "修改后": {
+        "trigger": [
+          407,
+          150,
+          "前推对准或到力超时",
+          3.1176075108952856,
+          -0.008520857691091344,
+          [
+            -3.9533396149410427,
+            4.377742991993561,
+            8.543097712607196
+          ]
+        ],
+        "finger_tick": null,
+        "withdrew": [
+          493,
+          0.10981349092875126
+        ],
+        "ended": true,
+        "maximum_iter_ms": 4.906109010335058,
+        "minimum_align_yz_mm": 10.448470272675086,
+        "cap_peak_n": 3.7724926303780713,
+        "fingertip_peak_n": 0.0,
+        "pole_peak_n": 0.0,
+        "stroke_mm": 10.773414352537179,
+        "post_trigger_sink_mm": 25.568677829614806,
+        "post_trigger_cap_peak_n": 3.2376146350463046,
+        "post_trigger_fingertip_peak_n": 0.0,
+        "post_trigger_estimated_peak_n": 8.119765867403478,
+        "force_peak_tick": 416,
+        "post_trigger_forward_mm": 0.07719319773058508,
+        "first_0p4_s_sink_mm": 1.432403135648741,
+        "maximum_sink_before_return_mm": 2.0031784398265584,
+        "estimated_force_peak_before_return_n": 5.151203768742468,
+        "sink_reference_tick": 222,
+        "actual_control_cycle_at_force_loading_start": null,
+        "max_right_arm_command_jump_at_force_loading_start_deg": null
+      },
+      "最初 0.40 秒下沉减小量（毫米）": 47.970927919755106
+    },
+    "较近真机键位": {
+      "修改前": {
+        "trigger": [
+          339,
+          116,
+          "达到反力设定值",
+          10.122604947196658,
+          -0.021323431175337415,
+          [
+            15.863156396220768,
+            6.810849777151101,
+            -15.153933872080971
+          ]
+        ],
+        "finger_tick": [
+          217,
+          115
+        ],
+        "withdrew": [
+          424,
+          0.10043126806447777
+        ],
+        "ended": true,
+        "maximum_iter_ms": 5.107647011755034,
+        "minimum_align_yz_mm": 8.87844923721932,
+        "cap_peak_n": 9.516921430687454,
+        "fingertip_peak_n": 1.4890120055326819,
+        "pole_peak_n": 0.0,
+        "stroke_mm": 20.94974379761044,
+        "post_trigger_sink_mm": 12.75542300015542,
+        "post_trigger_cap_peak_n": 9.378346782916076,
+        "post_trigger_fingertip_peak_n": 0.0,
+        "post_trigger_estimated_peak_n": 10.122604947196658,
+        "force_peak_tick": 339,
+        "post_trigger_forward_mm": 0.0009834449806733758,
+        "first_0p4_s_sink_mm": 25.812989663749565,
+        "maximum_sink_before_return_mm": 25.812989663749565,
+        "estimated_force_peak_before_return_n": 10.122604947196658,
+        "sink_reference_tick": 226,
+        "actual_control_cycle_at_force_loading_start": 226,
+        "max_right_arm_command_jump_at_force_loading_start_deg": 7.448451336700702
+      },
+      "修改后": {
+        "trigger": [
+          400,
+          116,
+          "接触后逐步加力未达到反力设定值",
+          8.111063553557553,
+          -0.02048732146740151,
+          [
+            15.959565114775698,
+            -1.195497309563226,
+            5.257560159172336
+          ]
+        ],
+        "finger_tick": [
+          217,
+          115
+        ],
+        "withdrew": [
+          486,
+          0.10113511259625418
+        ],
+        "ended": true,
+        "maximum_iter_ms": 5.328871993697248,
+        "minimum_align_yz_mm": 8.87844923721932,
+        "cap_peak_n": 8.277132186250235,
+        "fingertip_peak_n": 4.842637774062867,
+        "pole_peak_n": 0.0,
+        "stroke_mm": 20.61632311577383,
+        "post_trigger_sink_mm": 14.556666089270864,
+        "post_trigger_cap_peak_n": 7.797174147992113,
+        "post_trigger_fingertip_peak_n": 1.6336816257964222,
+        "post_trigger_estimated_peak_n": 8.111063553557553,
+        "force_peak_tick": 400,
+        "post_trigger_forward_mm": 0.0,
+        "first_0p4_s_sink_mm": 0.7037927912746378,
+        "maximum_sink_before_return_mm": 0.7037927912746378,
+        "estimated_force_peak_before_return_n": 8.58341993050238,
+        "sink_reference_tick": 226,
+        "actual_control_cycle_at_force_loading_start": 226,
+        "max_right_arm_command_jump_at_force_loading_start_deg": 0.0
+      },
+      "最初 0.40 秒下沉减小量（毫米）": 25.10919687247493
+    }
+  },
+  "同位置移走按键排除项": {
+    "trigger": [
+      407,
+      150,
+      "前推对准或到力超时",
+      -2.1828200879477055,
+      -0.019541482008364808,
+      [
+        6.805196182075646,
+        4.305964483323099,
+        8.436468703531318
+      ]
+    ],
+    "finger_tick": null,
+    "withdrew": [
+      493,
+      0.1086679872204403
+    ],
+    "ended": true,
+    "maximum_iter_ms": 3.9501639985246584,
+    "minimum_align_yz_mm": 10.448470272675086,
+    "cap_peak_n": 0.0,
+    "fingertip_peak_n": 0.0,
+    "pole_peak_n": 0.0,
+    "stroke_mm": 0.0,
+    "post_trigger_sink_mm": 24.96713328693434,
+    "post_trigger_cap_peak_n": 0.0,
+    "post_trigger_fingertip_peak_n": 0.0,
+    "post_trigger_estimated_peak_n": 5.224880376692849,
+    "force_peak_tick": 416,
+    "post_trigger_forward_mm": 0.0,
+    "actual_control_cycle_at_force_loading_start": null,
+    "max_right_arm_command_jump_at_force_loading_start_deg": null
+  }
+}

@@ -1,0 +1,199 @@
+--- a/motion/G1_work/standing_handover_fixed/press_force.py
++++ b/motion/G1_work/standing_handover_fixed/press_force.py
+@@ -2,7 +2,6 @@
+ import numpy as np
+ import mujoco
+ from .a483_reach import (
+-    KINEMATICS,
+     RIGHT_ARM_JOINTS,
+     right_hand_endpoint,
+ )
+@@ -12,8 +11,8 @@
+ class PushReaction:
+     """利用关节反馈和固定双脚近似，重建手端在按键坐标系中的外力。"""
+ 
+-    def __init__(self, yaw):
+-        self.model = m = mujoco.MjModel.from_xml_path(str(KINEMATICS))
++    def __init__(self, model):
++        self.model = m = model
+         self.data = mujoco.MjData(m)
+         self.pos = np.array([m.joint(n).qposadr.item() for n in NAMES])
+         self.vel = np.array([m.joint(n).dofadr.item() for n in NAMES])
+@@ -22,10 +21,8 @@
+         self.feet = [m.site(f"{side}_foot").id for side in ("left", "right")]
+         self.J = np.empty((3, m.nv))
+         self.mass_acc = np.empty(m.nv)
+-        self.prev = None
+-        self.forward = np.array([np.cos(yaw), np.sin(yaw), 0.0])
+ 
+-    def estimate(self, state, orientation, gyro, dt):
++    def estimate(self, state, orientation, gyro, dt, previous_velocity, forward):
+         m, d = self.model, self.data
+         d.qpos[self.pos] = state[:, 0]
+         mujoco.mju_mat2Quat(d.qpos[3:7], orientation.ravel())
+@@ -39,8 +36,7 @@
+             feet_velocity += self.J @ d.qvel
+         d.qvel[:3] = -0.5 * feet_velocity
+         mujoco.mj_fwdVelocity(m, d)
+-        acc = np.zeros(m.nv) if self.prev is None else (d.qvel - self.prev) / dt
+-        self.prev = d.qvel.copy()
++        acc = np.zeros(m.nv) if previous_velocity is None else (d.qvel - previous_velocity) / dt
+         mujoco.mj_mulM(m, d, self.mass_acc, acc)
+         residual = (
+             state[RIGHT_ARM_JOINTS, 2]
+@@ -51,18 +47,19 @@
+         # 手端胶囊轴端处的轴向反力。切向负荷同时参加估计。
+         J = self.J[:, self.arm]
+         force = np.linalg.solve(J @ J.T + 1.0e-6 * np.eye(3), J @ residual)
+-        return float(self.forward @ force)
++        return float(forward @ force), d.qvel.copy()
+ 
+ 
+ class ContactReturn(PressProfile):
+     """记录前推实测姿态，触发后撤销前推并沿本轮经过的姿态后撤。"""
+ 
+-    def __init__(self, profile, frames, motor, threshold, approach_ticks=4):
+-        super().__init__(profile, frames, motor)
++    def __init__(self, profile, frames, motor, threshold, approach_ticks=4, *, geometry=None, estimator=None):
++        super().__init__(profile, frames, motor, geometry=geometry)
+         if self.course is None or self.lift_height is None:
+             raise ValueError("反力记录需要中位直接抬手轨迹")
+         self.threshold = threshold
+-        self.estimator = PushReaction(self.anchor_yaw)
++        self.estimator = estimator if estimator is not None else PushReaction(self.geometry.model)
++        self.previous_velocity = None
+         self.trigger_reason = None
+         self.original_limit = self.arm_step_limit
+         self.approach_ticks = approach_ticks
+--- a/motion/G1_work/standing_handover_fixed/press_profile.py
++++ b/motion/G1_work/standing_handover_fixed/press_profile.py
+@@ -18,6 +18,12 @@
+ 
+ class PressGeometry:
+     """相对双足中点和地面，测量手端以及右臂距杆面最近的外轮廓。"""
++
++    @classmethod
++    def load(cls):
++        import mujoco
++
++        return cls(mujoco.MjModel.from_xml_path(str(KINEMATICS)))
+ 
+     def __init__(self, model):
+         import mujoco
+@@ -74,7 +80,7 @@
+ 
+ 
+ class PressProfile:
+-    def __init__(self, payload, frames, motor):
++    def __init__(self, payload, frames, motor, *, geometry=None):
+         axes = len(RIGHT_ARM_JOINTS)
+         body_axes = len(BODY_JOINTS)
+         self.position = self._array(payload["position"], (frames, axes))
+@@ -92,8 +98,6 @@
+         course = payload.get("staged_approach")
+         self.course = None
+         if course is not None:
+-            import mujoco
+-
+             steps = np.asarray(course["steps"])
+             if (steps.shape != (5,) or not np.issubdtype(steps.dtype, np.integer)
+                     or not 0 < steps[0] <= steps[1] < steps[2] < steps[3] < steps[4] < frames
+@@ -110,7 +114,7 @@
+                 raise ValueError("按键锚点朝向无效")
+             c, s = np.cos(self.anchor_yaw), np.sin(self.anchor_yaw)
+             self.from_world = np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
+-            self.geometry = PressGeometry(mujoco.MjModel.from_xml_path(str(KINEMATICS)))
++            self.geometry = geometry if geometry is not None else PressGeometry.load()
+ 
+     def waiting_for(self, step, q, base):
+         if self.course is None:
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -18,7 +18,7 @@
+ from .geometry import rotation
+ from .observe_robot import HERE, NAMES, ModeQuery, Observer, run_folder
+ from .process_observer import FEEDBACK_PRIORITY, ProcessObserver
+-from .press_profile import PressProfile
++from .press_profile import PressGeometry, PressProfile
+ from .remote_control import BUTTON_NAMES, MODEL_BUTTONS, RemoteStart, RemoteStopped
+ from .robot_standing import DEFAULT_MODEL, StandingPackage, StandingRangeError
+ from .standing_sequence import FIXED_STAND_VERIFIED, StandingSequence
+@@ -262,16 +262,25 @@
+ 
+ 
+ class A483Trial(StandingSequence):
+-    def __init__(self, package, clip, *, align_only=False, repeat=False, live_target=False):
++    def __init__(self, package, clip, *, align_only=False, repeat=False, live_target=False,
++                 recompute_arm=False, record_arm_torque=False):
+         if live_target and align_only:
+             raise ValueError("在线目标模式不能与仅首帧落地对齐同时使用")
+         self.package = package
+         self.clip = clip
+         self.align_only = align_only
+-        self.record_arm_torque = False
++        self.record_arm_torque = record_arm_torque
+         self.stop_force_n = None
+         self.torque_intervals = None
+         self.live_target = bool(live_target)
++        self.press_geometry = None
++        self.push_reaction = None
++        if recompute_arm or record_arm_torque:
++            # 接管前只编译一次，几何和反力各自保留独立的运算数据。
++            self.press_geometry = PressGeometry.load()
++            if record_arm_torque:
++                from .press_force import PushReaction
++                self.push_reaction = PushReaction(self.press_geometry.model)
+         self.repeat = (repeat and not align_only
+                        and np.allclose(clip.joints[0, :len(NAMES)], clip.joints[-1, :len(NAMES)], atol=1e-6)
+                        and np.allclose(clip.orientations[0], clip.orientations[-1], atol=1e-6))
+@@ -356,9 +365,12 @@
+             try:
+                 if self.record_arm_torque:
+                     from .press_force import ContactReturn
+-                    play_press = ContactReturn(press, len(self.clip.joints), self.package.motor, self.stop_force_n)
++                    play_press = ContactReturn(
++                        press, len(self.clip.joints), self.package.motor, self.stop_force_n,
++                        geometry=self.press_geometry, estimator=self.push_reaction,
++                    )
+                 else:
+-                    play_press = PressProfile(press, len(self.clip.joints), self.package.motor)
++                    play_press = PressProfile(press, len(self.clip.joints), self.package.motor, geometry=self.press_geometry)
+             except (KeyError, TypeError, ValueError) as error:
+                 self._live_events.put(("arm_rejected", str(error)))
+                 return
+@@ -554,14 +566,16 @@
+         if record["mean_tau_nm"] is not None:
+             feedback = state.copy()
+             feedback[PRESS_ARM_JOINTS, 2] = record["mean_tau_nm"]
+-            first = press.estimator.prev is None
+-            value = press.estimator.estimate(feedback, base, gyro, record["interval_s"])
++            first = press.previous_velocity is None
++            value, press.previous_velocity = press.estimator.estimate(
++                feedback, base, gyro, record["interval_s"], press.previous_velocity, press.from_world[0],
++            )
+             if not first and np.isfinite(value):
+                 force = value
+             else:
+                 record["sample_status"] = "反力估算初始化或无效"
+         else:
+-            press.estimator.prev = None
++            press.previous_velocity = None
+         was_returning = press.released
+         press.take_sample(self.step, state, force, reading.received_ns)
+         record.update(push_reaction_n=force, return_trigger=press.released and not was_returning,
+--- a/middle_remote.py
++++ b/middle_remote.py
+@@ -88,9 +88,10 @@
+             full_arm_feedforward=args.full_arm_feedforward,
+         ) as planner:
+             package = a483.A483Package(BUNDLE, LIMITS)
+-            trial = a483.A483Trial(package, planner.base_clip(package), repeat=args.execute, live_target=True)
+-
+-            trial.record_arm_torque = args.record_arm_torque
++            trial = a483.A483Trial(
++                package, planner.base_clip(package), repeat=args.execute, live_target=True,
++                recompute_arm=args.recompute_arm, record_arm_torque=args.record_arm_torque,
++            )
+             trial.stop_force_n = args.stop_force_n
+             stop_event = Event()
+ 

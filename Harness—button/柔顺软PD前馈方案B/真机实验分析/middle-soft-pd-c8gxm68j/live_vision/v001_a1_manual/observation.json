@@ -1,0 +1,93 @@
+{
+  "image_size": [
+    640,
+    480
+  ],
+  "query": "blue button",
+  "frame_id": "fac7163f670f415f92095c0146418fcb",
+  "rgb_received_at": "2026-12-14T09:24:13.293885+00:00",
+  "depth_received_at": "2026-12-14T09:24:13.269977+00:00",
+  "robot_state": {
+    "received_at": "2026-12-14T09:24:13.298593+00:00",
+    "state_tick": 1298764,
+    "joint_position_rad": {
+      "left_hip_pitch_joint": 0.08705341070890427,
+      "left_hip_roll_joint": -0.04199698567390442,
+      "left_hip_yaw_joint": -0.046978771686553955,
+      "left_knee_joint": 0.1817852407693863,
+      "left_ankle_pitch_joint": -0.15676018595695496,
+      "left_ankle_roll_joint": 0.014808934181928635,
+      "right_hip_pitch_joint": 0.12153388559818268,
+      "right_hip_roll_joint": -0.03249482437968254,
+      "right_hip_yaw_joint": -0.2793147563934326,
+      "right_knee_joint": 0.15905676782131195,
+      "right_ankle_pitch_joint": -0.17952851951122284,
+      "right_ankle_roll_joint": 0.004235425032675266,
+      "waist_yaw_joint": -0.012066097930073738,
+      "waist_roll_joint": 0.00045350156142376363,
+      "waist_pitch_joint": 0.19795578718185425,
+      "left_shoulder_pitch_joint": -0.025130920112133026,
+      "left_shoulder_roll_joint": 0.1772826462984085,
+      "left_shoulder_yaw_joint": -0.4430448114871979,
+      "left_elbow_joint": 1.1822317838668823,
+      "left_wrist_roll_joint": 0.1264335811138153,
+      "left_wrist_pitch_joint": 0.052682653069496155,
+      "left_wrist_yaw_joint": 0.07053914666175842,
+      "right_shoulder_pitch_joint": -0.04743356257677078,
+      "right_shoulder_roll_joint": -0.1766594648361206,
+      "right_shoulder_yaw_joint": 0.5663145780563354,
+      "right_elbow_joint": 1.2875492572784424,
+      "right_wrist_roll_joint": 0.13437911868095398,
+      "right_wrist_pitch_joint": 0.0004793690168298781,
+      "right_wrist_yaw_joint": -0.15140870213508606
+    },
+    "quaternion_wxyz": [
+      0.9559851288795471,
+      0.014595754444599152,
+      -0.032867591828107834,
+      0.29120296239852905
+    ]
+  },
+  "inference_ms": 323.7,
+  "detections": [
+    {
+      "box_xyxy": [
+        545,
+        184,
+        612,
+        232
+      ],
+      "score": 0.906,
+      "localization": {
+        "coordinate_frame": "camera_optical",
+        "position_m": [
+          0.20841700890891726,
+          -0.02603259559212821,
+          0.5020000238437206
+        ],
+        "selected_pixel": {
+          "u": 577,
+          "v": 208
+        },
+        "selection": "mask_interior",
+        "valid_sample_count": 9,
+        "depth_std_m": 0.00047140454318154496
+      },
+      "pelvis_localization": {
+        "coordinate_frame": "pelvis",
+        "position_m": [
+          0.41602667389187176,
+          -0.1959180166153883,
+          0.037449956132054985
+        ],
+        "waist_rad": {
+          "waist_yaw_joint": -0.012066097930073738,
+          "waist_roll_joint": 0.00045350156142376363,
+          "waist_pitch_joint": 0.19795578718185425
+        },
+        "state_tick": 1298764,
+        "receipt_gap_ms": 4.708
+      }
+    }
+  ]
+}

@@ -52,6 +52,8 @@ class VelocityCommandTest(unittest.TestCase):
         np.testing.assert_allclose(command.target, [2, 0, 0])
         for _ in range(40):
             command.key(ord("S"))
+        np.testing.assert_allclose(command.target, [-1, 0, 0])
+        command.key(ord(" "))
         np.testing.assert_allclose(command.target, 0)
         command.key(ord("A"))
         command.key(ord("Q"))
@@ -67,7 +69,7 @@ class VelocityCommandTest(unittest.TestCase):
         command = VelocityCommand()
         command.set_target([10, 10, 10])
         self.assertAlmostEqual(np.linalg.norm(command.target[:2]), 2)
-        self.assertLessEqual(command.target[1], .5)
+        self.assertLessEqual(command.target[1], .75)
         self.assertEqual(command.target[2], 1)
         for value in ([0, float("nan"), 0], [1, 2], [0, 0, float("inf")]):
             with self.assertRaises(ValueError):

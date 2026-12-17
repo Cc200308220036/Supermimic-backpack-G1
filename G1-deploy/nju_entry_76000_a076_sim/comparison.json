@@ -1,0 +1,171 @@
+{
+  "simulation_only": true,
+  "reference": "g1/csv/221128/neutral_idle_loop_001__A076.csv",
+  "frame": 0,
+  "checkpoint_round": 76000,
+  "model_policy_step_s": 0.02,
+  "physics_step_s": 0.002,
+  "sling": "躯干吊点采用与上轮相同的弹簧阻尼近似；NJU 按足底受力逐步减载至约 54% 体重由双脚承担；额外对照将 2.8 秒组降到相同名义承托",
+  "entry": "对齐 4 秒、保持至少 1 秒；双脚法向力合计占体重至少 51%、吊架竖向力最多 49%，连续 0.25 秒；同时检查关节误差和速度",
+  "scenarios": [
+    {
+      "case": "nju",
+      "entry_s": null,
+      "entry": null,
+      "stop": {
+        "time_s": 9.0,
+        "reason": "对齐后未达到模型接手条件",
+        "foot_load_fraction": 0.5350220960559925,
+        "joint_error_rad": 0.15390230881901656,
+        "joint_speed_rad_s": 0.002736016508895016,
+        "ref_tilt_deg": 5.424903624905211,
+        "largest_error_joint": "left_ankle_pitch_joint"
+      },
+      "total_s": 9.0,
+      "peak_tilt_all_deg": 3.137683117680926,
+      "hold_s": 0.0
+    },
+    {
+      "case": "direct_2_8_previous_support",
+      "entry_s": 2.8000000000000003,
+      "entry": {
+        "foot_load_N": [
+          97.27454293829553,
+          90.94871619358582
+        ],
+        "foot_load_fraction": 0.512454362849823,
+        "sling_force_N": 179.36981489753734,
+        "sling_nominal_fraction": 1.0,
+        "absolute_tilt_deg": 3.508452724604411,
+        "ref_tilt_deg": 1.8980641782001082,
+        "joint_error_rad": 0.24000919592486528,
+        "joint_speed_rad_s": 0.13259444096164275
+      },
+      "stop": null,
+      "total_s": 7.8,
+      "peak_tilt_all_deg": 7.028100971611775,
+      "hold_s": 5.0,
+      "peak_tilt_hold_deg": 3.590426300045476,
+      "peak_reference_error_hold_deg": 2.0321689217939856,
+      "foot_peak_shift_hold_mm": [
+        51.328387801054824,
+        8.549697645089571
+      ],
+      "foot_end_shift_hold_mm": [
+        51.328387801054824,
+        8.549697645089571
+      ],
+      "pair_shift_peak_hold_mm": 59.63995450925065,
+      "floor_load_median_fraction": 0.5191031016285359,
+      "final_three_s": {
+        "samples": 151,
+        "absolute_tilt_max_deg": 3.590426300045476,
+        "gyro_rms_rad_s": 0.0014062493787731904,
+        "max_joint_speed_rad_s": 0.02287075964972854,
+        "foot_peak_shift_mm": [
+          28.77367389649831,
+          3.523002883800119
+        ]
+      }
+    },
+    {
+      "case": "nju_diagnostic",
+      "entry_s": 6.38,
+      "entry": {
+        "align_s": 4.0,
+        "hold_s": 2.38,
+        "foot_load_N": [
+          99.72097052386513,
+          89.64973293233187
+        ],
+        "foot_load_fraction": 0.5155783808528842,
+        "sling_force_N": 178.0039617911259,
+        "sling_nominal_fraction": 0.6794724737242062,
+        "absolute_tilt_deg": 0.08128570810542707,
+        "ref_tilt_deg": 4.588813260693916,
+        "joint_error_rad": 0.1381892106702255,
+        "joint_speed_rad_s": 0.012810936516537539,
+        "nju_pose_gate_met": false
+      },
+      "stop": null,
+      "total_s": 11.38,
+      "peak_tilt_all_deg": 7.587712633337837,
+      "hold_s": 5.000000000000001,
+      "peak_tilt_hold_deg": 7.587712633337837,
+      "peak_reference_error_hold_deg": 6.810196980796274,
+      "foot_peak_shift_hold_mm": [
+        73.26069244989024,
+        51.03018437131283
+      ],
+      "foot_end_shift_hold_mm": [
+        69.64389034203968,
+        36.90030417404476
+      ],
+      "pair_shift_peak_hold_mm": 61.08916702609369,
+      "floor_load_median_fraction": 0.8232046857627867,
+      "final_three_s": {
+        "samples": 151,
+        "absolute_tilt_max_deg": 3.141507288295728,
+        "gyro_rms_rad_s": 0.0032704049814954866,
+        "max_joint_speed_rad_s": 0.052979134615097186,
+        "foot_peak_shift_mm": [
+          17.043765220972585,
+          27.975539201258705
+        ]
+      }
+    },
+    {
+      "case": "direct_2_8_matched_sling",
+      "entry_s": 2.8000000000000003,
+      "entry": {
+        "foot_load_N": [
+          144.08949045231992,
+          147.60405188376814
+        ],
+        "foot_load_fraction": 0.7941613011838926,
+        "sling_force_N": 75.13361407695879,
+        "sling_nominal_fraction": 0.6794724737242062,
+        "absolute_tilt_deg": 3.900421956192496,
+        "ref_tilt_deg": 2.1396586854558945,
+        "joint_error_rad": 0.23538427840785753,
+        "joint_speed_rad_s": 0.1657068128524888
+      },
+      "stop": null,
+      "total_s": 7.8,
+      "peak_tilt_all_deg": 7.028100971611775,
+      "hold_s": 5.0,
+      "peak_tilt_hold_deg": 3.900421956192496,
+      "peak_reference_error_hold_deg": 2.609842759982328,
+      "foot_peak_shift_hold_mm": [
+        44.645972933409716,
+        15.85347336608374
+      ],
+      "foot_end_shift_hold_mm": [
+        44.645972933409716,
+        15.85347336608374
+      ],
+      "pair_shift_peak_hold_mm": 60.26835517876015,
+      "floor_load_median_fraction": 0.8109591551190657,
+      "final_three_s": {
+        "samples": 151,
+        "absolute_tilt_max_deg": 3.8294451160447602,
+        "gyro_rms_rad_s": 0.002019145538916246,
+        "max_joint_speed_rad_s": 0.011459177584352418,
+        "foot_peak_shift_mm": [
+          24.529750323984437,
+          8.258542103263801
+        ]
+      }
+    }
+  ],
+  "strict_at_end_of_alignment": {
+    "time_s": 4.0,
+    "max_joint_error_rad": 0.06714282821547557,
+    "foot_load_fraction": 0.3361175541490012
+  },
+  "measurements": {
+    "pelvis": "骨盆绝对倾角峰值，以及最后三秒角速度均方根",
+    "feet": "以各自模型待机起点计，左右足底站点在仿真世界坐标系中的水平最大位移",
+    "weight": "足底合计法向力除以机器人重量；相同名义吊架设置下，实际受力随运动变化"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "dt_s": 0.02,
+  "estimated_threshold_n": 15.0,
+  "eligible_distance_mm": 10.0,
+  "eligible_reference_frames": [
+    95,
+    122
+  ],
+  "source": "当前真机 PushReaction.estimate 与 ContactReturn.take_sample，仿真力矩反馈按20毫秒求均值",
+  "comparison": "开环回放收手触发条件，触发后未施加撤离动作",
+  "time_between_fingertip_and_trigger_s": 0.06,
+  "first_fingertip": {
+    "i": 409,
+    "tick": 259,
+    "frame": 112,
+    "force_n": 2.551781821578767,
+    "hand_gap_mm": -7.447802809754156,
+    "eligible": true,
+    "tcp_yz_mm": 21.416780951681133,
+    "cap_peak_n": 4.018336281950934,
+    "cap_end_n": 4.018336281950934,
+    "fingertip_peak_n": 1.285839970558015
+  },
+  "trigger": {
+    "i": 412,
+    "tick": 262,
+    "frame": 115,
+    "force_n": 19.609071782514103,
+    "hand_gap_mm": -23.597960263470775,
+    "eligible": true,
+    "tcp_yz_mm": 20.60639752481813,
+    "cap_peak_n": 21.390189261709153,
+    "cap_end_n": 19.699404219394573,
+    "fingertip_peak_n": 10.844691075895765,
+    "reason": "达到反力设定值"
+  },
+  "peak_estimated_eligible": {
+    "i": 412,
+    "tick": 262,
+    "frame": 115,
+    "force_n": 19.609071782514103,
+    "hand_gap_mm": -23.597960263470775,
+    "eligible": true,
+    "tcp_yz_mm": 20.60639752481813,
+    "cap_peak_n": 21.390189261709153,
+    "cap_end_n": 19.699404219394573,
+    "fingertip_peak_n": 10.844691075895765
+  },
+  "peak_cap": {
+    "i": 412,
+    "tick": 262,
+    "frame": 115,
+    "force_n": 19.609071782514103,
+    "hand_gap_mm": -23.597960263470775,
+    "eligible": true,
+    "tcp_yz_mm": 20.60639752481813,
+    "cap_peak_n": 21.390189261709153,
+    "cap_end_n": 19.699404219394573,
+    "fingertip_peak_n": 10.844691075895765
+  },
+  "eligible_ticks": 13,
+  "condition_met_ticks": 3
+}

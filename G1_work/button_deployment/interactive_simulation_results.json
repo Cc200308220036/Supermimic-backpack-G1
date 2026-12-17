@@ -1,0 +1,178 @@
+{
+  "model_round": 84000,
+  "results": [
+    {
+      "target_m": [
+        0.590000000014083,
+        0.059999996992245175,
+        0.3399608173596964
+      ],
+      "press_frame": 103,
+      "maximum_press_error_m": 0.00017070496106786777,
+      "reference": "high_button_push_001__A483",
+      "reference_frames": 216,
+      "height_above_ground_m": 1.1270000010348138,
+      "measurement_pelvis_height_m": 0.7601370410348138,
+      "reference_button_height_m": 1.1280391836751174,
+      "reference_pelvis_height_m": 0.7870391836751174,
+      "offset_from_reference_m": [
+        -0.011999999985916943,
+        -3.0077548229812123e-09,
+        -0.0010391826403036153
+      ],
+      "maximum_reference_tilt_deg": 4.456368023032221,
+      "within_tilt_limit": true,
+      "measurement_target_m": [
+        0.56239215,
+        0.04759571,
+        0.36686296
+      ],
+      "measurement_pelvis_position_m": [
+        0.03827873619052288,
+        -0.010758319392322704,
+        0.7601370410348138
+      ],
+      "reference_pelvis_position_m": [
+        0.010670886176439819,
+        -0.02316260638456788,
+        0.7870391836751174
+      ],
+      "simulated_button_height_m": 1.1270000010348136,
+      "simulated_reference_target_m": [
+        0.589999999211301,
+        0.059999998470286774,
+        0.3399608168894642
+      ],
+      "simulated_placement_error_mm": 1.7464776889150657e-06,
+      "peak_travel_mm": 17.350894178244662,
+      "peak_right_force_n": 8.622554657058643,
+      "peak_wall_force_n": 0.0,
+      "trigger_s": 34.908,
+      "released": true,
+      "wrong_contact": false,
+      "success": true,
+      "standing_after_press_s": 3.0
+    },
+    {
+      "reference": "high_button_push_001__A480",
+      "model": "/home/jeir/cyw/SuperMimic_ws/checkpoint_test/motion-10frames-round-084000/policy_motion.onnx",
+      "measurement_target_m": [
+        0.43,
+        -0.06,
+        0.5498
+      ],
+      "height_above_ground_m": 1.309937041034814,
+      "peak_travel_mm": 15.016769257992157,
+      "peak_wall_force_n": 0.0,
+      "trigger_s": 8.870000000000001,
+      "released": true,
+      "wrong_contact": false,
+      "standing_after_press_s": 3.0,
+      "success": true
+    },
+    {
+      "target_m": [
+        0.48199999985607245,
+        -0.030000004927788967,
+        0.008358181348388727
+      ],
+      "press_frame": 112,
+      "maximum_press_error_m": 0.0004280367572334416,
+      "reference": "mid_button_push_002__A484",
+      "reference_frames": 176,
+      "height_above_ground_m": 0.7970000010348138,
+      "measurement_pelvis_height_m": 0.7601370410348138,
+      "reference_button_height_m": 0.7936418196864251,
+      "reference_pelvis_height_m": 0.7886418196864251,
+      "offset_from_reference_m": [
+        -0.00400000014392754,
+        0.004999995072211036,
+        0.0033581813483887267
+      ],
+      "maximum_reference_tilt_deg": 6.100689961935893,
+      "within_tilt_limit": true,
+      "measurement_target_m": [
+        0.4564037,
+        -0.02540158,
+        0.03686296
+      ],
+      "measurement_pelvis_position_m": [
+        0.03827873619052288,
+        -0.010758319392322704,
+        0.7601370410348138
+      ],
+      "reference_pelvis_position_m": [
+        0.01268243633445043,
+        -0.006159894464533739,
+        0.7886418196864251
+      ],
+      "simulated_button_height_m": 0.7970000010348135,
+      "simulated_reference_target_m": [
+        0.4819999998638964,
+        -0.030000004962486806,
+        0.008358181361345807
+      ],
+      "simulated_placement_error_mm": 3.785551891908606e-08,
+      "peak_travel_mm": 8.603776109166056,
+      "peak_right_force_n": 3.0065247755195057,
+      "peak_wall_force_n": 0.0,
+      "trigger_s": 32.24,
+      "released": true,
+      "wrong_contact": false,
+      "success": true,
+      "standing_after_press_s": 3.0
+    },
+    {
+      "target_m": [
+        0.4510000042037863,
+        -0.08900000100632953,
+        -0.07402610442581392
+      ],
+      "press_frame": 80,
+      "maximum_press_error_m": 0.0009708811426629171,
+      "reference": "mid_button_under_push_001__A480",
+      "reference_frames": 154,
+      "height_above_ground_m": 0.7150000010348139,
+      "measurement_pelvis_height_m": 0.7601370410348138,
+      "reference_button_height_m": 0.6810261054606278,
+      "reference_pelvis_height_m": 0.7890261054606278,
+      "offset_from_reference_m": [
+        0.06200000420378626,
+        -0.03900000100632953,
+        0.03397389557418608
+      ],
+      "maximum_reference_tilt_deg": 6.177110387238227,
+      "within_tilt_limit": true,
+      "measurement_target_m": [
+        0.41455275,
+        -0.077829,
+        -0.04513704
+      ],
+      "measurement_pelvis_position_m": [
+        0.03827873619052288,
+        -0.010758319392322704,
+        0.7601370410348138
+      ],
+      "reference_pelvis_position_m": [
+        0.0018314819867366351,
+        0.00041268161400683157,
+        0.7890261054606278
+      ],
+      "simulated_button_height_m": 0.7150000010348135,
+      "simulated_reference_target_m": [
+        0.451000004903118,
+        -0.08900000075476044,
+        -0.0740261044733138
+      ],
+      "simulated_placement_error_mm": 7.447201318482328e-07,
+      "peak_travel_mm": 6.862396656716875,
+      "peak_right_force_n": 2.4065831307068755,
+      "peak_wall_force_n": 0.0,
+      "trigger_s": 31.54,
+      "released": true,
+      "wrong_contact": false,
+      "success": true,
+      "standing_after_press_s": 3.0
+    }
+  ]
+}

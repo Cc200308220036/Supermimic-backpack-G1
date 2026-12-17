@@ -75,18 +75,27 @@ def contacts(model, d, c, feet, ground):
     return force, tangential.sum() / max(1., force.sum())
 
 
-def run(model, c, feet, d, session, goals):
+def run(model, c, feet, d, session, goals, *, command_filter=None, record_substeps=False):
     history = np.tile(c.sensor(d, rotation(d.qpos[3:7]), np.zeros(model.nu)), (10, 1))
     poses, twists, supports, slip, tilts = [d.qpos.copy()], [], [], [], []
     torso, ground = model.body("robot/torso_link").id, model.geom("terrain").id
-    fell = False
+    applied, fell = [], False
+    substeps = [poses[0]] if record_substeps else None
     for goal in goals:
+        if command_filter is not None:
+            goal = command_filter(d, goal)
+            applied.append(goal)
         features = [x.ravel() for x in np.split(history, [3,6,35,64], axis=1)]
         obs = np.concatenate([*features, goal]).astype(np.float32)[None]
         action = session.run(["actions"], {"obs": obs})[0][0]
         assert action.shape == (model.nu,) and np.isfinite(action).all()
         d.ctrl[c.ctrl] = c.offset + c.scale * action
-        mujoco.mj_step(model, d, nstep=4)
+        if substeps is None:
+            mujoco.mj_step(model, d, nstep=4)
+        else:
+            for _ in range(4):
+                mujoco.mj_step(model, d)
+                substeps.append(d.qpos.copy())
         mujoco.mj_forward(model, d)
         rot = rotation(d.qpos[3:7])
         history[:-1] = history[1:]
@@ -103,8 +112,13 @@ def run(model, c, feet, d, session, goals):
         if not np.isfinite(d.qpos).all() or d.qpos[2] < .48 or tilt > 45:
             fell = True
             break
-    return dict(qpos=np.array(poses), velocity=np.array(twists), force=np.array(supports),
-                slip=np.array(slip), tilt=np.array(tilts), fell=fell)
+    result = dict(qpos=np.array(poses), velocity=np.array(twists), force=np.array(supports),
+                  slip=np.array(slip), tilt=np.array(tilts), fell=fell)
+    if command_filter is not None:
+        result["applied_commands"] = np.asarray(applied).reshape(-1, 3)
+    if substeps is not None:
+        result["substep_qpos"] = np.asarray(substeps)
+    return result
 
 
 def joint_pair(model, name):

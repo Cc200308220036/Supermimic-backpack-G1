@@ -1,0 +1,91 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -28,11 +28,13 @@
+ PRESS_HOLD_S = 1.10
+ FINE_RATE = .26
+ PUSH_TIMEOUT_S = 6.
+-CONTACT_HOLD_S = 2.0
++CONTACT_HOLD_S = 3.5
+ CONTACT_FORCE_N = 1.2
+ CONTACT_TICKS = 3
+ CONTACT_FORCE_RATE_N_S = 8.
++CONTACT_PUSH_RATE_M_S = .012
+ CONTACT_TRAVEL_M = .020
++CONTACT_TARGET_TRAVEL_M = .030
+ N = len(NAMES)
+ DQ_ARM = N + ARM
+ WRIST_ROLL_SPEED_RAD_S = 2.2
+@@ -131,6 +133,8 @@
+         self.contact_ticks = self.load_ticks = 0
+         self.loading = False
+         self.contact_x = None
++        self.contact_yz = None
++        self.contact_advance = 0.
+         self.previous_contact_x = None
+         self.contact_velocity_x = 0.
+         self.load_force = 0.
+@@ -241,6 +245,7 @@
+         if self.loading:
+             if self.contact_x is None:
+                 self.contact_x = self.previous_contact_x = tip[0]
++                self.contact_yz = tip[1:].copy()
+                 self.load_force = float(np.clip(self.filtered_force, 0., self.threshold))
+             self.load_ticks += 1
+             if tip[0] - self.contact_x > CONTACT_TRAVEL_M:
+@@ -254,8 +259,10 @@
+             self.previous_contact_x = tip[0]
+             self.load_force = min(self.threshold, self.load_force + CONTACT_FORCE_RATE_N_S * self.dt)
+             deficit = self.load_force - self.filtered_force
++            advance_rate = min(.003 + .004 * deficit, CONTACT_PUSH_RATE_M_S) if deficit > 0. else 0.
++            self.contact_advance = min(CONTACT_TARGET_TRAVEL_M, self.contact_advance + advance_rate * self.dt)
+             self.force_trim = float(np.clip(self.force_trim + 6. * deficit * self.dt, 0., 8.))
+-            return "接触后保持位置，逐步加力"
++            return "接触后低速补进，逐步加力"
+ 
+         face_error = np.linalg.norm(lateral)
+         if clearance <= REALIGN_DISTANCE_M and face_error > REALIGN_ERROR_M:
+@@ -348,6 +355,7 @@
+             "press_tracking_bias_mm": 1000. * self.press_bias,
+             "reference_push_loading": self.loading,
+             "contact_hold_x_m": self.contact_x,
++            "contact_advance_mm": 1000. * self.contact_advance,
+             "withdrawal_tick": self.withdrawal_tick,
+             "loading_force_ref_n": self.load_force,
+             "loading_force_feedback_n": self.filtered_force,
+@@ -372,16 +380,22 @@
+ 
+     def shape_approach(self, raw, q, base):
+         if self.contact_x is not None:
+-            # 用当前躯干姿态计算关节目标，将指尖前后位置保持在接触点。
++            # 保持全身参考进度，单独沿键面法向补进手端。
+             commanded = q.copy()
+-            commanded[ARM] = raw[ARM]
++            previous_arm = q[ARM] if self.load_ticks == 1 else self.motor.previous[ARM]
++            commanded[ARM] = previous_arm
+             geo = self.geometry
+             tip, _ = geo.measure(commanded, self.from_world @ base)
+             mujoco.mj_comPos(geo.model, geo.data)
+             mujoco.mj_jacSite(geo.model, geo.data, geo.jacobian, None, geo.tcp)
+-            axial = geo.jacobian[0, geo.arm_dofs]
+-            correction = (self.contact_x - tip[0]) * axial / (axial @ axial + .025**2)
+-            raw[ARM] = np.clip(raw[ARM] + np.clip(correction, -.12, .12), *self.limits.T)
++            jacobian = geo.jacobian[:, geo.arm_dofs]
++            center = smoothstep(self.load_ticks * self.dt / .65)
++            goal_yz = self.contact_yz + center * (self.target[1:] - self.contact_yz)
++            goal = np.r_[self.contact_x + self.contact_advance, goal_yz]
++            correction = jacobian.T @ np.linalg.solve(
++                jacobian @ jacobian.T + .025**2 * np.eye(3), goal - tip,
++            )
++            raw[ARM] = np.clip(previous_arm + np.clip(correction, -.02, .02), *self.limits.T)
+         if self.open:
+             previous = self.motor.previous[WRIST_ROLL]
+             increment = WRIST_ROLL_SPEED_RAD_S * self.dt
+@@ -401,7 +415,7 @@
+         effort = geo.jacobian[1:, geo.arm_dofs].T @ force
+         if self.loading:
+             deficit = self.load_force - self.filtered_force
+-            request = self.load_force + .65 * deficit + self.force_trim - 35. * self.contact_velocity_x
++            request = self.load_force + .65 * deficit + self.force_trim - 60. * self.contact_velocity_x
+             effort += geo.jacobian[0, geo.arm_dofs] * np.clip(request, 0., 23.)
+             support[ARM] = np.clip(effort, -5., 5.)
+             return support

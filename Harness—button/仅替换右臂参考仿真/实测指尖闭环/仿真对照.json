@@ -1,0 +1,199 @@
+{
+  "latest": {
+    "baseline": {
+      "target_xyz_m": [
+        0.4995695770811837,
+        -0.1517104025593402,
+        0.8539050830507079
+      ],
+      "near_y_peak_mm": 16.061379832912753,
+      "near_yz_peak_mm": 22.818791480199504,
+      "push_y_peak_mm": 24.33066189110328,
+      "near_max_forward_speed_m_s": 0.5047717112111966,
+      "estimated_peak_through_release_n": 12.444444335255438,
+      "near_peak_cap_n": 13.55436881128006,
+      "normal_force_return": false,
+      "push_duration_s": 1.6,
+      "pause_s": 0.0,
+      "trigger": [
+        219,
+        150,
+        "按压段结束未达到目标反力",
+        1.3172152777109662,
+        -0.0025161615773767187,
+        [
+          -1.1291506907737392,
+          0.0646101091682505,
+          -8.937273636786426
+        ]
+      ],
+      "finger_tick": null,
+      "withdrew": [
+        247,
+        0.13809367214438034
+      ],
+      "ended": true,
+      "maximum_iter_ms": 1.358892999633099,
+      "minimum_align_yz_mm": 8.697343396290647,
+      "cap_peak_n": 13.55436881128006,
+      "fingertip_peak_n": 0.0,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 22.403345291581154,
+      "post_trigger_sink_mm": -0.0,
+      "post_trigger_cap_peak_n": 3.359308171573542,
+      "post_trigger_fingertip_peak_n": 0.0,
+      "post_trigger_estimated_peak_n": 1.4301535548540194,
+      "force_peak_tick": 222,
+      "post_trigger_forward_mm": 0.0
+    },
+    "feedback": {
+      "target_xyz_m": [
+        0.4995695770811837,
+        -0.1517104025593402,
+        0.8539050830507079
+      ],
+      "near_y_peak_mm": 12.850487883586837,
+      "near_yz_peak_mm": 13.658343065700677,
+      "push_y_peak_mm": 32.32907876457468,
+      "near_max_forward_speed_m_s": 0.17941537056782308,
+      "estimated_peak_through_release_n": 5.339545928933254,
+      "near_peak_cap_n": 4.958808154374335,
+      "normal_force_return": false,
+      "push_duration_s": 5.7,
+      "pause_s": 0.42,
+      "trigger": [
+        424,
+        150,
+        "按压段结束未达到目标反力",
+        5.252794885427954,
+        -0.013402208689379524,
+        [
+          8.472396860570608,
+          4.03779497498355,
+          2.8782927097318334
+        ]
+      ],
+      "finger_tick": [
+        272,
+        125
+      ],
+      "withdrew": [
+        452,
+        0.13678615221938584
+      ],
+      "ended": true,
+      "maximum_iter_ms": 2.2625469991908176,
+      "minimum_align_yz_mm": 8.697343396290647,
+      "cap_peak_n": 6.363531753678848,
+      "fingertip_peak_n": 0.8085501789897029,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 14.410354919672198,
+      "post_trigger_sink_mm": -0.0,
+      "post_trigger_cap_peak_n": 6.363531753678848,
+      "post_trigger_fingertip_peak_n": 0.8085501789897029,
+      "post_trigger_estimated_peak_n": 5.252794885427954,
+      "force_peak_tick": 424,
+      "post_trigger_forward_mm": 0.0
+    }
+  },
+  "previous": {
+    "baseline": {
+      "target_xyz_m": [
+        0.4392776908569288,
+        -0.2248478897517319,
+        0.8711580413721207
+      ],
+      "near_y_peak_mm": 19.090977308296953,
+      "near_yz_peak_mm": 19.25269736927672,
+      "push_y_peak_mm": 20.065494525947496,
+      "near_max_forward_speed_m_s": 0.5112062074535351,
+      "estimated_peak_through_release_n": 19.35877451528613,
+      "near_peak_cap_n": 24.866908633909755,
+      "normal_force_return": true,
+      "push_duration_s": 0.88,
+      "pause_s": 0.0,
+      "trigger": [
+        271,
+        114,
+        "达到反力设定值",
+        19.35877451528613,
+        -0.024249599069520178,
+        [
+          19.77096953927071,
+          9.373155901183122,
+          -3.2933279536833115
+        ]
+      ],
+      "finger_tick": [
+        267,
+        111
+      ],
+      "withdrew": [
+        335,
+        0.09841281582425743
+      ],
+      "ended": true,
+      "maximum_iter_ms": 2.414327000224148,
+      "minimum_align_yz_mm": 4.698453749538827,
+      "cap_peak_n": 24.866908633909755,
+      "fingertip_peak_n": 10.434635022315177,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 25.053478644577734,
+      "post_trigger_sink_mm": 30.86151513659008,
+      "post_trigger_cap_peak_n": 13.934593424375606,
+      "post_trigger_fingertip_peak_n": 5.276820910721829,
+      "post_trigger_estimated_peak_n": 19.35877451528613,
+      "force_peak_tick": 271,
+      "post_trigger_forward_mm": 0.8343083286308506
+    },
+    "feedback": {
+      "target_xyz_m": [
+        0.4392776908569288,
+        -0.2248478897517319,
+        0.8711580413721207
+      ],
+      "near_y_peak_mm": 9.575298049112419,
+      "near_yz_peak_mm": 11.804185685161716,
+      "push_y_peak_mm": 23.208404072410342,
+      "near_max_forward_speed_m_s": 0.26616161107751724,
+      "estimated_peak_through_release_n": 4.227292182430481,
+      "near_peak_cap_n": 4.255759934219105,
+      "normal_force_return": false,
+      "push_duration_s": 6.0200000000000005,
+      "pause_s": 2.22,
+      "trigger": [
+        528,
+        145,
+        "前推对准或到力超时",
+        4.227292182430481,
+        -0.010583139729467839,
+        [
+          7.937348598401506,
+          1.8607287476797574,
+          -2.4641900304712694
+        ]
+      ],
+      "finger_tick": [
+        406,
+        114
+      ],
+      "withdrew": [
+        561,
+        0.11804394704396004
+      ],
+      "ended": true,
+      "maximum_iter_ms": 2.6491339995118324,
+      "minimum_align_yz_mm": 5.307596093892708,
+      "cap_peak_n": 4.75730147767324,
+      "fingertip_peak_n": 4.75730147767324,
+      "pole_peak_n": 0.0,
+      "stroke_mm": 12.26572453833014,
+      "post_trigger_sink_mm": 45.450613576611175,
+      "post_trigger_cap_peak_n": 4.75730147767324,
+      "post_trigger_fingertip_peak_n": 4.75730147767324,
+      "post_trigger_estimated_peak_n": 4.227292182430481,
+      "force_peak_tick": 528,
+      "post_trigger_forward_mm": 0.005911767486432851
+    }
+  }
+}

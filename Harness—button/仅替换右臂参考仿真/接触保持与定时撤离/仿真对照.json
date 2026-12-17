@@ -1,0 +1,141 @@
+{
+  "10N单独验证": {
+    "空行程反力尖峰排除": true,
+    "确认接触后以10N触发且与净距无关": true,
+    "触发验证净距_mm": 30.0
+  },
+  "本轮真机摆位": {
+    "原版": {
+      "align_wait_s": 0.28,
+      "touch_s": 3.96,
+      "touch_to_detect_s": 0.2,
+      "touch_to_release_s": 6.0,
+      "hold_to_release_s": 5.8,
+      "withdrawal_to_lowering_s": 1.22,
+      "withdrawal_reference_cycles": null,
+      "finger_forward_after_touch_mm": 20.995088918167593,
+      "finger_forward_after_hold_mm": 12.54972944182886,
+      "final_withdrawal_clearance_mm": 111.788404017996,
+      "force_est_peak_after_touch_n": 8.767094817855789,
+      "cap_peak_n": 12.891043388568562,
+      "fingertip_peak_n": 5.3688504984245595,
+      "fingertip_release_up_mm": 27.15151407584515,
+      "fingertip_release_down_mm": 45.21526749881111,
+      "pelvis_withdrawal_angle_range_deg": [
+        0.619440043631815,
+        2.6521689754014903,
+        8.264441754792916
+      ],
+      "pelvis_withdrawal_peak_angular_speed_deg_s": 16.28585984074111,
+      "triggered_threshold": false,
+      "release_reason": "接触后未在限定时间或行程内达到反力",
+      "ended": true
+    },
+    "改后": {
+      "align_wait_s": 0.28,
+      "touch_s": 3.96,
+      "touch_to_detect_s": 0.12,
+      "touch_to_release_s": 0.6,
+      "hold_to_release_s": 0.48,
+      "withdrawal_to_lowering_s": 1.72,
+      "withdrawal_reference_cycles": 85,
+      "finger_forward_after_touch_mm": 6.064657359879599,
+      "finger_forward_after_hold_mm": 0.0,
+      "final_withdrawal_clearance_mm": 110.96878421816191,
+      "force_est_peak_after_touch_n": 2.0544025684627227,
+      "cap_peak_n": 2.7857580676211606,
+      "fingertip_peak_n": 1.9739784019924675,
+      "fingertip_release_up_mm": 6.994669915296181,
+      "fingertip_release_down_mm": 29.71176823221089,
+      "pelvis_withdrawal_angle_range_deg": [
+        1.009567131538773,
+        1.9488469762949712,
+        7.808030631603314
+      ],
+      "pelvis_withdrawal_peak_angular_speed_deg_s": 10.974134776796957,
+      "triggered_threshold": false,
+      "release_reason": "接触后保持未达到反力设定值",
+      "ended": true
+    }
+  },
+  "较早近位摆位": {
+    "原版": {
+      "align_wait_s": 1.04,
+      "touch_s": 4.3,
+      "touch_to_detect_s": 0.46,
+      "touch_to_release_s": 0.48,
+      "hold_to_release_s": 0.02,
+      "withdrawal_to_lowering_s": 1.28,
+      "withdrawal_reference_cycles": null,
+      "finger_forward_after_touch_mm": 22.224428011491714,
+      "finger_forward_after_hold_mm": 0.0,
+      "final_withdrawal_clearance_mm": 104.81803652045085,
+      "force_est_peak_after_touch_n": 10.263294251354798,
+      "cap_peak_n": 10.471558464753565,
+      "fingertip_peak_n": 9.376516704993382,
+      "fingertip_release_up_mm": 3.0130711430714774,
+      "fingertip_release_down_mm": 30.42187288786602,
+      "pelvis_withdrawal_angle_range_deg": [
+        1.2861567254662214,
+        2.7513694889296367,
+        8.640700160148057
+      ],
+      "pelvis_withdrawal_peak_angular_speed_deg_s": 19.374939466667225,
+      "triggered_threshold": true,
+      "release_reason": "达到反力设定值",
+      "ended": true
+    },
+    "改后": {
+      "align_wait_s": 1.04,
+      "touch_s": 4.3,
+      "touch_to_detect_s": 0.1,
+      "touch_to_release_s": 0.58,
+      "hold_to_release_s": 0.48,
+      "withdrawal_to_lowering_s": 1.72,
+      "withdrawal_reference_cycles": 85,
+      "finger_forward_after_touch_mm": 8.34160450029181,
+      "finger_forward_after_hold_mm": 0.0,
+      "final_withdrawal_clearance_mm": 101.78226079236491,
+      "force_est_peak_after_touch_n": 2.804660246440205,
+      "cap_peak_n": 3.1401994531512365,
+      "fingertip_peak_n": 2.700682859496599,
+      "fingertip_release_up_mm": 6.369135439930673,
+      "fingertip_release_down_mm": 27.9522768815621,
+      "pelvis_withdrawal_angle_range_deg": [
+        0.686680114602251,
+        1.7568242216376437,
+        5.651747629441328
+      ],
+      "pelvis_withdrawal_peak_angular_speed_deg_s": 9.823142032024606,
+      "triggered_threshold": false,
+      "release_reason": "接触后保持未达到反力设定值",
+      "ended": true
+    }
+  },
+  "移走键帽": {
+    "align_wait_s": 0.28,
+    "touch_s": null,
+    "touch_to_detect_s": null,
+    "touch_to_release_s": null,
+    "hold_to_release_s": null,
+    "withdrawal_to_lowering_s": 1.72,
+    "withdrawal_reference_cycles": 85,
+    "finger_forward_after_touch_mm": null,
+    "finger_forward_after_hold_mm": null,
+    "final_withdrawal_clearance_mm": 110.21499713821447,
+    "force_est_peak_after_touch_n": null,
+    "cap_peak_n": 0.0,
+    "fingertip_peak_n": 0.0,
+    "fingertip_release_up_mm": 15.6791250247168,
+    "fingertip_release_down_mm": 35.432737679876425,
+    "pelvis_withdrawal_angle_range_deg": [
+      0.7552477442777034,
+      1.9598293954011163,
+      6.2399511487527874
+    ],
+    "pelvis_withdrawal_peak_angular_speed_deg_s": 13.118014261910576,
+    "triggered_threshold": false,
+    "release_reason": "按压段结束未达到目标反力",
+    "ended": true
+  }
+}

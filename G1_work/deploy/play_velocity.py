@@ -42,7 +42,7 @@ class VelocityOverlay:
         state = "姿态异常，按 R 复位" if session.failure else "已暂停" if session.paused else "运行中"
         draw.text((20, 224), f"{state}    {session.data.time:.1f} 秒    实时倍率 {realtime:.2f}×",
                   font=self.font, fill="#edf4fc")
-        draw.text((20, 264), f"{'跟随视角' if following else '固定侧视'}    {width}×{height}    前进范围 0～2 m/s",
+        draw.text((20, 264), f"{'跟随视角' if following else '固定侧视'}    {width}×{height}    前后 -1～2 / 侧移 ±0.75 m/s",
                   font=self.font, fill="#9aaec5")
         draw.text((20, 304), f"权重 {session.label}    B 切换", font=self.font, fill="#edf4fc")
         help_image = Image.new("RGB", (1160, 96), (18, 27, 40))
@@ -230,7 +230,7 @@ class NativeWindow:
 
 
 def play(session):
-    print("W/S 调速 0～2 m/s；A/D 调转向；Q/E 调侧移；Z 恢复直行；空格减速到零。", flush=True)
+    print("W/S 调前后 -1～2 m/s；A/D 调转向 ±1 rad/s；Q/E 调侧移 ±0.75 m/s；Z 恢复直行；空格减速到零。", flush=True)
     print("每次按键调整 0.1。P 暂停；R 复位；C 切换跟随/固定侧视。", flush=True)
     print(f"当前权重 {session.label}；B 切换权重并复位。", flush=True)
     print("F11 全屏；Esc 退出；鼠标拖动旋转，滚轮缩放。窗口失去焦点时目标归零。", flush=True)

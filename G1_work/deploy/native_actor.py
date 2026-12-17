@@ -134,6 +134,7 @@ class NativeMotionController(MotionController):
             hidden_dims=cfg["actor_hidden_dims"], latent_bc_weight=cfg["latent_bc_weight"],
             history_length=cfg["history_length"],
             velocity_history_encoder=cfg.get("velocity_history_encoder", False) or cfg.get("velocity_distillation", False),
+            velocity_encoder_hidden_dims=tuple(cfg.get("velocity_encoder_hidden_dims") or (256, 256)),
         )
         actor.load_state_dict(state, strict=True)
         controller = cls(bundle, config, model, actor.to(device).eval())

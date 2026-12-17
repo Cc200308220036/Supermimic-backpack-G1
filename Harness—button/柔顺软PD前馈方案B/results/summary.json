@@ -1,0 +1,611 @@
+{
+  "A_high_pd": {
+    "case": "A_high_pd",
+    "mode": "high_pd",
+    "fixture": "cap",
+    "threshold_n": 15.0,
+    "arm_load_nm": [
+      0.73,
+      0.47,
+      0.87,
+      0.49,
+      0.1,
+      0.08,
+      0.08
+    ],
+    "status": "完成全流程并站稳",
+    "left_right_kp_matched": false,
+    "left_right_pd_matched": false,
+    "arm_delay_ticks": 0,
+    "max_arm_kp": [
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      40.0,
+      40.0,
+      40.0
+    ],
+    "max_arm_kd": [
+      8.0,
+      8.0,
+      3.0,
+      3.41,
+      1.5,
+      1.5,
+      1.5
+    ],
+    "total_wait_ticks_non_slow": 32,
+    "total_wait_s_non_slow": 0.64,
+    "max_reached_frame": 230,
+    "button_peak_travel_mm": 21.95,
+    "button_pressed_ge_6mm": true,
+    "peak_true_contact_force_n": 13.49,
+    "return_trigger": {
+      "time_s": 4.2,
+      "frame": 118,
+      "est_force_n": 15.38,
+      "timeout_triggered": false
+    },
+    "contacts": [
+      "cap"
+    ],
+    "push_yz_error_median_mm": 9.16,
+    "push_y_ptp_std_mm": [
+      6.4,
+      1.49
+    ],
+    "push_z_ptp_std_mm": [
+      10.4,
+      2.89
+    ],
+    "push_z_error_median_mm": -1.39,
+    "push_joint_err_median_deg": [
+      0.16,
+      1.47,
+      0.87,
+      0.78,
+      0.8,
+      1.11,
+      1.09
+    ],
+    "right_arm_torque_rate_rms_nm_s": 15.76,
+    "right_arm_accel_rms_deg_s2": 394.0,
+    "pelvis_peak_gyro_rad_s": 0.583
+  },
+  "B_soft_pd_orig": {
+    "case": "B_soft_pd_orig",
+    "mode": "soft_pd_orig",
+    "fixture": "cap",
+    "threshold_n": 15.0,
+    "arm_load_nm": [
+      0.73,
+      0.47,
+      0.87,
+      0.49,
+      0.1,
+      0.08,
+      0.08
+    ],
+    "status": "卡死停帧：在第 94 帧连续等待超过 12 秒（等待手端对准键帽中心）",
+    "left_right_kp_matched": true,
+    "left_right_pd_matched": true,
+    "arm_delay_ticks": 0,
+    "max_arm_kp": [
+      14.25,
+      14.25,
+      14.25,
+      14.25,
+      14.25,
+      16.78,
+      16.78
+    ],
+    "max_arm_kd": [
+      0.91,
+      0.91,
+      0.91,
+      0.91,
+      0.91,
+      1.07,
+      1.07
+    ],
+    "total_wait_ticks_non_slow": 599,
+    "total_wait_s_non_slow": 11.98,
+    "max_reached_frame": 94,
+    "button_peak_travel_mm": 0.0,
+    "button_pressed_ge_6mm": false,
+    "peak_true_contact_force_n": 0.0,
+    "return_trigger": null,
+    "contacts": [],
+    "push_yz_error_median_mm": 13.8,
+    "push_y_ptp_std_mm": [
+      24.1,
+      2.5
+    ],
+    "push_z_ptp_std_mm": [
+      10.4,
+      1.36
+    ],
+    "push_z_error_median_mm": -8.04,
+    "push_joint_err_median_deg": [
+      1.33,
+      4.3,
+      5.27,
+      4.02,
+      0.29,
+      0.65,
+      0.41
+    ],
+    "right_arm_torque_rate_rms_nm_s": 1.26,
+    "right_arm_accel_rms_deg_s2": 96.5,
+    "pelvis_peak_gyro_rad_s": 0.605
+  },
+  "C_partial_70_5": {
+    "case": "C_partial_70_5",
+    "mode": "partial_70_5",
+    "fixture": "cap",
+    "threshold_n": 15.0,
+    "arm_load_nm": [
+      0.73,
+      0.47,
+      0.87,
+      0.49,
+      0.1,
+      0.08,
+      0.08
+    ],
+    "status": "完成全流程并站稳",
+    "left_right_kp_matched": false,
+    "left_right_pd_matched": false,
+    "arm_delay_ticks": 0,
+    "max_arm_kp": [
+      70.0,
+      70.0,
+      14.25,
+      70.0,
+      14.25,
+      16.78,
+      16.78
+    ],
+    "max_arm_kd": [
+      5.0,
+      5.0,
+      0.91,
+      5.0,
+      0.91,
+      1.07,
+      1.07
+    ],
+    "total_wait_ticks_non_slow": 189,
+    "total_wait_s_non_slow": 3.78,
+    "max_reached_frame": 230,
+    "button_peak_travel_mm": 21.31,
+    "button_pressed_ge_6mm": true,
+    "peak_true_contact_force_n": 10.81,
+    "return_trigger": null,
+    "contacts": [
+      "cap",
+      "pole"
+    ],
+    "push_yz_error_median_mm": 11.7,
+    "push_y_ptp_std_mm": [
+      28.3,
+      5.9
+    ],
+    "push_z_ptp_std_mm": [
+      17.9,
+      3.06
+    ],
+    "push_z_error_median_mm": -3.22,
+    "push_joint_err_median_deg": [
+      0.51,
+      1.32,
+      5.59,
+      0.85,
+      0.53,
+      0.54,
+      1.17
+    ],
+    "right_arm_torque_rate_rms_nm_s": 11.41,
+    "right_arm_accel_rms_deg_s2": 353.9,
+    "pelvis_peak_gyro_rad_s": 0.604
+  },
+  "D_scheme_b_cap": {
+    "case": "D_scheme_b_cap",
+    "mode": "scheme_b",
+    "fixture": "cap",
+    "threshold_n": 15.0,
+    "arm_load_nm": [
+      0.73,
+      0.47,
+      0.87,
+      0.49,
+      0.1,
+      0.08,
+      0.08
+    ],
+    "status": "完成全流程并站稳",
+    "left_right_kp_matched": false,
+    "left_right_pd_matched": false,
+    "arm_delay_ticks": 0,
+    "max_arm_kp": [
+      32.0,
+      32.0,
+      24.0,
+      30.0,
+      20.0,
+      16.78,
+      16.78
+    ],
+    "max_arm_kd": [
+      3.4,
+      3.2,
+      2.5,
+      3.2,
+      1.3,
+      1.3,
+      1.3
+    ],
+    "total_wait_ticks_non_slow": 28,
+    "total_wait_s_non_slow": 0.56,
+    "max_reached_frame": 230,
+    "button_peak_travel_mm": 21.24,
+    "button_pressed_ge_6mm": true,
+    "peak_true_contact_force_n": 10.4,
+    "return_trigger": null,
+    "contacts": [
+      "cap"
+    ],
+    "push_yz_error_median_mm": 6.85,
+    "push_y_ptp_std_mm": [
+      17.6,
+      3.92
+    ],
+    "push_z_ptp_std_mm": [
+      11.2,
+      3.51
+    ],
+    "push_z_error_median_mm": -2.03,
+    "push_joint_err_median_deg": [
+      0.82,
+      0.52,
+      0.33,
+      0.85,
+      1.1,
+      1.37,
+      1.59
+    ],
+    "right_arm_torque_rate_rms_nm_s": 10.27,
+    "right_arm_accel_rms_deg_s2": 418.2,
+    "pelvis_peak_gyro_rad_s": 0.605,
+    "scheme_b_peak_integral_nm": [
+      -1.124,
+      -0.571,
+      -0.637,
+      -0.12,
+      -0.114,
+      0.13,
+      -0.036
+    ]
+  },
+  "D_scheme_b_wall": {
+    "case": "D_scheme_b_wall",
+    "mode": "scheme_b",
+    "fixture": "wall",
+    "threshold_n": 15.0,
+    "arm_load_nm": [
+      0.73,
+      0.47,
+      0.87,
+      0.49,
+      0.1,
+      0.08,
+      0.08
+    ],
+    "status": "完成全流程并站稳",
+    "left_right_kp_matched": false,
+    "left_right_pd_matched": false,
+    "arm_delay_ticks": 0,
+    "max_arm_kp": [
+      32.0,
+      32.0,
+      24.0,
+      30.0,
+      20.0,
+      16.78,
+      16.78
+    ],
+    "max_arm_kd": [
+      3.4,
+      3.2,
+      2.5,
+      3.2,
+      1.3,
+      1.3,
+      1.3
+    ],
+    "total_wait_ticks_non_slow": 28,
+    "total_wait_s_non_slow": 0.56,
+    "max_reached_frame": 230,
+    "button_peak_travel_mm": 0.0,
+    "button_pressed_ge_6mm": false,
+    "peak_true_contact_force_n": 23.08,
+    "return_trigger": {
+      "time_s": 4.02,
+      "frame": 115,
+      "est_force_n": 20.06,
+      "timeout_triggered": false
+    },
+    "contacts": [
+      "test_wall"
+    ],
+    "push_yz_error_median_mm": 7.65,
+    "push_y_ptp_std_mm": [
+      17.6,
+      4.07
+    ],
+    "push_z_ptp_std_mm": [
+      11.2,
+      3.19
+    ],
+    "push_z_error_median_mm": -2.42,
+    "push_joint_err_median_deg": [
+      0.78,
+      0.46,
+      0.28,
+      0.86,
+      1.03,
+      1.26,
+      1.58
+    ],
+    "right_arm_torque_rate_rms_nm_s": 6.02,
+    "right_arm_accel_rms_deg_s2": 290.3,
+    "pelvis_peak_gyro_rad_s": 0.605,
+    "scheme_b_peak_integral_nm": [
+      -1.124,
+      -0.571,
+      -0.637,
+      -0.12,
+      -0.114,
+      0.13,
+      -0.036
+    ]
+  },
+  "D_scheme_b_air": {
+    "case": "D_scheme_b_air",
+    "mode": "scheme_b",
+    "fixture": "air",
+    "threshold_n": 15.0,
+    "arm_load_nm": [
+      0.73,
+      0.47,
+      0.87,
+      0.49,
+      0.1,
+      0.08,
+      0.08
+    ],
+    "status": "完成全流程并站稳",
+    "left_right_kp_matched": false,
+    "left_right_pd_matched": false,
+    "arm_delay_ticks": 0,
+    "max_arm_kp": [
+      32.0,
+      32.0,
+      24.0,
+      30.0,
+      20.0,
+      16.78,
+      16.78
+    ],
+    "max_arm_kd": [
+      3.4,
+      3.2,
+      2.5,
+      3.2,
+      1.3,
+      1.3,
+      1.3
+    ],
+    "total_wait_ticks_non_slow": 38,
+    "total_wait_s_non_slow": 0.76,
+    "max_reached_frame": 230,
+    "button_peak_travel_mm": 0.0,
+    "button_pressed_ge_6mm": false,
+    "peak_true_contact_force_n": 0.0,
+    "return_trigger": null,
+    "contacts": [],
+    "push_yz_error_median_mm": 7.76,
+    "push_y_ptp_std_mm": [
+      27.2,
+      5.39
+    ],
+    "push_z_ptp_std_mm": [
+      18.5,
+      4.89
+    ],
+    "push_z_error_median_mm": -1.82,
+    "push_joint_err_median_deg": [
+      0.83,
+      0.45,
+      0.31,
+      0.9,
+      0.87,
+      1.31,
+      1.55
+    ],
+    "right_arm_torque_rate_rms_nm_s": 9.04,
+    "right_arm_accel_rms_deg_s2": 402.5,
+    "pelvis_peak_gyro_rad_s": 0.605,
+    "scheme_b_peak_integral_nm": [
+      -1.124,
+      -0.714,
+      -0.717,
+      -0.12,
+      -0.113,
+      0.112,
+      -0.041
+    ]
+  },
+  "D_scheme_b_heavy": {
+    "case": "D_scheme_b_heavy",
+    "mode": "scheme_b",
+    "fixture": "cap",
+    "threshold_n": 15.0,
+    "arm_load_nm": [
+      1.6,
+      1.1,
+      1.7,
+      2.2,
+      0.25,
+      0.2,
+      0.2
+    ],
+    "status": "完成全流程并站稳",
+    "left_right_kp_matched": false,
+    "left_right_pd_matched": false,
+    "arm_delay_ticks": 0,
+    "max_arm_kp": [
+      32.0,
+      32.0,
+      24.0,
+      30.0,
+      20.0,
+      16.78,
+      16.78
+    ],
+    "max_arm_kd": [
+      3.4,
+      3.2,
+      2.5,
+      3.2,
+      1.3,
+      1.3,
+      1.3
+    ],
+    "total_wait_ticks_non_slow": 31,
+    "total_wait_s_non_slow": 0.62,
+    "max_reached_frame": 230,
+    "button_peak_travel_mm": 21.08,
+    "button_pressed_ge_6mm": true,
+    "peak_true_contact_force_n": 9.96,
+    "return_trigger": null,
+    "contacts": [
+      "cap"
+    ],
+    "push_yz_error_median_mm": 7.32,
+    "push_y_ptp_std_mm": [
+      18.8,
+      4.46
+    ],
+    "push_z_ptp_std_mm": [
+      14.2,
+      3.94
+    ],
+    "push_z_error_median_mm": -4.8,
+    "push_joint_err_median_deg": [
+      0.99,
+      0.76,
+      0.78,
+      0.71,
+      0.87,
+      1.13,
+      1.43
+    ],
+    "right_arm_torque_rate_rms_nm_s": 10.58,
+    "right_arm_accel_rms_deg_s2": 429.8,
+    "pelvis_peak_gyro_rad_s": 0.604,
+    "scheme_b_peak_integral_nm": [
+      -1.926,
+      -1.096,
+      -1.439,
+      -1.379,
+      -0.216,
+      0.028,
+      -0.116
+    ]
+  },
+  "E_scheme_b_delay_c8": {
+    "case": "E_scheme_b_delay_c8",
+    "mode": "scheme_b",
+    "fixture": "cap",
+    "threshold_n": 15.0,
+    "arm_load_nm": [
+      2.28,
+      1.18,
+      0.87,
+      0.49,
+      0.15,
+      0.1,
+      0.3
+    ],
+    "status": "完成全流程并站稳",
+    "left_right_kp_matched": false,
+    "left_right_pd_matched": false,
+    "arm_delay_ticks": 1,
+    "max_arm_kp": [
+      32.0,
+      32.0,
+      24.0,
+      30.0,
+      20.0,
+      16.78,
+      16.78
+    ],
+    "max_arm_kd": [
+      3.4,
+      3.2,
+      2.5,
+      3.2,
+      1.3,
+      1.3,
+      1.3
+    ],
+    "total_wait_ticks_non_slow": 39,
+    "total_wait_s_non_slow": 0.78,
+    "max_reached_frame": 230,
+    "button_peak_travel_mm": 18.72,
+    "button_pressed_ge_6mm": true,
+    "peak_true_contact_force_n": 6.64,
+    "return_trigger": {
+      "time_s": 4.5,
+      "frame": 118,
+      "est_force_n": 15.15,
+      "timeout_triggered": false
+    },
+    "contacts": [
+      "cap"
+    ],
+    "push_yz_error_median_mm": 6.58,
+    "push_y_ptp_std_mm": [
+      18.6,
+      5.05
+    ],
+    "push_z_ptp_std_mm": [
+      14.1,
+      3.12
+    ],
+    "push_z_error_median_mm": -0.39,
+    "push_joint_err_median_deg": [
+      1.16,
+      0.63,
+      0.4,
+      1.06,
+      1.19,
+      1.69,
+      1.77
+    ],
+    "right_arm_torque_rate_rms_nm_s": 5.95,
+    "right_arm_accel_rms_deg_s2": 292.6,
+    "pelvis_peak_gyro_rad_s": 0.62,
+    "scheme_b_peak_integral_nm": [
+      -2.8,
+      -1.18,
+      -0.623,
+      0.129,
+      -0.17,
+      0.164,
+      -0.192
+    ]
+  }
+}

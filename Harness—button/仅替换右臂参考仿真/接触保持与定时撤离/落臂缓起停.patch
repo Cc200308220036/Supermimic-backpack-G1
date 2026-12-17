@@ -1,0 +1,47 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -38,6 +38,7 @@
+ N = len(NAMES)
+ DQ_ARM = N + ARM
+ WRIST_ROLL_SPEED_RAD_S = 2.2
++LOWERING_RESPONSE_S = .12
+ WRIST_ROLL = NAMES.index("right_wrist_roll_joint")
+ 
+ 
+@@ -103,6 +104,7 @@
+         self.foot_geometry = package.geometry
+         self.body_limits = package.soft_limits
+         self.retreat = None
++        self.lowering_velocity = None
+         self.motor = motor
+         self.previous_error = None
+         self.error_velocity = np.zeros(2)
+@@ -450,9 +452,28 @@
+         return target
+ 
+     def shape_right_arm(self, step, raw, previous, now_ns, support, *, q=None, base=None, arm_request=None):
++        lowering = self.retreat is not None and step > self.withdraw
++        if lowering:
++            # 从撤离的末速度接入二阶临界阻尼，缓和落臂启动和末段减速。
++            if self.lowering_velocity is None:
++                self.lowering_velocity = self.command_velocity.copy()
++            interval = (now_ns - self.last_command_ns) / 1e9
++            interval = min(max(interval, self.period / 2), self.period)
++            elapsed = interval / LOWERING_RESPONSE_S
++            decay = np.exp(-elapsed)
++            goal = raw[ARM] if arm_request is None else arm_request[0]
++            error = previous[ARM] - goal
++            travel = interval * self.lowering_velocity + elapsed * error
++            requested = goal + decay * (error + travel)
++            self.lowering_velocity = decay * (self.lowering_velocity - travel / LOWERING_RESPONSE_S)
++            raw[ARM] = requested if arm_request is None else np.clip(requested, *arm_request[1:])
++
+         support, velocity = super().shape_right_arm(
+             step, raw, previous, now_ns, support, q=q, base=base, arm_request=arm_request,
+         )
++        if lowering:
++            # 以后续位置限幅后的实际指令续接滤波状态。
++            self.lowering_velocity += (raw[ARM] - requested) / interval
+         if self.retreat is not None and q is not None and step <= self.retreat.end:
+             support[ARM] = self.retreat.motor_support(step, raw, q, base, support[ARM])
+         return support, velocity

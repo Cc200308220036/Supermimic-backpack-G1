@@ -1,0 +1,220 @@
+{
+  "reference": "middle-remote-8lhzuw54 第 2 次",
+  "button_foot_relative_xyz_m": [
+    0.5090574937147929,
+    -0.17310503379017395,
+    0.8491208207951736
+  ],
+  "right_palm_normal_in_hand_coordinates": [
+    0.0,
+    1.0,
+    0.0
+  ],
+  "command_period_s": 0.02,
+  "physics_period_s": 0.002,
+  "fixed_right_wrist_roll_target_deg": 6.548761043659307,
+  "left_arm_matching_gains": [
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ]
+  ],
+  "waypoint_times_s": [
+    0.0,
+    0.55,
+    1.1,
+    1.67,
+    2.25,
+    2.87,
+    3.56,
+    3.96,
+    4.65,
+    5.34,
+    5.92,
+    6.49,
+    7.06,
+    7.64
+  ],
+  "waypoints_m": [
+    [
+      0.06978271146860521,
+      -0.18386774533245814,
+      0.5382804991648547
+    ],
+    [
+      0.10578271146860521,
+      -0.21186774533245814,
+      0.5922804991648547
+    ],
+    [
+      0.1747827114686052,
+      -0.22486774533245815,
+      0.6772804991648547
+    ],
+    [
+      0.27405749371479293,
+      -0.20810503379017395,
+      0.7641208207951736
+    ],
+    [
+      0.3440574937147929,
+      -0.18110503379017395,
+      0.8431208207951736
+    ],
+    [
+      0.4350574937147929,
+      -0.17310503379017395,
+      0.8491208207951736
+    ],
+    [
+      0.5140574937147929,
+      -0.17310503379017395,
+      0.8491208207951736
+    ],
+    [
+      0.5140574937147929,
+      -0.17310503379017395,
+      0.8491208207951736
+    ],
+    [
+      0.4330574937147929,
+      -0.17310503379017395,
+      0.8541208207951736
+    ],
+    [
+      0.3440574937147929,
+      -0.18510503379017396,
+      0.8531208207951736
+    ],
+    [
+      0.27405749371479293,
+      -0.21010503379017395,
+      0.7681208207951736
+    ],
+    [
+      0.1747827114686052,
+      -0.22386774533245815,
+      0.6652804991648547
+    ],
+    [
+      0.10578271146860521,
+      -0.20886774533245814,
+      0.5872804991648547
+    ],
+    [
+      0.06978271146860521,
+      -0.18386774533245814,
+      0.5382804991648547
+    ]
+  ],
+  "plan_tip_error_peak_mm": 3.637134762839308,
+  "original_comparison": "原轨迹按保存帧直接播放，时序为每帧 20 毫秒",
+  "original": {
+    "stop": null,
+    "nonfoot_ground_contacts": [],
+    "nonhand_button_contacts": [],
+    "pole_contacts": [],
+    "completed_motion_frames": 229,
+    "planned_motion_frames": 229,
+    "left_right_gain_match": false,
+    "right_arm_peak_measured_speed_rad_s": 5.781216038638198,
+    "right_arm_peak_command_speed_rad_s": 6.5,
+    "pelvis_peak_angular_speed_rad_s": 0.6508027590128537,
+    "pelvis_peak_yaw_rate_rad_s": 0.6470024017969364,
+    "pelvis_peak_roll_pitch_rate_rad_s": 0.2706006691427289,
+    "wrist_roll_command_range_deg": [
+      -56.7228622676732,
+      63.45428319154977
+    ],
+    "wrist_roll_measured_range_deg": [
+      -54.74232677079937,
+      57.622539372611044
+    ],
+    "near_key_finger_pitch_min_deg": -7.396199010618121,
+    "pressing_finger_pitch_range_deg": null,
+    "motion_palm_inward_angle_max_deg": 130.8737146323322,
+    "near_key_palm_inward_angle_max_deg": 130.8737146323322,
+    "pressing_palm_inward_angle_max_deg": null,
+    "pressing_palm_pitch_range_deg": null,
+    "motion_palm_down_angle_peak_deg": 70.36063299351689,
+    "min_fingertip_key_center_distance_mm": 22.13267490778417,
+    "button_peak_travel_mm": 0.0,
+    "button_peak_hand_force_n": 0.0,
+    "button_pressed": false,
+    "button_longest_press_s": 0.0,
+    "button_released": true,
+    "ending_pelvis_height_m": 0.7855160594561905,
+    "ending_peak_gyro_rad_s": 0.0015537768504461063,
+    "ending_peak_joint_speed_rad_s": 0.009294229839636682,
+    "ending_min_foot_load_n": 175.71986590254988
+  },
+  "candidate": {
+    "stop": null,
+    "nonfoot_ground_contacts": [],
+    "nonhand_button_contacts": [],
+    "pole_contacts": [],
+    "completed_motion_frames": 383,
+    "planned_motion_frames": 383,
+    "left_right_gain_match": true,
+    "right_arm_peak_measured_speed_rad_s": 1.836309847272753,
+    "right_arm_peak_command_speed_rad_s": 1.7999999940184863,
+    "pelvis_peak_angular_speed_rad_s": 0.32251726158812843,
+    "pelvis_peak_yaw_rate_rad_s": 0.31154244893547217,
+    "pelvis_peak_roll_pitch_rate_rad_s": 0.11372072263806123,
+    "wrist_roll_command_range_deg": [
+      6.548761043659307,
+      6.548761043659307
+    ],
+    "wrist_roll_measured_range_deg": [
+      6.128362294184929,
+      7.544775281585548
+    ],
+    "near_key_finger_pitch_min_deg": -3.3625834005388775,
+    "pressing_finger_pitch_range_deg": [
+      3.751003711529093,
+      5.508472593531243
+    ],
+    "motion_palm_inward_angle_max_deg": 36.61945016579756,
+    "near_key_palm_inward_angle_max_deg": 36.61945016579756,
+    "pressing_palm_inward_angle_max_deg": 36.61945016579756,
+    "pressing_palm_pitch_range_deg": [
+      0.04859892467203491,
+      2.1676218471687094
+    ],
+    "motion_palm_down_angle_peak_deg": 18.853380779274612,
+    "min_fingertip_key_center_distance_mm": 9.108989787315188,
+    "button_peak_travel_mm": 11.882822262019797,
+    "button_peak_hand_force_n": 4.162249730812526,
+    "button_pressed": true,
+    "button_longest_press_s": 0.66,
+    "button_released": true,
+    "ending_pelvis_height_m": 0.7856032215638683,
+    "ending_peak_gyro_rad_s": 0.0008334114220547717,
+    "ending_peak_joint_speed_rad_s": 0.008315879251811726,
+    "ending_min_foot_load_n": 170.09407494596047
+  }
+}

@@ -1,0 +1,282 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -6,7 +6,7 @@
+ from scipy.spatial.transform import Rotation, Slerp
+ 
+ from .press_kinematics import RecordedArm, make_waypoints
+-from .reference_retreat import ReferenceRetreat, WITHDRAWAL_S
++from .reference_retreat import LOWERING_RAMP_S, LOWERING_S, ReferenceRetreat, WITHDRAWAL_S
+ from standing_handover_fixed.a483_reach import APPROACH_CLEARANCE_M, RIGHT_ARM_JOINTS as ARM
+ from standing_handover_fixed.control import smoothstep
+ from standing_handover_fixed.observe_robot import NAMES
+@@ -21,8 +21,8 @@
+ LIFT_ALIGN_S = 1.50
+ LIFT_HEIGHT_ALIGN_S = 1.05
+ LIFT_ALIGN_RAMP_S = .32
+-RAMP_TIME = .55
+-APPROACH_REFERENCE_S = 1.10
++RAMP_TIME = .72
++APPROACH_REFERENCE_S = 1.50
+ SLOW_DISTANCE_M = .180
+ FINE_DISTANCE_M = .065
+ REALIGN_DISTANCE_M = .025
+@@ -36,9 +36,11 @@
+ CONTACT_TICKS = 3
+ CONTACT_TIP_APPROACH_M = .012
+ CONTACT_HAND_LEAD_M = .007
++KEY_FACE_RADIUS_M = .030
+ CONTACT_ENTRY_S = .32
+ CONTACT_REALIGN_S = .40
+ FORCE_CONFIRM_TICKS = 2
++PRECONTACT_FORCE_CONFIRM_S = .12
+ FORCE_SPIKE_OVERRIDE_N = 25.0
+ CONTACT_FORCE_RATE_N_S = 8.
+ CONTACT_PUSH_RATE_M_S = .012
+@@ -125,6 +127,10 @@
+         self.dt = package.dt
+         self.withdrawal_cycles = round(WITHDRAWAL_S / self.dt)
+         self.withdrawal_tick = 0
++        self.lowering_tick = 0
++        self.lowering_frames = frames - 1 - self.withdraw
++        self.lowering_cycles = max(self.lowering_frames, round(LOWERING_S / self.dt))
++        self.lowering_ramp = min(round(LOWERING_RAMP_S / self.dt), self.lowering_cycles // 2)
+         self.approach_rate = min(1., (self.first - self.align) * self.dt / APPROACH_REFERENCE_S)
+         self.bias = np.zeros(2)
+         self.standoff_shift = 0.
+@@ -146,8 +152,10 @@
+         self.press_bias = 0.
+         self.contact_ticks = self.load_ticks = 0
+         self.force_confirm_ticks = 0
++        self.precontact_force_ticks = 0
+         self.loading = False
+         self.contact_face_ready = False
++        self.palm_force_ready = False
+         self.contact_x = None
+         self.contact_entry_arm = None
+         self.contact_missed_ticks = 0
+@@ -160,21 +168,21 @@
+         self.approach_torque = np.zeros(len(ARM))
+         self.contact_entry_torque = np.zeros(len(ARM))
+ 
+-    def abort(self, step, reason):
++    def abort(self, step, reason, *, tick=None, force=None):
+         self.trigger_reason = reason
+         self.released = self.cancel_forward_velocity = True
+         self.arm_step_limit = self.original_limit
+-        self.trigger = (None, step + 1, None)
++        self.trigger = (tick, step + 1, force)
+         self.target_force_active = False
+ 
+     def force_trigger_enabled(self, hand_gap_m):
+-        return self.loading and self.contact_face_ready
++        return self.palm_force_ready or (self.loading and self.contact_face_ready)
+ 
+     def force_reached(self, force):
+         if not self.target_force_active or force is None:
+             self.force_confirm_ticks = 0
+             return False
+-        if force >= max(2.5 * self.threshold, FORCE_SPIKE_OVERRIDE_N):
++        if self.palm_force_ready or force >= max(2.5 * self.threshold, FORCE_SPIKE_OVERRIDE_N):
+             return True
+         self.force_confirm_ticks = self.force_confirm_ticks + 1 if force >= self.threshold else 0
+         return self.force_confirm_ticks >= FORCE_CONFIRM_TICKS or self.filtered_force >= self.threshold
+@@ -187,10 +195,11 @@
+         eligible = self.open and not self.released and self.align < step <= self.last
+         near_contact = (hand_gap_m is not None and hand_gap_m <= REALIGN_DISTANCE_M
+                         and force is not None and force >= CONTACT_FORCE_N)
+-        self.contact_face_ready = False
++        self.contact_face_ready = self.palm_force_ready = False
+         if eligible and force is not None and hand_gap_m is not None and (self.loading or near_contact):
+             data = self.estimator.data
+-            tip = self.from_world @ (data.site_xpos[self.geometry.tcp] - self.geometry.foot_origin(data))
++            origin = self.geometry.foot_origin(data)
++            tip = self.from_world @ (data.site_xpos[self.geometry.tcp] - origin)
+             error = tip - self.target
+             # 同时核对键面内偏差和手部外缘。外缘明显领先时，关节反力可能来自手掌。
+             hand_lead = -hand_gap_m - error[0]
+@@ -198,19 +207,51 @@
+                 error[0] >= -CONTACT_TIP_APPROACH_M and np.linalg.norm(error[1:]) <= ALIGN_TOLERANCE
+                 and hand_lead <= CONTACT_HAND_LEAD_M
+             )
++            if force >= self.threshold and hand_gap_m <= 0.:
++                # 使用手掌胶囊前缘与名义键面的交叠判定手掌触键。
++                hand = self.estimator.hand
++                radius, half_length = self.geometry.model.geom_size[hand, :2]
++                center = self.from_world @ (data.geom_xpos[hand] - origin)
++                axis = self.from_world @ data.geom_xmat[hand].reshape(3, 3)[:, 2]
++                front_center = center + np.copysign(half_length, axis[0]) * axis
++                self.palm_force_ready = bool(
++                    front_center[0] + radius >= self.target[0]
++                    and np.linalg.norm(front_center[1:] - self.target[1:]) <= KEY_FACE_RADIUS_M
++                )
+         if not self.loading:
+             self.contact_ticks = self.contact_ticks + 1 if near_contact and self.contact_face_ready else 0
+             if self.contact_ticks >= CONTACT_TICKS:
+                 self.contact_entry_torque = self.approach_torque.copy()
+                 self.loading = True
+                 self.rate = 0.
+-        elif eligible and not self.contact_face_ready and force is not None and force >= self.threshold:
+-            self.abort(step, "反力达到设定值时指尖已偏离键帽")
+-            return
++        if eligible and not self.palm_force_ready and force is not None and force >= self.threshold:
++            if not self.loading:
++                self.precontact_force_ticks += 1
++                if self.precontact_force_ticks >= round(PRECONTACT_FORCE_CONFIRM_S / self.dt):
++                    self.abort(step, "指尖接触未确认，反力持续达到设定值", tick=tick, force=force)
++                    return
++            elif not self.contact_face_ready:
++                self.abort(step, "反力达到设定值时指尖已偏离键帽", tick=tick, force=force)
++                return
++        else:
++            self.precontact_force_ticks = 0
+         super().take_sample(step, force, tick, hand_gap_m=hand_gap_m)
+ 
+     def withdrawal_progress(self, step):
+-        return smoothstep(self.withdrawal_tick / (.8 * self.withdrawal_cycles))
++        return smoothstep(self.withdrawal_tick / (.9 * self.withdrawal_cycles))
++
++    def lowering_clock(self, offset=0):
++        """用同一段缓起缓停时间走完整落臂参考及其未来帧。"""
++        tick = self.lowering_tick + np.asarray(offset)
++        ramp = self.lowering_ramp
++        up = np.clip(tick / ramp, 0., 1.)
++        down = np.clip((tick - (self.lowering_cycles - ramp)) / ramp, 0., 1.)
++        integral_up = up**4 * (2.5 - 3. * up + up**2)
++        integral_down = down**4 * (2.5 - 3. * down + down**2)
++        travel = np.clip(tick - ramp, 0., self.lowering_cycles - ramp)
++        travel += ramp * (integral_up - integral_down)
++        scale = self.lowering_frames / (self.lowering_cycles - ramp)
++        return self.withdraw + scale * travel, scale * (smoothstep(up) - smoothstep(down))
+ 
+     def waiting_for(self, step, q, base):
+         if self.released:
+@@ -225,7 +266,12 @@
+                         and (step + 1 - start) * self.withdrawal_cycles
+                         > self.withdrawal_tick * (self.withdraw - start)):
+                     return "平滑撤离"
+-            return super().waiting_for(step, q, base)
++            wait = super().waiting_for(step, q, base)
++            if wait is not None or step < self.withdraw or self.lowering_tick >= self.lowering_cycles:
++                return wait
++            self.lowering_tick += 1
++            frame, _ = self.lowering_clock()
++            return "缓慢落臂" if frame <= step + 1e-9 else None
+         if step < self.lift_start:
+             self.cursor = step + 1
+             return None
+@@ -346,7 +392,8 @@
+         nearby_rate = FINE_RATE + (1. - FINE_RATE) * smoothstep(clearance_scale)
+         # 键面越近、横向与高度合成误差越大，前推比例越小。
+         near = 1. - smoothstep((clearance - REALIGN_DISTANCE_M) / (SLOW_DISTANCE_M - REALIGN_DISTANCE_M))
+-        off_axis = smoothstep((face_error - ALIGN_TOLERANCE) / (REALIGN_ERROR_M - ALIGN_TOLERANCE))
++        off_axis = smoothstep((face_error - LIFT_TRACK_TOLERANCE)
++                              / (START_ALIGN_TOLERANCE - LIFT_TRACK_TOLERANCE))
+         target_rate = float(min(ramp, nearby_rate) * (1. - .74 * near * off_axis))
+         self.rate += float(np.clip(target_rate - self.rate, -self.dt / .16, self.dt / .32))
+         self.cursor = min(self.cursor + self.rate, self.last)
+@@ -418,9 +465,11 @@
+             "reference_push_loading": self.loading,
+             "contact_ready_ticks": self.contact_ticks,
+             "contact_face_ready": self.contact_face_ready,
++            "palm_force_ready": self.palm_force_ready,
+             "contact_hold_x_m": self.contact_x,
+             "contact_advance_mm": 1000. * self.contact_advance,
+             "withdrawal_tick": self.withdrawal_tick,
++            "lowering_tick": self.lowering_tick,
+             "loading_force_ref_n": self.load_force,
+             "loading_force_feedback_n": self.filtered_force,
+             "fingertip_xyz_error_mm": None if self.error is None else (1000 * self.error).tolist(),
+@@ -434,7 +483,7 @@
+         if self.released:
+             if self.retreat is None:
+                 self.retreat = ReferenceRetreat(self, clip, q, base)
+-            return self.retreat if step < self.retreat.end else None
++            return self.retreat
+         return self
+ 
+     def adjusted_arm(self, frames):
+@@ -511,6 +560,18 @@
+         return support
+ 
+     def arm_target(self, step, raw, q, base, previous):
++        if self.retreat is not None and step > self.withdraw:
++            if self.lowering_start is None:
++                self.lowering_start = previous.copy()
++            frame, _ = self.lowering_clock()
++            left = int(frame)
++            right = min(left + 1, len(self.joints) - 1)
++            fraction = frame - left
++            blend = self.blend[left] + fraction * (self.blend[right] - self.blend[left])
++            reference = self.reference_arm[left] + fraction * (self.reference_arm[right] - self.reference_arm[left])
++            native = raw[ARM] + blend * (reference - raw[ARM])
++            weight = smoothstep((frame - self.withdraw) / self.lowering_frames)
++            return self.lowering_start + weight * (native - self.lowering_start)
+         target = super().arm_target(step, raw, q, base, previous)
+         if self.retreat is not None and step <= self.withdraw:
+             return previous + self.retreat.unload_blend * (target - previous)
+@@ -539,7 +600,7 @@
+         if lowering:
+             # 以后续位置限幅后的实际指令续接滤波状态。
+             self.lowering_velocity += (raw[ARM] - requested) / interval
+-        if self.retreat is not None and q is not None and step <= self.retreat.end:
++        if self.retreat is not None and q is not None and self.lowering_tick <= self.retreat.handover_frames:
+             support[ARM] = self.retreat.motor_support(step, raw, q, base, support[ARM])
+         return support, velocity
+ 
+--- a/motion/G1_work/button_deployment/reference_retreat.py
++++ b/motion/G1_work/button_deployment/reference_retreat.py
+@@ -9,8 +9,10 @@
+ 
+ 
+ HANDOVER_S = .32
+-WITHDRAWAL_S = 1.70
+-UNLOAD_S = .16
++WITHDRAWAL_S = 2.10
++UNLOAD_S = .32
++LOWERING_S = 1.36
++LOWERING_RAMP_S = .24
+ 
+ 
+ def blend_preview(source, target, progress):
+@@ -35,7 +37,6 @@
+         self.first = press.trigger[1] - 1
+         self.last = press.withdraw
+         self.handover_frames = round(HANDOVER_S / press.dt)
+-        self.end = self.last + self.handover_frames
+         self.incoming = press.preview()
+         self.other = np.setdiff1d(np.arange(q.size), ARM)
+         self.start = q[self.other].copy()
+@@ -62,9 +63,21 @@
+             joints, rotation = blend_preview(self.incoming, withdrawal, elapsed)
+         else:
+             # 通过撤离净距检查后，再把未来参考逐步接回原落臂段。
+-            frames = np.minimum(clip.frame + clip.offsets, len(clip.joints) - 1)
+-            lowering = clip.joints[frames], clip.aligned[frames]
+-            elapsed = (clip.frame - self.last) / self.handover_frames
++            frames, rate = self.press.lowering_clock(clip.offsets)
++            left = frames.astype(int)
++            right = np.minimum(left + 1, len(clip.joints) - 1)
++            n = clip.joints.shape[1] // 2
++            columns = np.r_[ARM, n + ARM]
++            initial_arm = clip.joints[np.ix_(left, columns)]
++            final_arm = clip.joints[np.ix_(right, columns)]
++            arm = initial_arm + (frames - left)[:, None] * (final_arm - initial_arm)
++            arm[:, len(ARM):] *= rate[:, None]
++            # 身体先按原节奏回到站姿，右臂沿单独的连续进度缓慢落下。
++            body_frames = np.minimum(self.last + self.press.lowering_tick + clip.offsets, len(clip.joints) - 1)
++            joints = clip.joints[body_frames].copy()
++            joints[:, columns] = arm
++            lowering = joints, clip.aligned[body_frames]
++            elapsed = self.press.lowering_tick / self.handover_frames
+             joints, rotation = blend_preview(withdrawal, lowering, elapsed)
+         relative = (base.T @ rotation)[..., :2]
+         return np.r_[joints.ravel(), relative.ravel()].astype(np.float32)
+@@ -90,7 +103,7 @@
+     def motor_support(self, step, raw, q, base, support):
+         if step > self.last:
+             # 保留最后一拍的撤离补偿，随落臂参考平滑退出。
+-            weight = 1. - smoothstep((step - self.last) / self.handover_frames)
++            weight = 1. - smoothstep(self.press.lowering_tick / self.handover_frames)
+             return support + weight * self.last_retreat_support
+ 
+         press = self.press

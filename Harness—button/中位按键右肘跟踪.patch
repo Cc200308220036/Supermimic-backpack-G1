@@ -1,0 +1,104 @@
+--- a/motion/G1_work/button_deployment/press_kinematics.py
++++ b/motion/G1_work/button_deployment/press_kinematics.py
+@@ -71,6 +71,8 @@
+         self.dofs = [self.model.joint(a483.NAMES[i]).dofadr.item() for i in RIGHT_ARM_JOINTS]
+         self.hand = self.model.geom("right_hand_collision").id
+         self.body = self.model.geom_bodyid[self.hand]
++        self.elbow = self.model.joint("right_elbow_joint").id
++        self.elbow_body = self.model.jnt_bodyid[self.elbow]
+         self.jacobian = np.empty((3, self.model.nv))
+         anchor_from_world = world_from_level(anchor_base).T
+         roots = pelvis_positions(zip(joints, base_matrices, strict=True))
+@@ -92,7 +94,8 @@
+             out[i] = self.hand_at(arm)
+         return out
+ 
+-    def solve(self, measured_arm, command_arm, goals, blend, limits, step, span, *, lift_step=None):
++    def solve(self, measured_arm, command_arm, goals, blend, limits, step, span, *,
++              lift_step=None, elbow_reference=None, elbow_weights=None):
+         start, lifted, *_, finish = span
+         arm = command_arm.copy()
+         # 位移残差以米计。小幅姿态约束保留记录中可达到的肩、肘和腕构型。
+@@ -114,15 +117,28 @@
+             if np.any(minimum >= maximum):
+                 raise ValueError(f"第 {i + 1} 帧的右臂位置、速度或力矩范围没有公共解")
+ 
++            elbow_weight = 0.0 if elbow_weights is None else elbow_weights[i]
++            if elbow_weight:
++                self.hand_at(elbow_reference[i])
++                elbow_target = self.data.xanchor[self.elbow].copy()
++
+             def residual(q):
+                 tip = self.hand_at(q)
+-                return np.r_[tip - goals[i], (q - preferred) * pose_weight, (q - carried) * continuity_weight]
++                errors = np.r_[tip - goals[i], (q - preferred) * pose_weight, (q - carried) * continuity_weight]
++                if elbow_weight:
++                    errors = np.r_[errors, elbow_weight * (self.data.xanchor[self.elbow] - elbow_target)]
++                return errors
+ 
+             def jacobian(q):
+                 tip = self.hand_at(q)
+                 mujoco.mj_comPos(self.model, self.data)
+                 mujoco.mj_jac(self.model, self.data, self.jacobian, None, tip, self.body)
+-                return np.vstack((self.jacobian[:, self.dofs], pose_weight * identity, continuity_weight * identity))
++                rows = [self.jacobian[:, self.dofs], pose_weight * identity, continuity_weight * identity]
++                if elbow_weight:
++                    mujoco.mj_jac(self.model, self.data, self.jacobian, None,
++                                  self.data.xanchor[self.elbow], self.elbow_body)
++                    rows.append(elbow_weight * self.jacobian[:, self.dofs])
++                return np.vstack(rows)
+ 
+             initial = np.clip(carried, minimum, maximum)
+             result = least_squares(
+--- a/motion/G1_work/button_deployment/live_press.py
++++ b/motion/G1_work/button_deployment/live_press.py
+@@ -6,6 +6,7 @@
+ from button_deployment.press_kinematics import RecordedArm, make_waypoints
+ from plan_button import world_from_level
+ from standing_handover_fixed.a483_reach import APPROACH_CLEARANCE_M, KINEMATICS, MAX_ERROR_M, RIGHT_ARM_JOINTS
++from standing_handover_fixed.control import smoothstep
+ from standing_handover_fixed.observe_robot import NAMES
+ from standing_handover_fixed.press_profile import BODY_JOINTS, PressGeometry, press_step_limit
+ 
+@@ -65,7 +66,7 @@
+                 or not np.allclose(np.linalg.det(self.rotation_delta), 1.0, atol=1e-6)):
+             raise ValueError("中位身体运动参考的帧数、关节或姿态异常")
+ 
+-    def profile(self, entry, joints, package, anchor_q, anchor_base, target_m):
++    def profile(self, entry, joints, package, anchor_q, anchor_base, target_m, *, reference_arm):
+         expected_q = np.clip(anchor_q + self.joint_delta, *package.soft_limits.T)
+         expected_base = anchor_base @ self.rotation_delta
+         recorded = RecordedArm(expected_q, expected_base, anchor_base, kinematics_path=self.kinematics_path)
+@@ -73,11 +74,17 @@
+         original_hand = recorded.positions(original_arm)
+         goals, weights, span = make_waypoints(target_m, original_hand, entry)
+         start, lifted, aligned, first, last, withdrawn, _ = span
++        frames = np.arange(len(joints))
++        # 手端优先。肘部在抬手末段淡出，退出键位后淡入。
++        lift_elbow = smoothstep((aligned - frames) / entry.clearance_hold)
++        return_elbow = smoothstep((frames - withdrawn) / entry.clearance_hold)
++        elbow_weights = 0.1 * weights * (lift_elbow + return_elbow)
+         motor = package.motor
+         limits = np.broadcast_to(package.soft_limits[RIGHT_ARM_JOINTS],
+                                  (len(joints), len(RIGHT_ARM_JOINTS), 2))
+         arm = recorded.solve(expected_q[:, RIGHT_ARM_JOINTS], original_arm, goals, weights,
+-                             limits, motor.step_limit, span, lift_step=press_step_limit(motor))
++                             limits, motor.step_limit, span, lift_step=press_step_limit(motor),
++                             elbow_reference=reference_arm, elbow_weights=elbow_weights)
+         hand = recorded.positions(arm)
+         close = slice(aligned, withdrawn + 1)
+         hold = slice(first, last + 1)
+--- a/motion/G1_work/button_deployment/live_planner.py
++++ b/motion/G1_work/button_deployment/live_planner.py
+@@ -112,7 +112,10 @@
+ 
+     gravity_joints = joints
+     if arm_press is not None:
+-        press, report = arm_press.profile(entry, joints, package, anchor_q, anchor_base, anchor_pelvis + point)
++        press, report = arm_press.profile(
++            entry, joints, package, anchor_q, anchor_base, anchor_pelvis + point,
++            reference_arm=clip.original_joints[:, RIGHT_ARM_JOINTS],
++        )
+         result["_press_profile"] = press
+         report["shoulder_kp_nm_per_rad"] = a483.PRESS_SHOULDER_KP
+         report["shoulder_kd_nm_s_per_rad"] = a483.PRESS_SHOULDER_KD

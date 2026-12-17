@@ -1,0 +1,99 @@
+{
+  "case": "nominal",
+  "fixture": "cap",
+  "target_xy_pelvis_m": [
+    0.486,
+    -0.035
+  ],
+  "target_z_ground_m": 0.795,
+  "target_xyz_anchor_m": [
+    0.486,
+    -0.035,
+    0.0093
+  ],
+  "anchor_pelvis_height_m": 0.7857,
+  "stop_force_n": 10.0,
+  "arm_load_enabled": true,
+  "status": "completed",
+  "stood_cleanly": true,
+  "stepped": false,
+  "retreat_max_abs_dz_mm": 8.86,
+  "return_reason": "达到反力设定值",
+  "reached_force_setpoint": true,
+  "two_samples_confirmed": true,
+  "release_cap_force_n": 10.03,
+  "trigger_frame": 128,
+  "trigger_force_est_n": 10.13,
+  "true_cap_force_peak_n": 10.1,
+  "true_wall_force_peak_n": 0.0,
+  "est_force_peak_n": 11.91,
+  "cap_travel_mm": 21.15,
+  "cap_pressed": true,
+  "palm_down_min": 0.944,
+  "finger_forward_min": 0.908,
+  "stroke_duration_ms": 632.0,
+  "contact_hold_ms": 820.0,
+  "tare_n": 1.779,
+  "cap_contacts": [
+    "fingertip_contact"
+  ],
+  "first_contact_tick": {
+    "fingertip_contact": 299
+  },
+  "self_contacts": {
+    "robot/left_hip_collision + robot/left_wrist_collision": [
+      0,
+      643,
+      0.165
+    ],
+    "robot/right_hip_collision + robot/right_wrist_collision": [
+      0,
+      643,
+      1.83
+    ],
+    "robot/right_hand_collision + robot/right_hip_collision": [
+      2,
+      45,
+      0.301
+    ],
+    "robot/left_hand_collision + robot/left_hip_collision": [
+      486,
+      551,
+      0.056
+    ]
+  },
+  "collision_samples": 1141,
+  "touched_parts": [
+    "cap"
+  ],
+  "entry_align_yz_err_mm": 69.27,
+  "push_median_yz_err_mm": 5.74,
+  "push_max_yz_err_mm": 27.46,
+  "contact_yz_err_mm": 4.38,
+  "contact_y_mm": 1.4,
+  "contact_z_mm": 4.15,
+  "align_wait_s": 0.5,
+  "realign_pause_s": 0.0,
+  "push_duration_s": 4.8,
+  "peak_pelvis_tilt_deg": 6.48,
+  "end_pelvis_tilt_deg": 3.72,
+  "peak_torso_tilt_deg": 8.28,
+  "end_torso_tilt_deg": 6.36,
+  "max_foot_slip_mm": 23.84,
+  "max_foot_sep_change_mm": 26.08,
+  "max_foot_lift_mm": 3.29,
+  "min_pelvis_z_m": 0.7814,
+  "peak_arm_torque_nm": 6.87,
+  "arm_torque_rate_rms_nm_s": 3.82,
+  "max_motor_ff_nm": [
+    1.99,
+    1.43,
+    0.57,
+    0.45,
+    0.2,
+    0.25,
+    0.42
+  ],
+  "wall_time_s": 3.71,
+  "passed": true
+}

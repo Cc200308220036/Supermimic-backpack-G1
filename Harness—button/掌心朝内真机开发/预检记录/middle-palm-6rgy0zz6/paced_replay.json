@@ -1,0 +1,8 @@
+{
+  "commands_with_final_hold": 434,
+  "period_ms": 20.0,
+  "max_compute_ms": 13.360787999999957,
+  "max_completion_ms": 13.365639999960877,
+  "cycles_above_period": [],
+  "action_frames": 383
+}

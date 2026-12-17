@@ -1,0 +1,42 @@
+{
+  "frame_id": "1510d6f551bc4917af1c6b6b58fca4dd",
+  "rgb_received_at": "2026-12-14T10:05:04.566120+00:00",
+  "state_tick": 3750012,
+  "pixel": {
+    "u": 595,
+    "v": 148
+  },
+  "score": 0.922,
+  "camera_optical_xyz": [
+    0.241056073852797,
+    -0.08156111405202868,
+    0.5420000257436186
+  ],
+  "pelvis_body_xyz": [
+    0.48366655666986325,
+    -0.22958485859913785,
+    0.02938187261680597
+  ],
+  "capture_horiz_xyz": [
+    0.480565826866136,
+    -0.22980250451131148,
+    0.06126283331787714
+  ],
+  "anchor_horiz_xyz": [
+    0.48103843041147953,
+    -0.22970985753041903,
+    0.06123184301261719
+  ],
+  "capture_pelvis_position_m": [
+    0.02065756442472999,
+    -0.002077762365726139,
+    0.79036097513267
+  ],
+  "anchor_pelvis_position_m": [
+    0.020391878626505718,
+    -0.001722619279023941,
+    0.79039196543793
+  ],
+  "elapsed_ms": 339.2,
+  "observation_dir": "/home/jeir/chenyiwei/Supermimic_ws/Harness-button-soft-pd/runs/middle-soft-pd-svtpf9cj/live_vision/v001_a1_manual"
+}

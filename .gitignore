@@ -1,2 +1,35 @@
 .pytest_cache/
 __pycache__/
+*.py[cod]
+
+/button_latent_rl/runs/
+MUJOCO_LOG.TXT
+
+# Raw datasets (>100 MB archives, c3d, videos)
+/datasets/
+
+# Training logs, intermediate checkpoints, wandb runs, and evaluation videos
+/motion-084000-stiff-robust-20261215/logs/
+/motion-084000-stiff-robust-20261215/init_ckpt_from_084000_b/
+/motion-084000-stiff-robust-20261215/wandb/
+/motion-084000-stiff-robust-20261215/**/*.log
+/motion-084000-stiff-robust-20261215/evaluation/*.mp4
+
+# Duplicate ONNX weights (canonical copies live under checkpoint_test/)
+/G1_work/standing_handover_fixed/assets/*.onnx
+/G1_work/standing_handover_fixed_1536/assets/*.onnx
+/G1_work/standing_handover_fixed_timing/assets/*.onnx
+/Harness-button-middle-natural/motion/**/*.onnx
+
+# Runtime logs and heavy experiment artifacts (keep code, configs, docs, patches)
+/velocity_deployment/logs/
+/Harness-button-middle-natural/results/*.mp4
+/Harness—button/**/*.jsonl
+/Harness—button/**/*.mp4
+/Harness—button/**/*.zip
+/Harness—button/**/*.npz
+/Harness—button/**/*.log
+/G1-deploy/**/*.mp4
+/G1-deploy/**/*.npz
+/G1-deploy/**/*.csv
+

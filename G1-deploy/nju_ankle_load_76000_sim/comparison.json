@@ -1,0 +1,194 @@
+{
+  "simulation_only": true,
+  "checkpoint_round": 76000,
+  "physics_step_s": 0.002,
+  "model_policy_step_s": 0.02,
+  "design": "固定同一初始条件和吊架减载逻辑，每次只改变站立阶段双踝俯仰位置增益或训练首帧；符合既有接入条件才进入 5 秒闭环",
+  "gate": "站立对齐 4 秒，保持至少 1 秒，足底承重过半持续 0.25 秒，最大关节误差 < 0.1 弧度，关节速度 < 0.5 弧度/秒、相对倾角 < 10 度",
+  "scenarios": [
+    {
+      "case": "A076_kp40",
+      "reference": "g1/csv/221128/neutral_idle_loop_001__A076.csv",
+      "ankle_kp": 40,
+      "entry_s": null,
+      "entry": null,
+      "stop": {
+        "time_s": 9.0,
+        "reason": "对齐后未达到模型接手条件",
+        "foot_load_fraction": 0.5350220960559925,
+        "joint_error_rad": 0.15390230881901656,
+        "joint_speed_rad_s": 0.002736016508895016,
+        "ref_tilt_deg": 5.424903624905211,
+        "largest_error_joint": "left_ankle_pitch_joint"
+      },
+      "total_s": 9.0,
+      "peak_tilt_all_deg": 3.137683117680926,
+      "hold_s": 0.0,
+      "ankle_under_load_snapshots": [
+        {
+          "time_s": 4.0,
+          "foot_load_fraction": 0.3361175541490012,
+          "left_ankle_error_rad": 0.06714282821547557,
+          "left_ankle_contact_Nm": -2.829152129120547,
+          "left_ankle_actuator_Nm": 2.675472790055887,
+          "cop_fore_aft_mm": 35.25038879802221,
+          "max_joint_error_rad": 0.06714282821547557
+        },
+        {
+          "time_s": 6.5600000000000005,
+          "foot_load_fraction": 0.5182752477398839,
+          "left_ankle_error_rad": 0.14029092714143732,
+          "left_ankle_contact_Nm": -5.785625419214339,
+          "left_ankle_actuator_Nm": 5.633046511192619,
+          "cop_fore_aft_mm": 51.119046887483705,
+          "max_joint_error_rad": 0.14029092714143732
+        },
+        {
+          "time_s": 9.0,
+          "foot_load_fraction": 0.5350220960559925,
+          "left_ankle_error_rad": 0.15390230881901656,
+          "left_ankle_contact_Nm": -6.313521318053336,
+          "left_ankle_actuator_Nm": 6.160890602423678,
+          "cop_fore_aft_mm": 54.3766366954774,
+          "max_joint_error_rad": 0.15390230881901656
+        }
+      ]
+    },
+    {
+      "case": "A076_kp70",
+      "reference": "g1/csv/221128/neutral_idle_loop_001__A076.csv",
+      "ankle_kp": 70,
+      "entry_s": 5.88,
+      "entry": {
+        "align_s": 4.0,
+        "hold_s": 1.88,
+        "foot_load_N": [
+          102.57040865173178,
+          87.92430102573672
+        ],
+        "foot_load_fraction": 0.518638586560816,
+        "sling_force_N": 176.86500549069606,
+        "sling_nominal_fraction": 0.7556214624526204,
+        "absolute_tilt_deg": 1.3967463722741058,
+        "ref_tilt_deg": 3.137954109242113,
+        "joint_error_rad": 0.09581070725544039,
+        "joint_speed_rad_s": 0.007520476955880653,
+        "nju_pose_gate_met": true,
+        "left_ankle_ref_rad": -0.25064852833747864,
+        "left_ankle_measured_rad": -0.346459235592919
+      },
+      "stop": null,
+      "total_s": 10.88,
+      "peak_tilt_all_deg": 7.196287159255779,
+      "hold_s": 5.000000000000001,
+      "peak_tilt_hold_deg": 7.196287159255779,
+      "peak_reference_error_hold_deg": 5.662603853700432,
+      "foot_peak_shift_hold_mm": [
+        16.852954744916584,
+        41.988894527659944
+      ],
+      "foot_end_shift_hold_mm": [
+        16.852954744916584,
+        41.465211246692355
+      ],
+      "pair_shift_peak_hold_mm": 52.16980672548395,
+      "floor_load_median_fraction": 0.7458978679806217,
+      "final_three_s": {
+        "samples": 151,
+        "absolute_tilt_max_deg": 3.530654517530499,
+        "gyro_rms_rad_s": 0.005041179507327706,
+        "max_joint_speed_rad_s": 0.036924725590218366,
+        "foot_peak_shift_mm": [
+          17.168363775271335,
+          44.338337260308236
+        ]
+      },
+      "ankle_under_load_snapshots": [
+        {
+          "time_s": 4.0,
+          "foot_load_fraction": 0.3522137912505163,
+          "left_ankle_error_rad": 0.05380244374204746,
+          "left_ankle_contact_Nm": -3.911674725172756,
+          "left_ankle_actuator_Nm": 3.7579966801198337,
+          "cop_fore_aft_mm": 46.83544587357686,
+          "max_joint_error_rad": 0.05380244374204746
+        },
+        {
+          "time_s": 5.86,
+          "foot_load_fraction": 0.5181361227513014,
+          "left_ankle_error_rad": 0.09567469593283068,
+          "left_ankle_contact_Nm": -6.8625958508677165,
+          "left_ankle_actuator_Nm": 6.709988286108267,
+          "cop_fore_aft_mm": 60.48430225647494,
+          "max_joint_error_rad": 0.09567469593283068
+        }
+      ],
+      "stability_comparison": {
+        "foot_reference": "模型接手时两脚的相对位置",
+        "last_3s_samples": 151,
+        "last_3s_candidates_passing": 151,
+        "whole_5s_samples_passing": 188,
+        "last_3s_left_ankle_range_rad": [
+          -0.21612052558622555,
+          -0.2050119033892168
+        ],
+        "last_3s_foot_pair_change_peak_mm": 52.16980672548395,
+        "last_3s_right_site_end_to_end_mm": 44.338337260308236,
+        "last_3s_right_normal_load_min_N": 122.16558794712576
+      }
+    },
+    {
+      "case": "A086_kp40",
+      "reference": "g1/csv/221206/neutral_idle_loop_002__A086.csv",
+      "ankle_kp": 40,
+      "entry_s": null,
+      "entry": null,
+      "stop": {
+        "time_s": 9.0,
+        "reason": "对齐后未达到模型接手条件",
+        "foot_load_fraction": 0.5374783025217866,
+        "joint_error_rad": 0.1597882011849076,
+        "joint_speed_rad_s": 0.0018652112152069155,
+        "ref_tilt_deg": 7.035157551837663,
+        "largest_error_joint": "left_ankle_pitch_joint"
+      },
+      "total_s": 9.0,
+      "peak_tilt_all_deg": 3.145294612055138,
+      "hold_s": 0.0,
+      "ankle_under_load_snapshots": [
+        {
+          "time_s": 4.0,
+          "foot_load_fraction": 0.3948154146645367,
+          "left_ankle_error_rad": 0.09829141298029825,
+          "left_ankle_contact_Nm": -4.073041130719223,
+          "left_ankle_actuator_Nm": 3.9192658108658334,
+          "cop_fore_aft_mm": 49.2108277959659,
+          "max_joint_error_rad": 0.09880088777645718
+        },
+        {
+          "time_s": 5.9,
+          "foot_load_fraction": 0.518215472808718,
+          "left_ankle_error_rad": 0.145095722222794,
+          "left_ankle_contact_Nm": -5.9765111784194165,
+          "left_ankle_actuator_Nm": 5.823811190176273,
+          "cop_fore_aft_mm": 54.7409759918253,
+          "max_joint_error_rad": 0.145095722222794
+        },
+        {
+          "time_s": 9.0,
+          "foot_load_fraction": 0.5374783025217866,
+          "left_ankle_error_rad": 0.1597882011849076,
+          "left_ankle_contact_Nm": -6.547905346734237,
+          "left_ankle_actuator_Nm": 6.395116448955087,
+          "cop_fore_aft_mm": 58.46887126095268,
+          "max_joint_error_rad": 0.1597882011849076
+        }
+      ]
+    }
+  ],
+  "metric_notes": {
+    "joint_effort": "足底接触力矩为 MuJoCo 左踝自由度的接触约束力矩，和执行器力矩分别记录",
+    "foot_pose": "脚底站点在仿真世界的位移；与真实脚掌滑动数据不同",
+    "handoff": "仅改变对齐阶段的站立增益；进入模型阶段采用同一 76000 轮包的训练增益"
+  }
+}

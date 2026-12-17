@@ -1,0 +1,42 @@
+{
+  "run_dir": "/home/jeir/chenyiwei/Supermimic_ws/Harness-button-palm-inward/runs/middle-palm-ebffcqsk",
+  "execute": false,
+  "reference": "中位掌心朝内",
+  "realtime_preflight": true,
+  "stop_force_n": 15.0,
+  "motion_replay": {
+    "frames": 383,
+    "commands": 433,
+    "waypoints": 14,
+    "arrival": {
+      "outcome": "到位等待超时",
+      "wait_s": 1.0,
+      "forward_wait_s": 0.0,
+      "retreat_reason": "到位等待超时",
+      "forward_error_mm": 30.27779202639802,
+      "lateral_error_mm": 27.570459413466274,
+      "tracking_error_mm": null,
+      "compensation_nm": [
+        0.8618737551549406,
+        -0.4855095769380805,
+        0.009997849842991624,
+        0.2949401265167321
+      ],
+      "peak_y_correction_mm": 17.99997246693255
+    },
+    "first_hold_arm_target_speed_rad_s": 1.8000000000000016,
+    "gains_match_simulation": true,
+    "wrist_roll_deg": 6.548761043659307,
+    "max_right_arm_target_speed_rad_s": 1.8000000000000016,
+    "command_compute_ms_p99_max": [
+      3.9394710000033246,
+      49.82048299984854
+    ],
+    "target_xyz_foot_relative_m": [
+      0.5090574937147929,
+      -0.17310503379017395,
+      0.8491208207951736
+    ]
+  },
+  "robot_preflight_ready": true
+}

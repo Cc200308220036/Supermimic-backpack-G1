@@ -1,0 +1,14 @@
+{
+  "startup_replay_frames": 383,
+  "frames": 383,
+  "period_ms": 20.0,
+  "compute_ms_p99_max": [
+    6.50603416002923,
+    6.796675999794388
+  ],
+  "completion_ms_p99_max": [
+    6.524431845818981,
+    6.823049005561188
+  ],
+  "beyond_cycle": []
+}

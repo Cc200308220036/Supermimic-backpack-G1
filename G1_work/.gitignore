@@ -24,6 +24,7 @@ configs/paths.local.json
 !*.md
 !*.xml
 /runs/**/inductor-cache/
+/runs/**/deps/
 
 /wandb/
 /.cache/

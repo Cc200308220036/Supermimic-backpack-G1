@@ -1,0 +1,115 @@
+{
+  "reference": "右臂参考.npz",
+  "checkpoint": "motion-10frames-round-084000",
+  "frames": 229,
+  "dt_s": 0.02,
+  "target_m": [
+    0.4392776908569288,
+    -0.2248478897517319,
+    0.8711580413721207
+  ],
+  "arm_gains": [
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      14.25062309787429,
+      0.907222843292423
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ],
+    [
+      16.77832748089279,
+      1.06814150219
+    ]
+  ],
+  "press_hold_frames": [
+    122,
+    150
+  ],
+  "reach_frame_numbers": [
+    95,
+    122
+  ],
+  "max_abs_reference_nonarm_difference": 0.0,
+  "applied_target_source": "SuperMimic ONNX",
+  "simulation_pressed": false,
+  "button_threshold_mm": 6.0,
+  "threshold_duration_s": 0.04,
+  "max_press_travel_mm": 2.7078929038929767,
+  "max_press_frame": 138,
+  "cap_contact_peak_n": 3.0830351798280367,
+  "pole_contact_peak_n": 0.0,
+  "median_press_goal_yz_mm": 40.986231726020485,
+  "median_press_ref_target_yz_measured_pose_mm": 86.33853309113955,
+  "median_press_actual_yz_mm": 75.4825345454905,
+  "median_press_actual_y_mm": 58.237649548796234,
+  "median_press_actual_z_mm": -48.79392000293692,
+  "yz_within_10_count": 0,
+  "closest_3d_error_mm": 77.15508904896141,
+  "closest_3d_frame": 150,
+  "closest_3d_xyz_mm": [
+    19.45012159630072,
+    55.76582727785861,
+    -49.646480681497685
+  ],
+  "closest_x_mm": 24.830773072105405,
+  "closest_x_frame": 139,
+  "mean_abs_arm_angle_error_rad": [
+    0.08066279818922893,
+    0.08827992308309526,
+    0.051226591654107166,
+    0.08561995000558176,
+    0.04988380567539522,
+    0.0380457147524052,
+    0.03786304289165769
+  ],
+  "hold_median_arm_model_minus_reference_deg": [
+    -12.62753151284918,
+    -9.747930162104673,
+    -4.70443846424432,
+    3.6381188718118285,
+    -3.7981805055724838,
+    -21.167438414062353,
+    9.688414571191117
+  ],
+  "hold_median_arm_measured_minus_model_deg": [
+    9.109823519928348,
+    11.743651355380754,
+    3.8221328011884883,
+    4.508251021220131,
+    0.9320367795059418,
+    -2.585687034714836,
+    1.4028647143513
+  ],
+  "peak_arm_motor_torque_nm": 6.952690197835894,
+  "peak_all_motor_torque_nm": 32.63149391594062,
+  "peak_torso_tilt_deg": 10.381311928204855,
+  "end_torso_tilt_deg": 4.805853312442199,
+  "min_pelvis_height_m": 0.772047182809586,
+  "max_admitted_target_outside_soft_limit_rad": 0.1890316718012528,
+  "physics_warnings": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

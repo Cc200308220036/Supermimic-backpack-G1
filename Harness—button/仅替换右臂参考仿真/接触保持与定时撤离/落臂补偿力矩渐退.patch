@@ -1,0 +1,41 @@
+--- a/motion/G1_work/button_deployment/reference_retreat.py
++++ b/motion/G1_work/button_deployment/reference_retreat.py
+@@ -47,6 +47,7 @@
+         self.last_tip_yz = self.tip[1:].copy()
+         self.tip_velocity_yz = np.zeros(2)
+         self.pressing_torque = press.approach_torque.copy()
++        self.last_retreat_support = np.zeros_like(self.pressing_torque)
+ 
+     @property
+     def unload_blend(self):
+@@ -87,6 +88,11 @@
+         return joints, self.rotations(progress).as_matrix()
+ 
+     def motor_support(self, step, raw, q, base, support):
++        if step > self.last:
++            # 保留最后一拍的撤离补偿，随落臂参考平滑退出。
++            weight = 1. - smoothstep((step - self.last) / self.handover_frames)
++            return support + weight * self.last_retreat_support
++
+         press = self.press
+         geo = press.geometry
+         base = press.from_world @ base
+@@ -124,4 +130,6 @@
+                 .5 * self.gravity[geo.arm_dofs], -3.0, 3.0,
+             )
+         # 到力当拍开始卸力，从上拍按压力矩平滑接到撤离力矩。
+-        return self.pressing_torque + self.unload_blend * (support + correction_nm - self.pressing_torque)
++        torque = self.pressing_torque + self.unload_blend * (support + correction_nm - self.pressing_torque)
++        self.last_retreat_support = torque - support
++        return torque
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -446,7 +446,7 @@
+         support, velocity = super().shape_right_arm(
+             step, raw, previous, now_ns, support, q=q, base=base, arm_request=arm_request,
+         )
+-        if self.retreat is not None and q is not None and step <= self.withdraw:
++        if self.retreat is not None and q is not None and step <= self.retreat.end:
+             support[ARM] = self.retreat.motor_support(step, raw, q, base, support[ARM])
+         return support, velocity
+ 

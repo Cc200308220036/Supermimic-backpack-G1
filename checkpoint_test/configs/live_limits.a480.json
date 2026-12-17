@@ -1,0 +1,8 @@
+{
+  "max_target_speed_rad_s": 6.5,
+  "max_tracking_error_rad": 1.5,
+  "max_motor_torque_nm": 45,
+  "max_tilt_rad": 0.15,
+  "gain_scale": 1,
+  "damping_kd": 3
+}

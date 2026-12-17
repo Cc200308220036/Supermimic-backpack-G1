@@ -1,0 +1,352 @@
+--- a/motion/G1_work/button_deployment/press_kinematics.py
++++ b/motion/G1_work/button_deployment/press_kinematics.py
+@@ -14,26 +14,49 @@
+ 
+ 
+ def make_waypoints(marker, starting_path, entry):
+-    frames = np.arange(len(starting_path))
+     center = entry.press_frame - 1
+     first, last = center - entry.hold_frames, center + entry.hold_frames
+-    align = first - entry.clearance_hold
+-    withdraw = last + entry.clearance_hold
+-    start = align - entry.ramp_frames
+-    # 收手后还要接回原站姿，给腕部回转多留一个推进区间。
+-    finish = withdraw + entry.ramp_frames + entry.clearance_hold
+-    if not 0 <= start < align < first <= last < withdraw < finish < len(frames):
+-        raise ValueError("记录长度与中位按压阶段设置不匹配")
++    align, withdraw = first - entry.clearance_hold, last + entry.clearance_hold
++    lifted = align - 2 * entry.clearance_hold
++    travel = entry.ramp_frames + entry.clearance_hold
++    engage = lifted - travel
++    start = engage - entry.clearance_hold
++    finish = min(len(starting_path) - 1, withdraw + travel + 2 * entry.clearance_hold)
++    release = finish - entry.clearance_hold
++    lift_start = engage + entry.clearance_hold
++    back = withdraw + entry.clearance_hold
++    lowered = release - entry.clearance_hold
++    if not (0 <= start < engage < lift_start < lifted < align < first <= last
++            < withdraw < back < lowered < release < finish < len(starting_path)):
++        raise ValueError("参考长度不足以排入抬手、平推和收手")
+ 
+-    # 键面内对准视觉中心，沿 X 沿用原参考的接近距离和按入深度。
+-    blend = smoothstep((frames - start) / (align - start))
+-    blend *= smoothstep((finish - frames) / (finish - withdraw))
+-    press = smoothstep((frames - align) / (first - align))
+-    press *= smoothstep((withdraw - frames) / (withdraw - last))
+-    waypoints = np.tile(marker, (len(frames), 1))
+-    waypoints[:, 0] += entry.press_offset[0] + APPROACH_CLEARANCE_M * (press - 1.0)
+-    goals = starting_path + blend[:, None] * (waypoints - starting_path)
+-    return goals, blend, (start, align, first, last, withdraw, finish)
++    frames = np.arange(len(starting_path))
++    blend = smoothstep((frames - start) / (engage - start))
++    blend *= smoothstep((finish - frames) / (finish - release))
++    goals = starting_path.copy()
++
++    def move(begin, end, origin, goal):
++        t = smoothstep((frames[begin:end + 1] - begin) / (end - begin))
++        goals[begin:end + 1] = origin + t[:, None] * (goal - origin)
++
++    # 先在髋外侧准备抬手，再固定前后、左右坐标上抬。
++    entry_point = starting_path[engage]
++    standoff = marker - np.array([2 * APPROACH_CLEARANCE_M, 0.0, 0.0])
++    low = entry_point.copy()
++    low[0] = min((entry_point[0] + marker[0]) / 2, standoff[0])
++    raised = low.copy()
++    raised[2] = marker[2]
++    pressed = marker + np.array([entry.press_offset[0], 0.0, 0.0])
++    move(engage, lift_start, entry_point, low)
++    move(lift_start, lifted, low, raised)
++    move(lifted, align, raised, standoff)
++    move(align, first, standoff, pressed)
++    goals[first:last + 1] = pressed
++    move(last, withdraw, pressed, standoff)
++    move(withdraw, back, standoff, raised)
++    move(back, lowered, raised, low)
++    move(lowered, release, low, starting_path[release])
++    return goals, blend, (start, lifted, align, first, last, withdraw, finish)
+ 
+ 
+ class RecordedArm:
+@@ -69,7 +92,7 @@
+         return out
+ 
+     def solve(self, measured_arm, command_arm, goals, blend, limits, step, span):
+-        start, _, _, _, _, finish = span
++        start, *_, finish = span
+         arm = command_arm.copy()
+         # 位移残差以米计。小幅姿态约束保留记录中可达到的肩、肘和腕构型。
+         pose_weight = 0.003
+--- a/motion/G1_work/button_deployment/live_press.py
++++ b/motion/G1_work/button_deployment/live_press.py
+@@ -1,14 +1,13 @@
+ """根据本轮站稳锚点重算中位 A484 的按压姿态。"""
+-
+-from dataclasses import replace
+ 
+ import mujoco
+ import numpy as np
+ 
+ from button_deployment.press_kinematics import RecordedArm, make_waypoints
+-from standing_handover_fixed.a483_reach import KINEMATICS, MAX_ERROR_M, RIGHT_ARM_JOINTS
++from plan_button import world_from_level
++from standing_handover_fixed.a483_reach import APPROACH_CLEARANCE_M, KINEMATICS, MAX_ERROR_M, RIGHT_ARM_JOINTS
+ from standing_handover_fixed.observe_robot import NAMES
+-from standing_handover_fixed.press_profile import BODY_JOINTS
++from standing_handover_fixed.press_profile import BODY_JOINTS, PressGeometry
+ 
+ 
+ def body_feedback(recorded, positions, weights):
+@@ -72,10 +71,8 @@
+         recorded = RecordedArm(expected_q, expected_base, anchor_base, kinematics_path=self.kinematics_path)
+         original_arm = joints[:, RIGHT_ARM_JOINTS]
+         original_hand = recorded.positions(original_arm)
+-        # 先在站立之后开始抬手，给现场不同站姿下的前置对齐留出一个推进区间。
+-        timing = replace(entry, ramp_frames=entry.ramp_frames + entry.clearance_hold)
+-        goals, weights, span = make_waypoints(target_m, original_hand, timing)
+-        _, aligned, first, last, withdrawn, _ = span
++        goals, weights, span = make_waypoints(target_m, original_hand, entry)
++        _, lifted, aligned, first, last, withdrawn, _ = span
+         motor = package.motor
+         limits = np.broadcast_to(package.soft_limits[RIGHT_ARM_JOINTS],
+                                  (len(joints), len(RIGHT_ARM_JOINTS), 2))
+@@ -99,7 +96,25 @@
+         if np.abs(np.diff(arm, axis=0)).max() > motor.step_limit + 1e-8:
+             raise ValueError("右臂重算的轨迹角速度超出现场限值")
+ 
++        # 在线控制与回放使用同一套足底高度、手端与胶囊外缘定义。
++        heading = world_from_level(anchor_base)
++        geometry = PressGeometry(recorded.model)
++        planned_q = expected_q.copy()
++        planned_q[:, RIGHT_ARM_JOINTS] = arm
++        surface = np.array([geometry.measure(q, heading.T @ base)[1]
++                            for q, base in zip(planned_q, expected_base, strict=True)])
++        clearance = target_m[0] - surface
++        before = float(clearance[:aligned + 1].min())
++        after = float(clearance[withdrawn:].min())
++        back = withdrawn + entry.clearance_hold
++        height_error = float(np.max(np.abs(hand[lifted:back + 1, 2] - target_m[2])))
++        if min(before, after) < APPROACH_CLEARANCE_M or height_error > MAX_ERROR_M:
++            raise ValueError(f"抬手或收手时右臂净距 {1000 * min(before, after):.1f} 毫米，"
++                             f"平移时手端高度误差 {1000 * height_error:.1f} 毫米")
+         payload = {
++            "staged_approach": {"steps": [lifted, aligned, first, withdrawn, back],
++                                "target": np.asarray(target_m).copy(),
++                                "anchor_yaw": float(np.arctan2(heading[1, 0], heading[0, 0]))},
+             "position": arm,
+             "blend": weights,
+             "body": expected_q[:, BODY_JOINTS],
+@@ -108,7 +123,13 @@
+         }
+         info = {
+             "body_motion_source": self.source,
++            "lifted_frame": lifted + 1,
+             "alignment_frame": aligned + 1,
++            "withdrawn_frame": withdrawn + 1,
++            "lower_after_frame": back + 1,
++            "lift_clearance_mm": 1000 * before,
++            "return_clearance_mm": 1000 * after,
++            "horizontal_travel_height_error_mm": 1000 * height_error,
+             "press_frames": [first + 1, last + 1],
+             "max_waypoint_error_mm": 1000 * error,
+             "max_press_error_mm": 1000 * press_error,
+--- a/motion/G1_work/standing_handover_fixed/press_profile.py
++++ b/motion/G1_work/standing_handover_fixed/press_profile.py
+@@ -2,13 +2,47 @@
+ 
+ import numpy as np
+ 
+-from .a483_reach import RIGHT_ARM_JOINTS
++from .a483_reach import APPROACH_CLEARANCE_M, KINEMATICS, MAX_ERROR_M, RIGHT_ARM_JOINTS, right_hand_endpoint
+ from .observe_robot import NAMES
+ 
+ 
+ BODY_JOINTS = np.array([i for i, name in enumerate(NAMES)
+                        if name.startswith("waist_") or "_hip_" in name
+                        or "_ankle_" in name or "_knee_" in name])
++
++
++class PressGeometry:
++    """相对双足中点和地面，测量手端以及右臂距杆面最近的外轮廓。"""
++
++    def __init__(self, model):
++        import mujoco
++
++        self.model = model
++        self.data = mujoco.MjData(model)
++        self.qpos = [model.joint(name).qposadr.item() for name in NAMES]
++        self.feet = [model.site(f"{side}_foot").id for side in ("left", "right")]
++        self.soles = [i for i in range(model.ngeom) if "_foot" in model.geom(i).name]
++        self.arm = [model.geom(f"right_{name}_collision").id
++                    for name in ("shoulder_yaw", "elbow_yaw", "wrist", "hand")]
++        self.hand = self.arm[-1]
++        self.data.qpos[:3] = 0
++
++    def measure(self, q, base):
++        import mujoco
++
++        model, data = self.model, self.data
++        data.qpos[self.qpos] = q
++        mujoco.mju_mat2Quat(data.qpos[3:7], base.ravel())
++        mujoco.mj_kinematics(model, data)
++        center = data.site_xpos[self.feet, :2].mean(axis=0)
++        soles = self.soles
++        floor = (data.geom_xpos[soles, 2] - model.geom_size[soles, 0]
++                 - np.abs(data.geom_xmat[soles, 8]) * model.geom_size[soles, 1]).min()
++        tip = right_hand_endpoint(model, data, self.hand) - np.r_[center, floor]
++        arm = self.arm
++        front = (data.geom_xpos[arm, 0] + model.geom_size[arm, 0]
++                 + np.abs(data.geom_xmat[arm, 2]) * model.geom_size[arm, 1]).max()
++        return tip, float(front - center[0])
+ 
+ 
+ class PressProfile:
+@@ -26,6 +60,43 @@
+                 or self.blend[0] != 0.0 or self.blend[-1] != 0.0
+                 or (self.blend < 0.0).any() or (self.blend > 1.0).any()):
+             raise ValueError("右臂按压轨迹超出位置、速度或首尾范围")
++
++        course = payload.get("staged_approach")
++        self.course = None
++        if course is not None:
++            import mujoco
++
++            steps = np.asarray(course["steps"])
++            if (steps.shape != (5,) or not np.issubdtype(steps.dtype, np.integer)
++                    or not 0 < steps[0] < steps[1] < steps[2] < steps[3] < steps[4] < frames
++                    or not np.all(self.blend[steps[0]:steps[3] + 1] == 1)):
++                raise ValueError("中位按键各阶段的帧序或接管权重异常")
++            self.course = tuple(steps)
++            self.target = self._array(course["target"], (3,))
++            self.anchor_yaw = float(course["anchor_yaw"])
++            if not np.isfinite(self.anchor_yaw):
++                raise ValueError("按键锚点朝向无效")
++            c, s = np.cos(self.anchor_yaw), np.sin(self.anchor_yaw)
++            self.from_world = np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]])
++            self.geometry = PressGeometry(mujoco.MjModel.from_xml_path(str(KINEMATICS)))
++
++    def waiting_for(self, step, q, base):
++        if self.course is None:
++            return None
++        lifted, aligned, pressed, withdrawn, back = self.course
++        if not (lifted <= step < pressed or step in (withdrawn, back)):
++            return None
++        tip, front = self.geometry.measure(q, self.from_world @ base)
++        clearance = self.target[0] - front
++        if not np.isfinite(tip).all() or not np.isfinite(clearance):
++            raise ValueError("按键动作的手端反馈无效")
++        if (step <= aligned or step >= withdrawn) and clearance < APPROACH_CLEARANCE_M:
++            return "等待右臂退至杆前预留空间"
++        if step < aligned and abs(tip[2] - self.target[2]) > MAX_ERROR_M:
++            return "等待手端抬到键帽高度"
++        if aligned <= step < pressed and np.linalg.norm(tip[1:] - self.target[1:]) > MAX_ERROR_M:
++            return "等待手端对准键帽中心"
++        return None
+ 
+     @staticmethod
+     def _array(values, shape):
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -481,6 +481,7 @@
+         self.slack_confirm = remote_pair("Y")
+         self.play_confirm = remote_pair("X")
+         self.sent_times = []
++        self.press_wait_ticks = 0
+         self.action_number = 0
+         self.landing_result = None
+         self.independent_result = None
+@@ -529,10 +530,16 @@
+         }
+ 
+     def update(self, state, base, gyro, now_ns, *, foot_separation=None):
++        waiting = None
++        if self.phase == PLAY and self._play_press is not None:
++            waiting = self._play_press.waiting_for(self.step, state[:, 0], base)
+         if self.phase == PLAY:
+-            if len(self.sent_times) != self.step + 1:
++            if len(self.sent_times) != self.step + self.press_wait_ticks + 1:
+                 raise RuntimeError(f"动作第 {self.step + 1} 帧未确认发送")
+-            self.step += 1
++            if waiting is None:
++                self.step += 1
++            else:
++                self.press_wait_ticks += 1
+             if self.step == len(self.clip.joints):
+                 self.plan.reference = self.final
+                 self.plan.anchor = foot_separation.copy()
+@@ -548,6 +555,8 @@
+             # 站稳计时重启时，以当前双足位置计算接下来三秒的脚位变化。
+             self.plan.anchor = foot_separation.copy()
+         metrics = self.metrics(state, base, gyro, foot_separation)
++        if waiting is not None:
++            metrics["press_wait"] = waiting
+         if self.phase == WAIT_LIFT:
+             quiet = metrics["joint_speed_rad_s"] <= .25 and metrics["gyro_rad_s"] <= .20
+             if self._confirmed(self.lift_confirm, quiet):
+@@ -602,7 +611,8 @@
+             if self.phase == END_HOLD:
+                 if duration >= 3:
+                     periods = np.diff(self.sent_times) / 1e6
+-                    self.result = {"continuous_standing_s": duration, "a483_frames_sent": len(self.sent_times),
++                    self.result = {"continuous_standing_s": duration, "a483_frames_sent": len(self.sent_times) - self.press_wait_ticks,
++                                   "press_wait_ticks": self.press_wait_ticks,
+                                    "action_period_ms_min_max": [float(periods.min()), float(periods.max())],
+                                    "landing_pose": self.landing_result, "independent_standing": self.independent_result,
+                                    **self.stable_peaks}
+@@ -634,6 +644,7 @@
+                         self.active_aim = self.armed_aim
+                         self.armed_aim = None
+                     self.sent_times.clear()
++                    self.press_wait_ticks = 0
+                     self.end_hold_ns = self.result = None
+                     self.plan.reference = self.clip
+                     self.clip.frame = self.step = 0
+@@ -725,7 +736,7 @@
+     def target_written(self, phase, step, now_ns):
+         if phase != PLAY:
+             return
+-        if step != len(self.sent_times):
++        if step + self.press_wait_ticks != len(self.sent_times):
+             raise RuntimeError("发送的参考帧序号不连续")
+         limit_ns = MAX_ACTION_WRITE_GAP_SCALE * self.package.dt * 1e9
+         if self.sent_times and now_ns - self.sent_times[-1] > limit_ns:
+--- a/recompute_middle_press.py
++++ b/recompute_middle_press.py
+@@ -72,7 +72,7 @@
+     if len(anchors) != 1 or not armed:
+         raise ValueError("回放需有一次站姿锚定以及已装填的中位目标")
+     rows = read_lines(run / "driven_joints.jsonl")
+-    play_frames = [i for i, row in enumerate(rows) if row["phase"] == a483.PLAY]
++    play_frames = [i for i, row in enumerate(rows) if row["phase"] == a483.PLAY and not row.get("press_wait")]
+     if not play_frames or play_frames[0] == 0:
+         raise ValueError("记录中缺少动作帧或接管后的站立帧")
+     i0 = play_frames[0]
+@@ -88,9 +88,9 @@
+     entry, clip, ref_pelvis = load_calibrated_clip(package, aim["reference"])
+     if len(play_frames) != aim["reference_frames"]:
+         raise ValueError("本入口重算只包含一次完整按键动作的记录")
+-    play = rows[i0:i0 + aim["reference_frames"]]
++    play = [rows[i] for i in play_frames]
+     if ([row["step"] for row in play] != list(range(aim["reference_frames"]))
+-            or any(row["phase"] != a483.PLAY for row in play)):
++            or any(row["phase"] != a483.PLAY for row in rows[i0:play_frames[-1] + 1])):
+         raise ValueError("动作帧记录不连续")
+     anchor = ready[0]
+     anchor_base = rotation(anchor["quaternion_wxyz"])
+@@ -128,7 +128,7 @@
+     ), axis=-1)
+     arm = recorded.solve(measured_arm, command_arm, goals, blend, bounds, step, span)
+     hand = recorded.positions(arm)
+-    start, align, first, last, withdraw, finish = span
++    start, lifted, align, first, last, withdraw, finish = span
+     close = slice(align, withdraw + 1)
+     hold = slice(first, last + 1)
+     center = entry.press_frame - 1
+@@ -144,7 +144,7 @@
+         "source_run": run.name, "reference": aim["reference"], "frames": len(play),
+         "anchor_target_m": aim["anchor_target_m"], "ground_target_m": marker.tolist(),
+         "stages_one_based": dict(zip(
+-            ("lift_start", "aligned", "press_start", "press_end", "withdrawn", "returned"),
++            ("blend_start", "lifted", "aligned", "press_start", "press_end", "withdrawn", "returned"),
+             [frame + 1 for frame in span], strict=True,
+         )),
+         "press_extension_m": entry.press_offset[0],

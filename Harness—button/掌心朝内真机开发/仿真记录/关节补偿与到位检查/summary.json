@@ -1,0 +1,313 @@
+{
+  "marker_m": [
+    0.5259546994691434,
+    -0.10777315889921998,
+    0.8608450126631255
+  ],
+  "offset_mm": [
+    16.897205754350498,
+    65.33187489095396,
+    11.724191867951927
+  ],
+  "lateral_tolerance_mm": 10.0,
+  "forward_tolerance_mm": 15.0,
+  "stable_s": 0.08,
+  "wait_limit_s": 1.0,
+  "cases": {
+    "original": {
+      "stop": null,
+      "nonfoot_ground_contacts": [],
+      "nonhand_button_contacts": [],
+      "pole_contacts": [],
+      "min_right_shoulder_backpack_clearance_mm": 4.694543782795837,
+      "right_arm_self_contacts": [
+        [
+          "robot/right_hand_collision",
+          "robot/right_hip_collision"
+        ],
+        [
+          "robot/right_hip_collision",
+          "robot/right_wrist_collision"
+        ]
+      ],
+      "right_arm_self_contact_details": [
+        {
+          "parts": [
+            "robot/right_hip_collision",
+            "robot/right_wrist_collision"
+          ],
+          "first_frame": -150,
+          "peak_n": 7.9472508986527055,
+          "peak_frame": -137
+        },
+        {
+          "parts": [
+            "robot/right_hand_collision",
+            "robot/right_hip_collision"
+          ],
+          "first_frame": 1,
+          "peak_n": 3.2607896999808057,
+          "peak_frame": 382
+        }
+      ],
+      "completed_motion_frames": 383,
+      "planned_motion_frames": 383,
+      "left_right_gain_match": true,
+      "right_arm_peak_measured_speed_rad_s": 1.70049665161032,
+      "right_arm_peak_command_speed_rad_s": 1.7999987618186442,
+      "pelvis_peak_angular_speed_rad_s": 0.33088681220765054,
+      "pelvis_peak_yaw_rate_rad_s": 0.32077921024253975,
+      "pelvis_peak_roll_pitch_rate_rad_s": 0.11852092160789104,
+      "wrist_roll_command_range_deg": [
+        6.548761043659307,
+        6.548761043659307
+      ],
+      "wrist_roll_measured_range_deg": [
+        6.46040707098819,
+        7.347753314347006
+      ],
+      "near_key_finger_pitch_min_deg": -3.5555536076736276,
+      "pressing_finger_pitch_range_deg": null,
+      "motion_palm_inward_angle_max_deg": 33.0272475837872,
+      "near_key_palm_inward_angle_max_deg": 33.0272475837872,
+      "pressing_palm_inward_angle_max_deg": null,
+      "pressing_palm_pitch_range_deg": null,
+      "motion_palm_down_angle_peak_deg": 18.899061457868815,
+      "min_fingertip_key_center_distance_mm": 33.11367050006234,
+      "button_peak_travel_mm": 2.588713328657671,
+      "button_peak_hand_force_n": 0.7971726078747186,
+      "button_pressed": false,
+      "button_longest_press_s": 0.0,
+      "button_released": true,
+      "ending_pelvis_height_m": 0.7856385164612029,
+      "ending_peak_gyro_rad_s": 0.0007603308986454911,
+      "ending_peak_joint_speed_rad_s": 0.008610044733657948,
+      "ending_min_foot_load_n": 170.9277708179362,
+      "arm_load_nm": [
+        0.73,
+        0.47,
+        0.87,
+        0.49
+      ],
+      "arrival": null,
+      "approach_lateral_error_mm": 37.29843213094533,
+      "press_lateral_error_mm": 44.48997905753085,
+      "peak_travel_before_advance_mm": 0.0,
+      "peak_axial_force_n": 0.8871420472858003,
+      "force_return": {
+        "threshold_n": 15.0,
+        "trigger_frame": null,
+        "trigger_force_n": null,
+        "reason": null,
+        "scheduled_return_frame": 198,
+        "rejoin_frame": 233
+      }
+    },
+    "aligned": {
+      "stop": null,
+      "nonfoot_ground_contacts": [],
+      "nonhand_button_contacts": [],
+      "pole_contacts": [],
+      "min_right_shoulder_backpack_clearance_mm": 7.986993795447754,
+      "right_arm_self_contacts": [
+        [
+          "robot/right_hand_collision",
+          "robot/right_hip_collision"
+        ],
+        [
+          "robot/right_hip_collision",
+          "robot/right_wrist_collision"
+        ]
+      ],
+      "right_arm_self_contact_details": [
+        {
+          "parts": [
+            "robot/right_hip_collision",
+            "robot/right_wrist_collision"
+          ],
+          "first_frame": -150,
+          "peak_n": 7.9472508986527055,
+          "peak_frame": -137
+        },
+        {
+          "parts": [
+            "robot/right_hand_collision",
+            "robot/right_hip_collision"
+          ],
+          "first_frame": 1,
+          "peak_n": 3.2448731950404017,
+          "peak_frame": 382
+        }
+      ],
+      "completed_motion_frames": 383,
+      "planned_motion_frames": 383,
+      "left_right_gain_match": true,
+      "right_arm_peak_measured_speed_rad_s": 1.7003823212430238,
+      "right_arm_peak_command_speed_rad_s": 1.7999987669417739,
+      "pelvis_peak_angular_speed_rad_s": 0.3170354425127401,
+      "pelvis_peak_yaw_rate_rad_s": 0.30499618917246324,
+      "pelvis_peak_roll_pitch_rate_rad_s": 0.10778496325561103,
+      "wrist_roll_command_range_deg": [
+        6.548761043659307,
+        6.548761043659307
+      ],
+      "wrist_roll_measured_range_deg": [
+        6.1285242646696165,
+        7.363775973851424
+      ],
+      "near_key_finger_pitch_min_deg": -1.530144959355244,
+      "pressing_finger_pitch_range_deg": [
+        2.0680814428163963,
+        3.4278732263904255
+      ],
+      "motion_palm_inward_angle_max_deg": 35.818919349207135,
+      "near_key_palm_inward_angle_max_deg": 35.818919349207135,
+      "pressing_palm_inward_angle_max_deg": 35.818919349207135,
+      "pressing_palm_pitch_range_deg": [
+        1.9672432219645286,
+        3.2248665656237456
+      ],
+      "motion_palm_down_angle_peak_deg": 18.899061457868815,
+      "min_fingertip_key_center_distance_mm": 10.036453997399551,
+      "button_peak_travel_mm": 8.713762212927968,
+      "button_peak_hand_force_n": 3.036581824374627,
+      "button_pressed": true,
+      "button_longest_press_s": 0.5,
+      "button_released": true,
+      "ending_pelvis_height_m": 0.7856389677348343,
+      "ending_peak_gyro_rad_s": 0.0007578402430895508,
+      "ending_peak_joint_speed_rad_s": 0.008621450014120137,
+      "ending_min_foot_load_n": 170.95509114375292,
+      "arm_load_nm": [
+        0.73,
+        0.47,
+        0.87,
+        0.49
+      ],
+      "arrival": {
+        "outcome": "到位",
+        "wait_s": 0.24,
+        "forward_error_mm": 0.8725634978928309,
+        "lateral_error_mm": 4.7174976555412504,
+        "compensation_nm": [
+          -0.3057259294643748,
+          -0.5618342577394831,
+          -0.9916886784824172,
+          -0.46734481115381526
+        ]
+      },
+      "approach_lateral_error_mm": 6.375280940852677,
+      "press_lateral_error_mm": 10.17820586650622,
+      "peak_travel_before_advance_mm": 0.0,
+      "peak_axial_force_n": 3.0405354096059236,
+      "force_return": {
+        "threshold_n": 15.0,
+        "trigger_frame": null,
+        "trigger_force_n": null,
+        "reason": null,
+        "scheduled_return_frame": 198,
+        "rejoin_frame": 233
+      }
+    },
+    "higher_elbow_load": {
+      "stop": null,
+      "nonfoot_ground_contacts": [],
+      "nonhand_button_contacts": [],
+      "pole_contacts": [],
+      "min_right_shoulder_backpack_clearance_mm": 2.437279734729847,
+      "right_arm_self_contacts": [
+        [
+          "robot/right_hand_collision",
+          "robot/right_hip_collision"
+        ],
+        [
+          "robot/right_hip_collision",
+          "robot/right_wrist_collision"
+        ]
+      ],
+      "right_arm_self_contact_details": [
+        {
+          "parts": [
+            "robot/right_hip_collision",
+            "robot/right_wrist_collision"
+          ],
+          "first_frame": -150,
+          "peak_n": 7.9472508986527055,
+          "peak_frame": -137
+        },
+        {
+          "parts": [
+            "robot/right_hand_collision",
+            "robot/right_hip_collision"
+          ],
+          "first_frame": 1,
+          "peak_n": 3.1644388072268934,
+          "peak_frame": 379
+        }
+      ],
+      "completed_motion_frames": 383,
+      "planned_motion_frames": 383,
+      "left_right_gain_match": true,
+      "right_arm_peak_measured_speed_rad_s": 1.7010678545881401,
+      "right_arm_peak_command_speed_rad_s": 1.7999999845103003,
+      "pelvis_peak_angular_speed_rad_s": 0.3163312652007358,
+      "pelvis_peak_yaw_rate_rad_s": 0.2978811295242282,
+      "pelvis_peak_roll_pitch_rate_rad_s": 0.11036390014714714,
+      "wrist_roll_command_range_deg": [
+        6.548761043659307,
+        6.548761043659307
+      ],
+      "wrist_roll_measured_range_deg": [
+        6.5018477067528915,
+        7.037948312050435
+      ],
+      "near_key_finger_pitch_min_deg": -5.740355990449249,
+      "pressing_finger_pitch_range_deg": null,
+      "motion_palm_inward_angle_max_deg": 32.328179783823714,
+      "near_key_palm_inward_angle_max_deg": 31.474239077649795,
+      "pressing_palm_inward_angle_max_deg": null,
+      "pressing_palm_pitch_range_deg": null,
+      "motion_palm_down_angle_peak_deg": 18.899061457868815,
+      "min_fingertip_key_center_distance_mm": 72.84787193333788,
+      "button_peak_travel_mm": 0.0,
+      "button_peak_hand_force_n": 0.0,
+      "button_pressed": false,
+      "button_longest_press_s": 0.0,
+      "button_released": true,
+      "ending_pelvis_height_m": 0.7856481698155814,
+      "ending_peak_gyro_rad_s": 0.0007897250117666143,
+      "ending_peak_joint_speed_rad_s": 0.007899201010376344,
+      "ending_min_foot_load_n": 171.173340231685,
+      "arm_load_nm": [
+        0.73,
+        0.47,
+        0.87,
+        2.1
+      ],
+      "arrival": {
+        "outcome": "到位等待超时",
+        "wait_s": 1.0,
+        "forward_error_mm": 1.2295210562407455,
+        "lateral_error_mm": 17.79178436549979,
+        "compensation_nm": [
+          -0.664834409916235,
+          -0.4887482758271613,
+          -0.879776951590247,
+          -1.2
+        ]
+      },
+      "approach_lateral_error_mm": 18.80218640814002,
+      "press_lateral_error_mm": null,
+      "peak_travel_before_advance_mm": 0.0,
+      "peak_axial_force_n": 0.0,
+      "force_return": {
+        "threshold_n": 15.0,
+        "trigger_frame": 144,
+        "trigger_force_n": null,
+        "reason": "到位等待超时",
+        "scheduled_return_frame": 198,
+        "rejoin_frame": 267
+      }
+    }
+  }
+}

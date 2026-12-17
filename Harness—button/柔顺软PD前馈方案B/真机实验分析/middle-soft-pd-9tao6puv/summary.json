@@ -1,0 +1,92 @@
+{
+  "run_dir": "/home/jeir/chenyiwei/Supermimic_ws/Harness-button-soft-pd/runs/middle-soft-pd-9tao6puv",
+  "scheme": "scheme_b_soft_pd_feedforward",
+  "reference": "mid_button_push_002__A484",
+  "execute": true,
+  "realtime_preflight": false,
+  "stop_force_n": 15.0,
+  "wait_timeout_s": 2.0,
+  "motion_replay": {
+    "frames": 229,
+    "wrist_pitch_yaw_kp_strict_match": true,
+    "right_arm_standing_kp": [
+      14.251,
+      14.251,
+      14.251,
+      14.251,
+      14.251,
+      16.778,
+      16.778
+    ],
+    "right_arm_press_kp": [
+      32.0,
+      32.0,
+      24.0,
+      30.0,
+      20.0,
+      16.778,
+      16.778
+    ],
+    "right_arm_standing_kd": [
+      0.907,
+      0.907,
+      0.907,
+      0.907,
+      0.907,
+      1.068,
+      1.068
+    ],
+    "right_arm_press_kd": [
+      3.4,
+      3.2,
+      2.5,
+      3.2,
+      1.3,
+      1.3,
+      1.3
+    ],
+    "contact_correction_scale": 0.55,
+    "force_arm_gap_mm": 20.0,
+    "integral_gain_nm_per_rad_s": [
+      24.0,
+      22.0,
+      16.0,
+      20.0,
+      6.0,
+      6.0,
+      6.0
+    ],
+    "max_abs_gravity_ff_nm": [
+      3.716,
+      1.929,
+      0.917,
+      1.249,
+      0.175,
+      0.193,
+      0.173
+    ],
+    "max_abs_scheme_b_ff_nm": [
+      5.795,
+      6.565,
+      4.705,
+      6.782,
+      0.549,
+      0.848,
+      0.552
+    ],
+    "max_abs_motor_ff_nm": [
+      5.795,
+      6.565,
+      4.705,
+      20.439,
+      0.549,
+      5.0,
+      3.341
+    ],
+    "command_compute_ms_p99_max": [
+      2.952,
+      3.218
+    ]
+  },
+  "robot_preflight_ready": true
+}

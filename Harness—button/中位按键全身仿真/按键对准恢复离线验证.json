@@ -1,0 +1,89 @@
+{
+  "target_log": "middle-remote-ra1k0zo2",
+  "reference_frame": 101,
+  "recorded_feedback_recovery": {
+    "first_measured_yz_mm": [
+      19.80355576554588,
+      4.588930941456515
+    ],
+    "before_frame_101_s": 0.6200000000000001,
+    "after_frame_101_s": 0.3200000000000003,
+    "last_frame_101_yz_mm": [
+      6.949392826081153,
+      7.473810555897686
+    ],
+    "resumed_first_yz_mm": [
+      6.095793523998448,
+      5.442010562596189
+    ],
+    "next_frame_102_s": 2.7600000000000002,
+    "before_contact_s": 4.55,
+    "after_contact_s": 4.346,
+    "first_contact_y_before_mm": 12.207604177211174,
+    "first_contact_y_after_mm": 12.930280898708569
+  },
+  "recorded_feedback_timeout": {
+    "wait_monotonic_s": 1.516694404,
+    "frame": 101,
+    "samples_waiting": 76,
+    "reason": "对准超时"
+  },
+  "closed_loop_timeout": {
+    "timed_out_at_frame": 101,
+    "waiting_s": 1.5000000000000004,
+    "touched_key": false,
+    "actual_tip_retreat_mm": 135.89206612489363,
+    "axial_advance_after_timeout_mm": 7.925721907862396,
+    "minimum_hand_clearance_mm": 120.95662583939965,
+    "time_from_timeout_to_last_frame_s": 5.279999999999999,
+    "standing_confirmation_s": 3.0
+  },
+  "normal_press": {
+    "case": "after-latest-plain-350.0",
+    "standing_s": 3.0,
+    "contact": {
+      "('middle_key', 'middle')": 2261
+    },
+    "travel_mm": 14.677844190741821,
+    "trigger": null,
+    "return_reason": null,
+    "first_y_mm": 6.059976463932207,
+    "mean_contact_y_mm": 5.449739093669829,
+    "forced_wait_s": 0.52
+  },
+  "force_press": {
+    "case": "after-latest-plain-2600.0",
+    "standing_s": 3.0,
+    "contact": {
+      "('middle_key', 'middle')": 2277,
+      "('middle_key', 'index')": 324
+    },
+    "travel_mm": 4.924871400347266,
+    "trigger": [
+      8100000000,
+      120,
+      15.185311966590314
+    ],
+    "return_reason": "达到反力设定值",
+    "first_y_mm": 6.059976463932207,
+    "mean_contact_y_mm": 7.777394371944726,
+    "forced_wait_s": 1.06
+  },
+  "fifth_plain": {
+    "case": "after-fifth-plain-350.0",
+    "standing_s": 3.0,
+    "contact": {
+      "('middle_key', 'middle')": 1785
+    },
+    "travel_mm": 14.888143959877194,
+    "trigger": null,
+    "return_reason": null,
+    "first_y_mm": 13.593955772026266,
+    "mean_contact_y_mm": 7.02150937847868,
+    "forced_wait_s": 0.5
+  },
+  "confirmed_force_replay": [
+    "trigger 1 (1169008889151, 119, 17.113881477636205) 4",
+    "trigger 2 (1208669294597, 117, 16.36871753963183) 2"
+  ]
+}

@@ -1,0 +1,75 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -28,9 +28,11 @@
+ PRESS_HOLD_S = 1.10
+ FINE_RATE = .26
+ PUSH_TIMEOUT_S = 6.
+-CONTACT_HOLD_S = .50
++CONTACT_HOLD_S = 2.0
+ CONTACT_FORCE_N = 1.2
+ CONTACT_TICKS = 3
++CONTACT_FORCE_RATE_N_S = 8.
++CONTACT_TRAVEL_M = .020
+ N = len(NAMES)
+ DQ_ARM = N + ARM
+ WRIST_ROLL_SPEED_RAD_S = 2.2
+@@ -129,6 +131,10 @@
+         self.contact_ticks = self.load_ticks = 0
+         self.loading = False
+         self.contact_x = None
++        self.previous_contact_x = None
++        self.contact_velocity_x = 0.
++        self.load_force = 0.
++        self.force_trim = 0.
+         self.filtered_force = 0.
+ 
+     def abort(self, step, reason):
+@@ -234,12 +240,22 @@
+ 
+         if self.loading:
+             if self.contact_x is None:
+-                self.contact_x = tip[0]
++                self.contact_x = self.previous_contact_x = tip[0]
++                self.load_force = float(np.clip(self.filtered_force, 0., self.threshold))
+             self.load_ticks += 1
++            if tip[0] - self.contact_x > CONTACT_TRAVEL_M:
++                self.abort(step, "接触后达到允许的指尖行程")
++                return "平滑撤离"
+             if self.load_ticks >= round(CONTACT_HOLD_S / self.dt):
+-                self.abort(step, "接触后保持未达到反力设定值")
++                self.abort(step, "接触后逐步加力未达到反力设定值")
+                 return "平滑撤离"
+-            return "接触后保持位置，等待反力"
++            measured_speed = (tip[0] - self.previous_contact_x) / self.dt
++            self.contact_velocity_x = .68 * self.contact_velocity_x + .32 * measured_speed
++            self.previous_contact_x = tip[0]
++            self.load_force = min(self.threshold, self.load_force + CONTACT_FORCE_RATE_N_S * self.dt)
++            deficit = self.load_force - self.filtered_force
++            self.force_trim = float(np.clip(self.force_trim + 6. * deficit * self.dt, 0., 8.))
++            return "接触后保持位置，逐步加力"
+ 
+         face_error = np.linalg.norm(lateral)
+         if clearance <= REALIGN_DISTANCE_M and face_error > REALIGN_ERROR_M:
+@@ -333,6 +349,7 @@
+             "reference_push_loading": self.loading,
+             "contact_hold_x_m": self.contact_x,
+             "withdrawal_tick": self.withdrawal_tick,
++            "loading_force_ref_n": self.load_force,
+             "loading_force_feedback_n": self.filtered_force,
+             "fingertip_xyz_error_mm": None if self.error is None else (1000 * self.error).tolist(),
+             "arm_clearance_mm": None if self.clearance is None else 1000 * self.clearance,
+@@ -382,7 +399,13 @@
+                       else .22 * smoothstep(self.align_ticks * self.dt / .25))
+         force = engagement * np.clip(-125. * self.error[1:] - 5. * self.error_velocity, -6., 6.)
+         effort = geo.jacobian[1:, geo.arm_dofs].T @ force
+-        if (self.open and not self.loading and not self.realigning and self.cursor >= self.first
++        if self.loading:
++            deficit = self.load_force - self.filtered_force
++            request = self.load_force + .65 * deficit + self.force_trim - 35. * self.contact_velocity_x
++            effort += geo.jacobian[0, geo.arm_dofs] * np.clip(request, 0., 23.)
++            support[ARM] = np.clip(effort, -5., 5.)
++            return support
++        if (self.open and not self.realigning and self.cursor >= self.first
+                 and self.clearance <= .018 and np.linalg.norm(self.error[1:]) <= ALIGN_TOLERANCE):
+             # 接近阶段结束后，补偿原定按压深度内的前向跟踪欠量。
+             contact_progress = smoothstep((self.cursor - self.first) / 8.)

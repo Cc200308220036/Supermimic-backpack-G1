@@ -1,0 +1,5128 @@
+{
+  "elapsed_s": 382.7,
+  "candidates": [
+    {
+      "name": "old_084000_soft",
+      "weights": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-only-proprio10-encoder-fix-200000/checkpoints/iter-083999/actor.pt",
+      "stiff_pd": false
+    },
+    {
+      "name": "old_084000_stiff",
+      "weights": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-only-proprio10-encoder-fix-200000/checkpoints/iter-083999/actor.pt",
+      "stiff_pd": true
+    },
+    {
+      "name": "step-005000",
+      "weights": "/home/jeir/cyw/SuperMimic_ws/motion-084000-stiff-robust-20261215/logs/SuperMimic-GenCoord-G1/2026-12-16_23-40-24/checkpoints/step-005000/actor.pt",
+      "stiff_pd": true
+    },
+    {
+      "name": "step-010000",
+      "weights": "/home/jeir/cyw/SuperMimic_ws/motion-084000-stiff-robust-20261215/logs/SuperMimic-GenCoord-G1/2026-12-16_23-40-24/checkpoints/step-010000/actor.pt",
+      "stiff_pd": true
+    },
+    {
+      "name": "step-012500",
+      "weights": "/home/jeir/cyw/SuperMimic_ws/motion-084000-stiff-robust-20261215/logs/SuperMimic-GenCoord-G1/2026-12-16_23-40-24/checkpoints/step-012500/actor.pt",
+      "stiff_pd": true
+    },
+    {
+      "name": "step-015000",
+      "weights": "/home/jeir/cyw/SuperMimic_ws/motion-084000-stiff-robust-20261215/logs/SuperMimic-GenCoord-G1/2026-12-16_23-40-24/checkpoints/step-015000/actor.pt",
+      "stiff_pd": true
+    }
+  ],
+  "suite1_clean_48": {
+    "old_084000_soft": {
+      "completed": 48,
+      "total": 48,
+      "return": 0.9687198361891052,
+      "joint_mae_deg": 2.61072763262788,
+      "rarm_mae_deg": 2.9045590201776172,
+      "action_rate": 0.3121351280345957,
+      "action_jerk": 0.15880062019003605,
+      "waist_pr_vel_rms_dps": 17.888480799545288,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9879124635738378,
+          "joint_mae_deg": 2.130977285799402,
+          "rarm_mae_deg": 2.5370020972790255,
+          "action_rate": 0.19327467543843876,
+          "action_jerk": 0.0836586187676831,
+          "waist_pr_vel_rms_dps": 9.697803026137667
+        },
+        "run": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9366682260207797,
+          "joint_mae_deg": 3.2383897206442303,
+          "rarm_mae_deg": 3.223002200409024,
+          "action_rate": 0.5990627370562218,
+          "action_jerk": 0.33565504487434594,
+          "waist_pr_vel_rms_dps": 35.60505874938079
+        },
+        "walk": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9588945909203922,
+          "joint_mae_deg": 3.0728814754056644,
+          "rarm_mae_deg": 3.753703642071961,
+          "action_rate": 0.32529063384168544,
+          "action_jerk": 0.15705172502393377,
+          "waist_pr_vel_rms_dps": 18.266794827409335
+        },
+        "weight_shift": {
+          "completed": 8,
+          "total": 8,
+          "return": 0.991404064241411,
+          "joint_mae_deg": 1.9355044300936342,
+          "rarm_mae_deg": 1.888291162786175,
+          "action_rate": 0.09973136098383578,
+          "action_jerk": 0.04642632875743057,
+          "waist_pr_vel_rms_dps": 7.127498379811206
+        }
+      }
+    },
+    "old_084000_stiff": {
+      "completed": 48,
+      "total": 48,
+      "return": 0.9655544289726795,
+      "joint_mae_deg": 2.7097152218735663,
+      "rarm_mae_deg": 3.0627258710301337,
+      "action_rate": 0.3154521530121838,
+      "action_jerk": 0.16274845566887924,
+      "waist_pr_vel_rms_dps": 15.459551703692517,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9854042372264489,
+          "joint_mae_deg": 2.1555560904346507,
+          "rarm_mae_deg": 2.6553021207019385,
+          "action_rate": 0.19357792691559264,
+          "action_jerk": 0.08478399035094966,
+          "waist_pr_vel_rms_dps": 8.901814423400651
+        },
+        "run": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9321052633550638,
+          "joint_mae_deg": 3.4769531638803555,
+          "rarm_mae_deg": 3.432538818807888,
+          "action_rate": 0.6001671796058495,
+          "action_jerk": 0.34133562812157836,
+          "waist_pr_vel_rms_dps": 29.076027506483932
+        },
+        "walk": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9531976380280097,
+          "joint_mae_deg": 3.192165423400878,
+          "rarm_mae_deg": 4.003249269591408,
+          "action_rate": 0.3357643198567307,
+          "action_jerk": 0.16555549464056948,
+          "waist_pr_vel_rms_dps": 16.6013244153157
+        },
+        "weight_shift": {
+          "completed": 8,
+          "total": 8,
+          "return": 0.9915105772811957,
+          "joint_mae_deg": 1.943501269450246,
+          "rarm_mae_deg": 1.9120688521779825,
+          "action_rate": 0.10165981504804744,
+          "action_jerk": 0.046586069168154345,
+          "waist_pr_vel_rms_dps": 6.437653492654359
+        }
+      }
+    },
+    "step-005000": {
+      "completed": 48,
+      "total": 48,
+      "return": 0.9551837098483249,
+      "joint_mae_deg": 3.972128627184212,
+      "rarm_mae_deg": 5.358522576174759,
+      "action_rate": 0.28843777571178797,
+      "action_jerk": 0.12546526912072617,
+      "waist_pr_vel_rms_dps": 18.33927422337211,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9736102847651865,
+          "joint_mae_deg": 3.831323120849957,
+          "rarm_mae_deg": 5.612017890454937,
+          "action_rate": 0.1730241163722858,
+          "action_jerk": 0.0643313100810555,
+          "waist_pr_vel_rms_dps": 9.37693934671546
+        },
+        "run": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9257535265061523,
+          "joint_mae_deg": 3.936775344208178,
+          "rarm_mae_deg": 4.431378381149924,
+          "action_rate": 0.5568940051252165,
+          "action_jerk": 0.2646389061167907,
+          "waist_pr_vel_rms_dps": 37.42918367455117
+        },
+        "walk": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9486693012163991,
+          "joint_mae_deg": 3.972442325310529,
+          "rarm_mae_deg": 5.579739817469363,
+          "action_rate": 0.29815796434069325,
+          "action_jerk": 0.12365326875969451,
+          "waist_pr_vel_rms_dps": 19.038272645139465
+        },
+        "weight_shift": {
+          "completed": 8,
+          "total": 8,
+          "return": 0.9727017269055614,
+          "joint_mae_deg": 4.306299017127295,
+          "rarm_mae_deg": 5.910422378209751,
+          "action_rate": 0.10200046732729173,
+          "action_jerk": 0.04169073224751825,
+          "waist_pr_vel_rms_dps": 6.580582167265798
+        }
+      }
+    },
+    "step-010000": {
+      "completed": 48,
+      "total": 48,
+      "return": 0.9618783518073963,
+      "joint_mae_deg": 3.7258409879866616,
+      "rarm_mae_deg": 4.507918707851958,
+      "action_rate": 0.2829547941925148,
+      "action_jerk": 0.12077184043905234,
+      "waist_pr_vel_rms_dps": 18.26230453682421,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9804703225587423,
+          "joint_mae_deg": 3.3853540576617953,
+          "rarm_mae_deg": 4.244535533825327,
+          "action_rate": 0.16745236996372256,
+          "action_jerk": 0.06135003565651523,
+          "waist_pr_vel_rms_dps": 9.04608127774962
+        },
+        "run": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9293078444412746,
+          "joint_mae_deg": 3.9065591198022775,
+          "rarm_mae_deg": 4.370886481710661,
+          "action_rate": 0.5502858656341847,
+          "action_jerk": 0.25665287728652797,
+          "waist_pr_vel_rms_dps": 37.011922544969664
+        },
+        "walk": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9527457732623701,
+          "joint_mae_deg": 4.177776331232658,
+          "rarm_mae_deg": 5.343597809036837,
+          "action_rate": 0.2999106080263964,
+          "action_jerk": 0.1216471600445967,
+          "waist_pr_vel_rms_dps": 19.842830055625107
+        },
+        "weight_shift": {
+          "completed": 8,
+          "total": 8,
+          "return": 0.9849894669671985,
+          "joint_mae_deg": 3.4578346360439753,
+          "rarm_mae_deg": 3.986714743339844,
+          "action_rate": 0.08752931473677189,
+          "action_jerk": 0.034480915324596566,
+          "waist_pr_vel_rms_dps": 6.199535764553865
+        }
+      }
+    },
+    "step-012500": {
+      "completed": 48,
+      "total": 48,
+      "return": 0.9621434360365405,
+      "joint_mae_deg": 3.5902404739536324,
+      "rarm_mae_deg": 4.416061863358162,
+      "action_rate": 0.2830663884968941,
+      "action_jerk": 0.1209360942141994,
+      "waist_pr_vel_rms_dps": 18.682199683443415,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9817019183595317,
+          "joint_mae_deg": 3.1255664077586105,
+          "rarm_mae_deg": 3.9204499476908796,
+          "action_rate": 0.16381441824400225,
+          "action_jerk": 0.06063379954706172,
+          "waist_pr_vel_rms_dps": 8.951982810103452
+        },
+        "run": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9287207586563411,
+          "joint_mae_deg": 3.908790660733139,
+          "rarm_mae_deg": 4.260238022875226,
+          "action_rate": 0.5548892744833998,
+          "action_jerk": 0.2571811919431868,
+          "waist_pr_vel_rms_dps": 39.123815868353496
+        },
+        "walk": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.951452243624134,
+          "joint_mae_deg": 4.126366336662899,
+          "rarm_mae_deg": 5.5342920084243605,
+          "action_rate": 0.30215707033907974,
+          "action_jerk": 0.12278076628946415,
+          "waist_pr_vel_rms_dps": 19.610548788158688
+        },
+        "weight_shift": {
+          "completed": 8,
+          "total": 8,
+          "return": 0.9866988235061552,
+          "joint_mae_deg": 3.2375745321105143,
+          "rarm_mae_deg": 3.9636762378178285,
+          "action_rate": 0.08519997725964075,
+          "action_jerk": 0.034406028842096585,
+          "waist_pr_vel_rms_dps": 6.087685495685297
+        }
+      }
+    },
+    "step-015000": {
+      "completed": 48,
+      "total": 48,
+      "return": 0.9594083663831401,
+      "joint_mae_deg": 3.63546504605786,
+      "rarm_mae_deg": 4.3971563527924875,
+      "action_rate": 0.2833854307624061,
+      "action_jerk": 0.12062912313059415,
+      "waist_pr_vel_rms_dps": 18.901473750197326,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9805373335823424,
+          "joint_mae_deg": 3.257555709202979,
+          "rarm_mae_deg": 3.9355790278569263,
+          "action_rate": 0.16615668358077046,
+          "action_jerk": 0.06083618269289376,
+          "waist_pr_vel_rms_dps": 9.197886865564984
+        },
+        "run": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9277195892937158,
+          "joint_mae_deg": 3.959111003675796,
+          "rarm_mae_deg": 4.4348573120009265,
+          "action_rate": 0.5530817363077731,
+          "action_jerk": 0.256491759998401,
+          "waist_pr_vel_rms_dps": 39.643131910939715
+        },
+        "walk": {
+          "completed": 12,
+          "total": 12,
+          "return": 0.9434178245590505,
+          "joint_mae_deg": 4.073707466618688,
+          "rarm_mae_deg": 5.294686620158766,
+          "action_rate": 0.300330393755842,
+          "action_jerk": 0.12126233735633478,
+          "waist_pr_vel_rms_dps": 19.54946488743772
+        },
+        "weight_shift": {
+          "completed": 8,
+          "total": 8,
+          "return": 0.9859587180974515,
+          "joint_mae_deg": 3.2484511524994764,
+          "rarm_mae_deg": 3.917464162801531,
+          "action_rate": 0.08788102231747306,
+          "action_jerk": 0.03547122736567369,
+          "waist_pr_vel_rms_dps": 6.224173572487834
+        }
+      }
+    }
+  },
+  "suite2a_delay_friction_16": {
+    "old_084000_soft": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9830235579005215,
+      "joint_mae_deg": 2.2166083755532027,
+      "rarm_mae_deg": 2.6865002615976903,
+      "action_rate": 0.20195556521896096,
+      "action_jerk": 0.08984027931213923,
+      "waist_pr_vel_rms_dps": 11.108585100230815,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9830235579005215,
+          "joint_mae_deg": 2.2166083755532027,
+          "rarm_mae_deg": 2.6865002615976903,
+          "action_rate": 0.20195556521896096,
+          "action_jerk": 0.08984027931213923,
+          "waist_pr_vel_rms_dps": 11.108585100230815
+        }
+      }
+    },
+    "old_084000_stiff": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9808838676558963,
+      "joint_mae_deg": 2.241950491703537,
+      "rarm_mae_deg": 2.820938934299916,
+      "action_rate": 0.20886164159159049,
+      "action_jerk": 0.09319349156101459,
+      "waist_pr_vel_rms_dps": 10.269820815148613,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9808838676558963,
+          "joint_mae_deg": 2.241950491703537,
+          "rarm_mae_deg": 2.820938934299916,
+          "action_rate": 0.20886164159159049,
+          "action_jerk": 0.09319349156101459,
+          "waist_pr_vel_rms_dps": 10.269820815148613
+        }
+      }
+    },
+    "step-005000": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9747334301711124,
+      "joint_mae_deg": 3.7639110180122852,
+      "rarm_mae_deg": 5.473383131839245,
+      "action_rate": 0.1698729879900249,
+      "action_jerk": 0.06381944334633609,
+      "waist_pr_vel_rms_dps": 9.341580466134442,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9747334301711124,
+          "joint_mae_deg": 3.7639110180122852,
+          "rarm_mae_deg": 5.473383131839245,
+          "action_rate": 0.1698729879900249,
+          "action_jerk": 0.06381944334633609,
+          "waist_pr_vel_rms_dps": 9.341580466134442
+        }
+      }
+    },
+    "step-010000": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.980827932572337,
+      "joint_mae_deg": 3.3787670666050205,
+      "rarm_mae_deg": 4.256771290827645,
+      "action_rate": 0.1649939076565669,
+      "action_jerk": 0.06158049455230023,
+      "waist_pr_vel_rms_dps": 9.03738784437363,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.980827932572337,
+          "joint_mae_deg": 3.3787670666050205,
+          "rarm_mae_deg": 4.256771290827645,
+          "action_rate": 0.1649939076565669,
+          "action_jerk": 0.06158049455230023,
+          "waist_pr_vel_rms_dps": 9.03738784437363
+        }
+      }
+    },
+    "step-012500": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9821470526656715,
+      "joint_mae_deg": 3.13678275384154,
+      "rarm_mae_deg": 3.930440697438288,
+      "action_rate": 0.16172777512675143,
+      "action_jerk": 0.06094565995941483,
+      "waist_pr_vel_rms_dps": 8.921888790069577,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9821470526656715,
+          "joint_mae_deg": 3.13678275384154,
+          "rarm_mae_deg": 3.930440697438288,
+          "action_rate": 0.16172777512675143,
+          "action_jerk": 0.06094565995941483,
+          "waist_pr_vel_rms_dps": 8.921888790069577
+        }
+      }
+    },
+    "step-015000": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9810033358354088,
+      "joint_mae_deg": 3.270380400765778,
+      "rarm_mae_deg": 3.958554429035014,
+      "action_rate": 0.16417878747777923,
+      "action_jerk": 0.06113372944128759,
+      "waist_pr_vel_rms_dps": 9.161651325014141,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9810033358354088,
+          "joint_mae_deg": 3.270380400765778,
+          "rarm_mae_deg": 3.958554429035014,
+          "action_rate": 0.16417878747777923,
+          "action_jerk": 0.06113372944128759,
+          "waist_pr_vel_rms_dps": 9.161651325014141
+        }
+      }
+    }
+  },
+  "suite2b_push20n_unload_16": {
+    "old_084000_soft": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9485556238303327,
+      "joint_mae_deg": 2.761448410088191,
+      "rarm_mae_deg": 3.825384348623404,
+      "action_rate": 0.256487353731262,
+      "action_jerk": 0.12664307585803636,
+      "waist_pr_vel_rms_dps": 16.139984120875386,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9485556238303327,
+          "joint_mae_deg": 2.761448410088191,
+          "rarm_mae_deg": 3.825384348623404,
+          "action_rate": 0.256487353731262,
+          "action_jerk": 0.12664307585803636,
+          "waist_pr_vel_rms_dps": 16.139984120875386
+        }
+      },
+      "push_rarm_mae_deg": 7.1028108191738735,
+      "post_unload_wp_peak_deg": 7.372938866587428,
+      "post_unload_wp_vel_peak_dps": 42.3671900574631
+    },
+    "old_084000_stiff": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9545951377860822,
+      "joint_mae_deg": 2.653029899398754,
+      "rarm_mae_deg": 3.5378972201649144,
+      "action_rate": 0.2729186149408011,
+      "action_jerk": 0.136128334835926,
+      "waist_pr_vel_rms_dps": 16.178283242299635,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9545951377860822,
+          "joint_mae_deg": 2.653029899398754,
+          "rarm_mae_deg": 3.5378972201649144,
+          "action_rate": 0.2729186149408011,
+          "action_jerk": 0.136128334835926,
+          "waist_pr_vel_rms_dps": 16.178283242299635
+        }
+      },
+      "push_rarm_mae_deg": 5.7940212618393065,
+      "post_unload_wp_peak_deg": 6.664411194068139,
+      "post_unload_wp_vel_peak_dps": 36.60901199101025
+    },
+    "step-005000": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9617636415915595,
+      "joint_mae_deg": 4.061533369495407,
+      "rarm_mae_deg": 6.08259431638839,
+      "action_rate": 0.20409082932894487,
+      "action_jerk": 0.08127876382945637,
+      "waist_pr_vel_rms_dps": 11.252580243442306,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9617636415915595,
+          "joint_mae_deg": 4.061533369495407,
+          "rarm_mae_deg": 6.08259431638839,
+          "action_rate": 0.20409082932894487,
+          "action_jerk": 0.08127876382945637,
+          "waist_pr_vel_rms_dps": 11.252580243442306
+        }
+      },
+      "push_rarm_mae_deg": 7.361791576044425,
+      "post_unload_wp_peak_deg": 4.7820201301576155,
+      "post_unload_wp_vel_peak_dps": 26.768959357384013
+    },
+    "step-010000": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9663413112972625,
+      "joint_mae_deg": 3.69066313518038,
+      "rarm_mae_deg": 4.760713166713635,
+      "action_rate": 0.20371011017438878,
+      "action_jerk": 0.08060915208879779,
+      "waist_pr_vel_rms_dps": 10.85808509379518,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9663413112972625,
+          "joint_mae_deg": 3.69066313518038,
+          "rarm_mae_deg": 4.760713166713635,
+          "action_rate": 0.20371011017438878,
+          "action_jerk": 0.08060915208879779,
+          "waist_pr_vel_rms_dps": 10.85808509379518
+        }
+      },
+      "push_rarm_mae_deg": 6.398688062248949,
+      "post_unload_wp_peak_deg": 3.8225327112748255,
+      "post_unload_wp_vel_peak_dps": 21.894566601632807
+    },
+    "step-012500": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9680688919632086,
+      "joint_mae_deg": 3.463566905846199,
+      "rarm_mae_deg": 4.437234446649695,
+      "action_rate": 0.19901218114304992,
+      "action_jerk": 0.07883203801461156,
+      "waist_pr_vel_rms_dps": 10.809096551996204,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9680688919632086,
+          "joint_mae_deg": 3.463566905846199,
+          "rarm_mae_deg": 4.437234446649695,
+          "action_rate": 0.19901218114304992,
+          "action_jerk": 0.07883203801461156,
+          "waist_pr_vel_rms_dps": 10.809096551996204
+        }
+      },
+      "push_rarm_mae_deg": 5.9476620639327615,
+      "post_unload_wp_peak_deg": 4.19788610395842,
+      "post_unload_wp_vel_peak_dps": 25.34733488259496
+    },
+    "step-015000": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9698966041983765,
+      "joint_mae_deg": 3.527717597728078,
+      "rarm_mae_deg": 4.492209411920234,
+      "action_rate": 0.19074434776212987,
+      "action_jerk": 0.07235373099348744,
+      "waist_pr_vel_rms_dps": 10.290465398772053,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9698966041983765,
+          "joint_mae_deg": 3.527717597728078,
+          "rarm_mae_deg": 4.492209411920234,
+          "action_rate": 0.19074434776212987,
+          "action_jerk": 0.07235373099348744,
+          "waist_pr_vel_rms_dps": 10.290465398772053
+        }
+      },
+      "push_rarm_mae_deg": 6.036983451658232,
+      "post_unload_wp_peak_deg": 4.583040577977145,
+      "post_unload_wp_vel_peak_dps": 21.251995557968247
+    }
+  },
+  "suite2c_ood_rarm_16": {
+    "old_084000_soft": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.970268332686173,
+      "joint_mae_deg": 2.5078703798578545,
+      "rarm_mae_deg": 4.1061678573511795,
+      "action_rate": 0.19527280524657523,
+      "action_jerk": 0.0835575529168977,
+      "waist_pr_vel_rms_dps": 9.910003719969325,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.970268332686173,
+          "joint_mae_deg": 2.5078703798578545,
+          "rarm_mae_deg": 4.1061678573511795,
+          "action_rate": 0.19527280524657523,
+          "action_jerk": 0.0835575529168977,
+          "waist_pr_vel_rms_dps": 9.910003719969325
+        }
+      },
+      "ood_rarm_mae_deg": 2.6746366274823745,
+      "orig_rarm_mae_deg": 6.058416451102312
+    },
+    "old_084000_stiff": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9658652218155096,
+      "joint_mae_deg": 2.5826309780451755,
+      "rarm_mae_deg": 4.383953120876758,
+      "action_rate": 0.1966229296997994,
+      "action_jerk": 0.08510099563679299,
+      "waist_pr_vel_rms_dps": 9.078285849774696,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9658652218155096,
+          "joint_mae_deg": 2.5826309780451755,
+          "rarm_mae_deg": 4.383953120876758,
+          "action_rate": 0.1966229296997994,
+          "action_jerk": 0.08510099563679299,
+          "waist_pr_vel_rms_dps": 9.078285849774696
+        }
+      },
+      "ood_rarm_mae_deg": 3.0425268370996794,
+      "orig_rarm_mae_deg": 6.586336974101225
+    },
+    "step-005000": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9592814411138088,
+      "joint_mae_deg": 4.080043820283262,
+      "rarm_mae_deg": 6.937198889197954,
+      "action_rate": 0.17123007341249075,
+      "action_jerk": 0.0625520785929336,
+      "waist_pr_vel_rms_dps": 9.355154508429168,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9592814411138088,
+          "joint_mae_deg": 4.080043820283262,
+          "rarm_mae_deg": 6.937198889197954,
+          "action_rate": 0.17123007341249075,
+          "action_jerk": 0.0625520785929336,
+          "waist_pr_vel_rms_dps": 9.355154508429168
+        }
+      },
+      "ood_rarm_mae_deg": 6.208174497189702,
+      "orig_rarm_mae_deg": 8.820010638509466
+    },
+    "step-010000": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9594667235359879,
+      "joint_mae_deg": 3.8849395635743345,
+      "rarm_mae_deg": 5.9904780716785195,
+      "action_rate": 0.17160678156092518,
+      "action_jerk": 0.06180383796820557,
+      "waist_pr_vel_rms_dps": 9.132751108907687,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9594667235359879,
+          "joint_mae_deg": 3.8849395635743345,
+          "rarm_mae_deg": 5.9904780716785195,
+          "action_rate": 0.17160678156092518,
+          "action_jerk": 0.06180383796820557,
+          "waist_pr_vel_rms_dps": 9.132751108907687
+        }
+      },
+      "ood_rarm_mae_deg": 4.995593794430091,
+      "orig_rarm_mae_deg": 8.100684011236796
+    },
+    "step-012500": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.961352494824875,
+      "joint_mae_deg": 3.647624027591142,
+      "rarm_mae_deg": 5.619381479802242,
+      "action_rate": 0.16882268647956428,
+      "action_jerk": 0.06115825682311452,
+      "waist_pr_vel_rms_dps": 9.031143594133617,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.961352494824875,
+          "joint_mae_deg": 3.647624027591142,
+          "rarm_mae_deg": 5.619381479802242,
+          "action_rate": 0.16882268647956428,
+          "action_jerk": 0.06115825682311452,
+          "waist_pr_vel_rms_dps": 9.031143594133617
+        }
+      },
+      "ood_rarm_mae_deg": 4.745453602880697,
+      "orig_rarm_mae_deg": 7.55950213096879
+    },
+    "step-015000": {
+      "completed": 16,
+      "total": 16,
+      "return": 0.9594377192210827,
+      "joint_mae_deg": 3.7609599977004,
+      "rarm_mae_deg": 5.680672176999875,
+      "action_rate": 0.17114564678016114,
+      "action_jerk": 0.061412129959240315,
+      "waist_pr_vel_rms_dps": 9.297353569233595,
+      "groups": {
+        "button": {
+          "completed": 16,
+          "total": 16,
+          "return": 0.9594377192210827,
+          "joint_mae_deg": 3.7609599977004,
+          "rarm_mae_deg": 5.680672176999875,
+          "action_rate": 0.17114564678016114,
+          "action_jerk": 0.061412129959240315,
+          "waist_pr_vel_rms_dps": 9.297353569233595
+        }
+      },
+      "ood_rarm_mae_deg": 4.708937849200914,
+      "orig_rarm_mae_deg": 7.738062172644896
+    }
+  },
+  "suite3_visual_buttons_11": {
+    "old_084000_soft": {
+      "success": 11,
+      "total": 11,
+      "front_success": 5,
+      "offset_success": 6,
+      "mean_trigger_s": 5.795909090909091,
+      "mean_peak_mm": 19.089717891769173,
+      "mean_peak_hand_force_n": 8.142841145752136,
+      "press_ctrl_rate_deg": 5.528231386141786,
+      "press_ctrl_jerk_deg": 5.987385618069855,
+      "press_rarm_jerk_deg": 4.516564229392946,
+      "press_wp_p2p_deg": 11.38562293373391,
+      "press_wr_p2p_deg": 10.224236995074696,
+      "press_wp_vel_peak_dps": 56.51837134686754,
+      "failed_cases": [],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 63,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9289359619437091,
+          "stop_s": 2.02,
+          "switch_s": 3.36,
+          "stop_xy": [
+            -0.12106044414943444,
+            0.12763255826411368
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.09589568295066482,
+            0.07444316332933794
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 20.299365762264213,
+          "peak_hand_force_n": 7.300881800305691,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.445,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.606464697520426,
+          "press_ctrl_jerk_deg": 5.922626120418673,
+          "press_rarm_jerk_deg": 4.329524377024651,
+          "press_wp_p2p_deg": 19.97459181363333,
+          "press_wr_p2p_deg": 20.362171095676953,
+          "press_wp_vel_peak_dps": 113.24307200352393
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 66,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8580644824683393,
+          "stop_s": 1.84,
+          "switch_s": 3.0,
+          "stop_xy": [
+            -0.1919345158755546,
+            0.11008255089109023
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.17332651307910713,
+            0.07651592657496978
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 15.774313547110129,
+          "peak_hand_force_n": 5.538860896643768,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.98,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.209008559778909,
+          "press_ctrl_jerk_deg": 7.148048510270343,
+          "press_rarm_jerk_deg": 5.685682698407108,
+          "press_wp_p2p_deg": 7.196371059205573,
+          "press_wr_p2p_deg": 5.903108404535311,
+          "press_wp_vel_peak_dps": 36.530056394474165
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 103,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8953994927112932,
+          "stop_s": 2.1,
+          "switch_s": 4.16,
+          "stop_xy": [
+            -0.1546001074465042,
+            0.00410797813295999
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.1416357217108383,
+            -0.0012447182752174065
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 21.485521149905214,
+          "peak_hand_force_n": 11.27080812850137,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.545,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.9404676908795575,
+          "press_ctrl_jerk_deg": 3.2115187361885558,
+          "press_rarm_jerk_deg": 2.353131118315849,
+          "press_wp_p2p_deg": 8.183350052677525,
+          "press_wr_p2p_deg": 7.076157627463278,
+          "press_wp_vel_peak_dps": 38.68769033070579
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 58,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.3296470286250583,
+          "stop_s": 0.74,
+          "switch_s": 2.0,
+          "stop_xy": [
+            -0.13035210852042725,
+            -0.008806367399614401
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.1077566207005042,
+            -0.027701795963998587
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 20.952124166211394,
+          "peak_hand_force_n": 9.402642446862668,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.0,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.984491803411777,
+          "press_ctrl_jerk_deg": 6.579912340851255,
+          "press_rarm_jerk_deg": 5.042561306209136,
+          "press_wp_p2p_deg": 9.22220239487941,
+          "press_wr_p2p_deg": 6.020824070861218,
+          "press_wp_vel_peak_dps": 29.965151419820042
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 115,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.540808902672508,
+          "stop_s": 7.2,
+          "switch_s": 8.56,
+          "stop_xy": [
+            -0.11917531539343017,
+            0.15197533616574802
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.11104546165337734,
+            0.14557621830724513
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 15.96581134670443,
+          "peak_hand_force_n": 5.574765113497635,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 10.525,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.675109538691295,
+          "press_ctrl_jerk_deg": 8.231806564100228,
+          "press_rarm_jerk_deg": 6.233389662156611,
+          "press_wp_p2p_deg": 6.144048000471383,
+          "press_wr_p2p_deg": 6.413827610364488,
+          "press_wp_vel_peak_dps": 31.368614700703358
+        },
+        {
+          "trial": "low-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 57,
+          "first_error_m": 0.004547235036640841,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.9612312958598567,
+          "stop_s": 2.12,
+          "switch_s": 3.36,
+          "stop_xy": [
+            -0.08876944927561349,
+            -0.037599697182664
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.09049193793764886,
+            -0.08138256154797736
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.43
+          ],
+          "peak_mm": 21.86611687977365,
+          "peak_hand_force_n": 9.966404252091294,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.46,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low-left",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 6.032557173585933,
+          "press_ctrl_jerk_deg": 6.901882414168129,
+          "press_rarm_jerk_deg": 5.0102202887726754,
+          "press_wp_p2p_deg": 17.590651261098202,
+          "press_wr_p2p_deg": 18.61832405986508,
+          "press_wp_vel_peak_dps": 105.40441562269851
+        },
+        {
+          "trial": "low-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 71,
+          "first_error_m": 0.001531939454851378,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8788219856697912,
+          "stop_s": 2.2600000000000002,
+          "switch_s": 3.2,
+          "stop_xy": [
+            -0.1711657291833931,
+            0.21805377981376498
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.12835199788135387,
+            0.1612637076861702
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.43
+          ],
+          "peak_mm": 20.737250586329193,
+          "peak_hand_force_n": 8.232112076945212,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.25,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low-right",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 5.093931083466075,
+          "press_ctrl_jerk_deg": 5.3336137393322005,
+          "press_rarm_jerk_deg": 3.8491195809947225,
+          "press_wp_p2p_deg": 19.832795922746907,
+          "press_wr_p2p_deg": 20.197160005688005,
+          "press_wp_vel_peak_dps": 109.66927530523257
+        },
+        {
+          "trial": "middle-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 66,
+          "first_error_m": 0.001358475986866803,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.8340281854012281,
+          "stop_s": 1.78,
+          "switch_s": 3.02,
+          "stop_xy": [
+            -0.21597178056265295,
+            -0.08378284694483298
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.20123804277943266,
+            -0.11926900728810595
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.85
+          ],
+          "peak_mm": 15.507444451934779,
+          "peak_hand_force_n": 5.425648497088321,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.065,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-left",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 6.820748153363459,
+          "press_ctrl_jerk_deg": 8.599704734299591,
+          "press_rarm_jerk_deg": 6.811014206267316,
+          "press_wp_p2p_deg": 5.9983957312999445,
+          "press_wr_p2p_deg": 6.661447879498618,
+          "press_wp_vel_peak_dps": 37.726677921625125
+        },
+        {
+          "trial": "middle-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 74,
+          "first_error_m": 0.0027270943170930417,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8556872760760106,
+          "stop_s": 2.0,
+          "switch_s": 3.56,
+          "stop_xy": [
+            -0.1943135887137051,
+            0.2882496439028708
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.15601565446555057,
+            0.2544583249665505
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.85
+          ],
+          "peak_mm": 17.37373677898771,
+          "peak_hand_force_n": 6.095285795081239,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.575,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-right",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 5.93403209452562,
+          "press_ctrl_jerk_deg": 6.662080236743878,
+          "press_rarm_jerk_deg": 5.254507069054432,
+          "press_wp_p2p_deg": 8.53223671191785,
+          "press_wr_p2p_deg": 5.5951080727519225,
+          "press_wp_vel_peak_dps": 32.760821341067455
+        },
+        {
+          "trial": "high-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 92,
+          "first_error_m": 0.002184944250919171,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.9714344628738416,
+          "stop_s": 1.96,
+          "switch_s": 3.14,
+          "stop_xy": [
+            -0.07856710059800556,
+            -0.0404430981425918
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.09426661955981457,
+            -0.05788066357808704
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            1.3
+          ],
+          "peak_mm": 17.238235840537897,
+          "peak_hand_force_n": 6.022126604971989,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.61,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-left",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 4.028114569458507,
+          "press_ctrl_jerk_deg": 3.4956909297333842,
+          "press_rarm_jerk_deg": 2.464639411236216,
+          "press_wp_p2p_deg": 12.070812948679512,
+          "press_wr_p2p_deg": 7.87667864891165,
+          "press_wp_vel_peak_dps": 39.4653657779354
+        },
+        {
+          "trial": "high-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 91,
+          "first_error_m": 0.0017135748856913408,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8848716822393597,
+          "stop_s": 2.02,
+          "switch_s": 3.06,
+          "stop_xy": [
+            -0.16512202402769127,
+            0.24597757983592003
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.146833511569686,
+            0.23003693039315792
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            1.3
+          ],
+          "peak_mm": 22.786976299702292,
+          "peak_hand_force_n": 14.74171699128432,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.3,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-right",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 4.485619882878087,
+          "press_ctrl_jerk_deg": 3.7743574726621647,
+          "press_rarm_jerk_deg": 2.648416804883686,
+          "press_wp_p2p_deg": 10.49639637446337,
+          "press_wr_p2p_deg": 7.741799470205132,
+          "press_wp_vel_peak_dps": 46.88094399775658
+        }
+      ]
+    },
+    "old_084000_stiff": {
+      "success": 11,
+      "total": 11,
+      "front_success": 5,
+      "offset_success": 6,
+      "mean_trigger_s": 5.8109090909090915,
+      "mean_peak_mm": 20.719564283227463,
+      "mean_peak_hand_force_n": 14.140234978141724,
+      "press_ctrl_rate_deg": 6.054279812039384,
+      "press_ctrl_jerk_deg": 7.039182147572021,
+      "press_rarm_jerk_deg": 5.403411170367498,
+      "press_wp_p2p_deg": 11.44353824783911,
+      "press_wr_p2p_deg": 10.01317022416427,
+      "press_wp_vel_peak_dps": 44.059836056085665,
+      "failed_cases": [],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 56,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9531277942270489,
+          "stop_s": 2.02,
+          "switch_s": 3.44,
+          "stop_xy": [
+            -0.09686895340942306,
+            0.1021976117470755
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.05916139905484343,
+            0.05204583063951621
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 23.68827389196662,
+          "peak_hand_force_n": 16.999113091886112,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.575,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.567502744354121,
+          "press_ctrl_jerk_deg": 5.922140841245961,
+          "press_rarm_jerk_deg": 4.322617327673984,
+          "press_wp_p2p_deg": 18.74870020498901,
+          "press_wr_p2p_deg": 17.968175367560054,
+          "press_wp_vel_peak_dps": 60.26841386126813
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 69,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8600507206081551,
+          "stop_s": 1.9000000000000001,
+          "switch_s": 3.04,
+          "stop_xy": [
+            -0.18994814562193502,
+            0.14306750440249685
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.17011494155476664,
+            0.09162006456338277
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 21.888391578199915,
+          "peak_hand_force_n": 12.846528042187762,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.785,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 9.001943150639587,
+          "press_ctrl_jerk_deg": 12.45949723839648,
+          "press_rarm_jerk_deg": 10.444417424028714,
+          "press_wp_p2p_deg": 8.119951104939286,
+          "press_wr_p2p_deg": 5.885253336960752,
+          "press_wp_vel_peak_dps": 37.33892410110757
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 97,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9053780846082701,
+          "stop_s": 2.0,
+          "switch_s": 3.44,
+          "stop_xy": [
+            -0.1446212372605339,
+            0.10440755656259108
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.1363285739130689,
+            0.09084955973682717
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 18.376809327573937,
+          "peak_hand_force_n": 6.422092282410326,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.005,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 4.142684855589928,
+          "press_ctrl_jerk_deg": 3.634379963664656,
+          "press_rarm_jerk_deg": 2.5380891764223645,
+          "press_wp_p2p_deg": 12.57679618800245,
+          "press_wr_p2p_deg": 9.268545953389077,
+          "press_wp_vel_peak_dps": 21.64077140564906
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 58,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.32783645956515506,
+          "stop_s": 0.7000000000000001,
+          "switch_s": 2.06,
+          "stop_xy": [
+            -0.1321626649440178,
+            -0.006885043961909197
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.12789145642415173,
+            -0.033050196328397154
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 21.560784942543158,
+          "peak_hand_force_n": 11.586016286013423,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 3.8000000000000003,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.49563921892764,
+          "press_ctrl_jerk_deg": 7.793614125345377,
+          "press_rarm_jerk_deg": 5.991653689328627,
+          "press_wp_p2p_deg": 6.555151500532509,
+          "press_wr_p2p_deg": 7.047069747639148,
+          "press_wp_vel_peak_dps": 46.88962232679881
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 119,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.480641880899653,
+          "stop_s": 7.34,
+          "switch_s": 8.66,
+          "stop_xy": [
+            -0.1793450467888707,
+            0.10183087867139028
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.18046206229420308,
+            0.07771099821556257
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 23.195737554789122,
+          "peak_hand_force_n": 21.481349445674738,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 10.4,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.6537789735458075,
+          "press_ctrl_jerk_deg": 8.646972410986383,
+          "press_rarm_jerk_deg": 6.838222997257198,
+          "press_wp_p2p_deg": 4.970611677368675,
+          "press_wr_p2p_deg": 5.307543357566481,
+          "press_wp_vel_peak_dps": 46.34124737931968
+        },
+        {
+          "trial": "low-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 55,
+          "first_error_m": 0.004547235036640841,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.9695796928448955,
+          "stop_s": 2.0,
+          "switch_s": 3.06,
+          "stop_xy": [
+            -0.08042087621059382,
+            -0.06179664607696758
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.08248664650984604,
+            -0.10826560431906267
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.43
+          ],
+          "peak_mm": 23.148606104256725,
+          "peak_hand_force_n": 15.6090543323084,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.195,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low-left",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 5.594559876767463,
+          "press_ctrl_jerk_deg": 6.310486096083385,
+          "press_rarm_jerk_deg": 4.7361088335165675,
+          "press_wp_p2p_deg": 17.872338878873652,
+          "press_wr_p2p_deg": 16.94983783863847,
+          "press_wp_vel_peak_dps": 65.75742091486579
+        },
+        {
+          "trial": "low-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 78,
+          "first_error_m": 0.001531939454851378,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8941979075501726,
+          "stop_s": 2.7600000000000002,
+          "switch_s": 3.68,
+          "stop_xy": [
+            -0.15579035969320457,
+            0.2019532832005663
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.1298075331196838,
+            0.1633073640688782
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.43
+          ],
+          "peak_mm": 22.120307328749078,
+          "peak_hand_force_n": 12.493768045608274,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.7700000000000005,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low-right",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 5.504882238779178,
+          "press_ctrl_jerk_deg": 5.795365014969161,
+          "press_rarm_jerk_deg": 4.226983627733682,
+          "press_wp_p2p_deg": 19.238742695883968,
+          "press_wr_p2p_deg": 19.427892090834973,
+          "press_wp_vel_peak_dps": 64.02698177679162
+        },
+        {
+          "trial": "middle-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 68,
+          "first_error_m": 0.001358475986866803,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.8174383833339907,
+          "stop_s": 1.86,
+          "switch_s": 3.02,
+          "stop_xy": [
+            -0.2325615734169303,
+            -0.068565809481806
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.22579478902155115,
+            -0.10152038107324891
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.85
+          ],
+          "peak_mm": 22.3162425500858,
+          "peak_hand_force_n": 31.23422942054382,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.785,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-left",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 7.53162194539606,
+          "press_ctrl_jerk_deg": 9.729412374204554,
+          "press_rarm_jerk_deg": 7.480647074067385,
+          "press_wp_p2p_deg": 6.058509724321947,
+          "press_wr_p2p_deg": 5.684253144498629,
+          "press_wp_vel_peak_dps": 63.48179592749149
+        },
+        {
+          "trial": "middle-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 71,
+          "first_error_m": 0.0027270943170930417,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8169010212007212,
+          "stop_s": 2.06,
+          "switch_s": 3.56,
+          "stop_xy": [
+            -0.23309979712224116,
+            0.2652390044719742
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.20844269680292912,
+            0.21450508630612675
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.85
+          ],
+          "peak_mm": 22.747158815078194,
+          "peak_hand_force_n": 16.730330921540933,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.335,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-right",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 7.744040665107319,
+          "press_ctrl_jerk_deg": 9.851277071233767,
+          "press_rarm_jerk_deg": 7.707186247829253,
+          "press_wp_p2p_deg": 7.131837673404185,
+          "press_wr_p2p_deg": 5.050979057301787,
+          "press_wp_vel_peak_dps": 32.79658849491717
+        },
+        {
+          "trial": "high-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 96,
+          "first_error_m": 0.002184944250919171,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.9417429733439765,
+          "stop_s": 2.0,
+          "switch_s": 3.3200000000000003,
+          "stop_xy": [
+            -0.10825858310758191,
+            -0.04089032665197633
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.12175795633799212,
+            -0.053399167884978074
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            1.3
+          ],
+          "peak_mm": 17.364176852188812,
+          "peak_hand_force_n": 6.121683223710944,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.915,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-left",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 4.178100360977091,
+          "press_ctrl_jerk_deg": 3.645654717039752,
+          "press_rarm_jerk_deg": 2.5973627853067933,
+          "press_wp_p2p_deg": 13.202430389753566,
+          "press_wr_p2p_deg": 8.343861512678846,
+          "press_wp_vel_peak_dps": 23.74339896773759
+        },
+        {
+          "trial": "high-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 98,
+          "first_error_m": 0.0017135748856913408,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8699597183143635,
+          "stop_s": 2.18,
+          "switch_s": 3.56,
+          "stop_xy": [
+            -0.18003444191069232,
+            0.21813716728212426
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.1783970245642071,
+            0.20547160241282011
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            1.3
+          ],
+          "peak_mm": 11.508718170070741,
+          "peak_hand_force_n": 4.01841966767422,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.355,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-right",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 4.1823239023490375,
+          "press_ctrl_jerk_deg": 3.6422037701227516,
+          "press_rarm_jerk_deg": 2.5542336908779117,
+          "press_wp_p2p_deg": 11.403850688160963,
+          "press_wr_p2p_deg": 9.211461058738744,
+          "press_wp_vel_peak_dps": 22.373031460995378
+        }
+      ]
+    },
+    "step-005000": {
+      "success": 8,
+      "total": 11,
+      "front_success": 4,
+      "offset_success": 4,
+      "mean_trigger_s": 5.245625,
+      "mean_peak_mm": 15.474659742390907,
+      "mean_peak_hand_force_n": 8.466184653935574,
+      "press_ctrl_rate_deg": 5.068915845853211,
+      "press_ctrl_jerk_deg": 5.205392250868772,
+      "press_rarm_jerk_deg": 4.134232539992906,
+      "press_wp_p2p_deg": 8.116985085409564,
+      "press_wr_p2p_deg": 7.475312612312768,
+      "press_wp_vel_peak_dps": 30.09004101147957,
+      "failed_cases": [
+        "far(动作结束)",
+        "low-left(行走超时)",
+        "low-right(行走超时)"
+      ],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 86,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8704633136730657,
+          "stop_s": 2.32,
+          "switch_s": 3.36,
+          "stop_xy": [
+            -0.1795339233852829,
+            0.0657508444852463
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.16790193410756996,
+            0.05428451604113933
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 16.606967603274843,
+          "peak_hand_force_n": 5.049547529717149,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.715,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.504359069091956,
+          "press_ctrl_jerk_deg": 2.7108321619483497,
+          "press_rarm_jerk_deg": 1.9553928399255525,
+          "press_wp_p2p_deg": 22.417285879072796,
+          "press_wr_p2p_deg": 14.504244780015345,
+          "press_wp_vel_peak_dps": 63.298206414447115
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 65,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8806295714600485,
+          "stop_s": 1.86,
+          "switch_s": 2.96,
+          "stop_xy": [
+            -0.16936942898195362,
+            0.10955866933897362
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.22025979383284974,
+            0.08227406322678323
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 22.07450854036619,
+          "peak_hand_force_n": 17.064682059425476,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.98,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.95831204134764,
+          "press_ctrl_jerk_deg": 6.61880022320398,
+          "press_rarm_jerk_deg": 5.2417521966558605,
+          "press_wp_p2p_deg": 4.766117541595139,
+          "press_wr_p2p_deg": 5.659574493025041,
+          "press_wp_vel_peak_dps": 34.90263809537602
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 101,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8464092469132831,
+          "stop_s": 2.3000000000000003,
+          "switch_s": 3.86,
+          "stop_xy": [
+            -0.20359015290408983,
+            0.07631378674372893
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.20797421476063715,
+            0.10228155901164292
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 23.905980678797505,
+          "peak_hand_force_n": 17.469367016040835,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.2700000000000005,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.7017666896657224,
+          "press_ctrl_jerk_deg": 2.5256035314125502,
+          "press_rarm_jerk_deg": 1.9301954465733848,
+          "press_wp_p2p_deg": 7.10509777497523,
+          "press_wr_p2p_deg": 8.920536003831511,
+          "press_wp_vel_peak_dps": 19.34364372026468
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 55,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.3230806335478014,
+          "stop_s": 0.56,
+          "switch_s": 1.96,
+          "stop_xy": [
+            -0.13691817649848326,
+            0.04092821111793979
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.17869288543710118,
+            0.03913758122761919
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 19.256349043590376,
+          "peak_hand_force_n": 6.731902915006913,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 3.595,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.318267743850024,
+          "press_ctrl_jerk_deg": 5.407915588187732,
+          "press_rarm_jerk_deg": 4.050082955972028,
+          "press_wp_p2p_deg": 3.4189754919162194,
+          "press_wr_p2p_deg": 4.436155754734168,
+          "press_wp_vel_peak_dps": 17.197931368159175
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 113,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.4023262677956585,
+          "stop_s": 7.46,
+          "switch_s": 8.36,
+          "stop_xy": [
+            -0.2576602861558147,
+            0.1087496217176152
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.27216885517888645,
+            0.09189565195247068
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 6.484880362161272,
+          "peak_hand_force_n": 2.874906934759776,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 7.380363290310015,
+          "press_ctrl_jerk_deg": 9.16962926946265,
+          "press_rarm_jerk_deg": 7.416128505964906,
+          "press_wp_p2p_deg": 6.7208301068029135,
+          "press_wr_p2p_deg": 4.172713340565192,
+          "press_wp_vel_peak_dps": 27.554604564350164
+        },
+        {
+          "trial": "low-left-selected_button",
+          "target": "selected_button",
+          "reason": "行走超时",
+          "detections": 220,
+          "first_error_m": 0.004547235036640841,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.9047533064246881,
+          "stop_s": null,
+          "switch_s": null,
+          "stop_xy": null,
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.14525134878584658,
+            0.4997241296591426
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.43
+          ],
+          "peak_mm": 0.0,
+          "peak_hand_force_n": 0.0,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "low-left",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": NaN,
+          "press_ctrl_jerk_deg": NaN,
+          "press_rarm_jerk_deg": NaN,
+          "press_wp_p2p_deg": NaN,
+          "press_wr_p2p_deg": NaN,
+          "press_wp_vel_peak_dps": NaN
+        },
+        {
+          "trial": "low-right-selected_button",
+          "target": "selected_button",
+          "reason": "行走超时",
+          "detections": 219,
+          "first_error_m": 0.001531939454851378,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8468819076890587,
+          "stop_s": null,
+          "switch_s": null,
+          "stop_xy": null,
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.20309841058930805,
+            0.43363848976233754
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.43
+          ],
+          "peak_mm": 0.0,
+          "peak_hand_force_n": 0.0,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "low-right",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": NaN,
+          "press_ctrl_jerk_deg": NaN,
+          "press_rarm_jerk_deg": NaN,
+          "press_wp_p2p_deg": NaN,
+          "press_wr_p2p_deg": NaN,
+          "press_wp_vel_peak_dps": NaN
+        },
+        {
+          "trial": "middle-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 69,
+          "first_error_m": 0.001358475986866803,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.7839820533138233,
+          "stop_s": 1.82,
+          "switch_s": 3.34,
+          "stop_xy": [
+            -0.2660179110796759,
+            -0.0811890342602334
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.2570512469116701,
+            -0.08383240013241092
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.85
+          ],
+          "peak_mm": 19.450514677345282,
+          "peak_hand_force_n": 8.249623370419416,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.2250000000000005,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-left",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 7.090632362312841,
+          "press_ctrl_jerk_deg": 9.344661450583025,
+          "press_rarm_jerk_deg": 8.07012326349617,
+          "press_wp_p2p_deg": 6.588215245626509,
+          "press_wr_p2p_deg": 5.270196419223797,
+          "press_wp_vel_peak_dps": 33.30545954637397
+        },
+        {
+          "trial": "middle-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 66,
+          "first_error_m": 0.0027270943170930417,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8540005456467534,
+          "stop_s": 1.98,
+          "switch_s": 2.98,
+          "stop_xy": [
+            -0.19600007695177557,
+            0.16831519071540282
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.22498725589733853,
+            0.17582190276369114
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.85
+          ],
+          "peak_mm": 16.680929513880763,
+          "peak_hand_force_n": 5.903821237817338,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.265,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-right",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 5.5841201264129765,
+          "press_ctrl_jerk_deg": 6.337902334832994,
+          "press_rarm_jerk_deg": 5.034529853727991,
+          "press_wp_p2p_deg": 4.801076779232758,
+          "press_wr_p2p_deg": 5.494100481231611,
+          "press_wp_vel_peak_dps": 32.818321610372784
+        },
+        {
+          "trial": "high-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 92,
+          "first_error_m": 0.002184944250919171,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.8932883060724948,
+          "stop_s": 2.14,
+          "switch_s": 2.9,
+          "stop_xy": [
+            -0.15671260226286146,
+            -0.08215751801790738
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.14277858169389,
+            -0.08568819073478091
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            1.3
+          ],
+          "peak_mm": 22.20243854152549,
+          "peak_hand_force_n": 13.156749754580725,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.415,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-left",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 3.586785933663118,
+          "press_ctrl_jerk_deg": 2.3633734752051314,
+          "press_rarm_jerk_deg": 1.7424724530743467,
+          "press_wp_p2p_deg": 7.961907847666142,
+          "press_wr_p2p_deg": 9.063659445258224,
+          "press_wp_vel_peak_dps": 19.969707920966353
+        },
+        {
+          "trial": "high-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 98,
+          "first_error_m": 0.0017135748856913408,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.898740709477334,
+          "stop_s": 2.62,
+          "switch_s": 3.52,
+          "stop_xy": [
+            -0.1512543983999397,
+            0.1600189048859709
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.13888596570809558,
+            0.18370801790260283
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            1.3
+          ],
+          "peak_mm": 23.558688205358262,
+          "peak_hand_force_n": 16.627430375523687,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.5,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-right",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 3.4956353560246027,
+          "press_ctrl_jerk_deg": 2.369812222982536,
+          "press_rarm_jerk_deg": 1.7674153445459173,
+          "press_wp_p2p_deg": 9.273359101798361,
+          "press_wr_p2p_deg": 9.756632792930022,
+          "press_wp_vel_peak_dps": 22.419855863005868
+        }
+      ]
+    },
+    "step-010000": {
+      "success": 10,
+      "total": 11,
+      "front_success": 4,
+      "offset_success": 6,
+      "mean_trigger_s": 5.9670000000000005,
+      "mean_peak_mm": 16.933672227827998,
+      "mean_peak_hand_force_n": 10.979845888416602,
+      "press_ctrl_rate_deg": 4.408633426222589,
+      "press_ctrl_jerk_deg": 4.288509189624706,
+      "press_rarm_jerk_deg": 3.245721909979819,
+      "press_wp_p2p_deg": 14.588985895350419,
+      "press_wr_p2p_deg": 10.126079313358867,
+      "press_wp_vel_peak_dps": 40.23783270187762,
+      "failed_cases": [
+        "middle(停步位置超出手臂操作范围)"
+      ],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 60,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9282414677793974,
+          "stop_s": 2.16,
+          "switch_s": 2.98,
+          "stop_xy": [
+            -0.12175642229286572,
+            0.017120410101682675
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.10494489442652066,
+            0.033387533159648375
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 20.784096012099493,
+          "peak_hand_force_n": 27.82332227805135,
+          "peak_wall_force_n": 24.64070253288647,
+          "wrong": false,
+          "trigger_s": 5.105,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.884267852758888,
+          "press_ctrl_jerk_deg": 3.112491639431545,
+          "press_rarm_jerk_deg": 2.052188777689284,
+          "press_wp_p2p_deg": 22.736025935052382,
+          "press_wr_p2p_deg": 14.075146993045937,
+          "press_wp_vel_peak_dps": 74.51669246084477
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "停步位置超出手臂操作范围",
+          "detections": 30,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9715347622643097,
+          "stop_s": 1.86,
+          "switch_s": null,
+          "stop_xy": null,
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.07846430312553142,
+            0.09334290917161991
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 0.0,
+          "peak_hand_force_n": 0.0,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": false,
+          "success": false,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": NaN,
+          "press_ctrl_jerk_deg": NaN,
+          "press_rarm_jerk_deg": NaN,
+          "press_wp_p2p_deg": NaN,
+          "press_wr_p2p_deg": NaN,
+          "press_wp_vel_peak_dps": NaN
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 94,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9102538363036512,
+          "stop_s": 2.3000000000000003,
+          "switch_s": 3.12,
+          "stop_xy": [
+            -0.13974548505416484,
+            0.10459171760950538
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.1263528729475518,
+            0.10681565667858936
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 21.60572337801825,
+          "peak_hand_force_n": 11.664489424051064,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.99,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.332958713049247,
+          "press_ctrl_jerk_deg": 1.992219108879054,
+          "press_rarm_jerk_deg": 1.4451254593157699,
+          "press_wp_p2p_deg": 17.38530826335318,
+          "press_wr_p2p_deg": 12.618944119992797,
+          "press_wp_vel_peak_dps": 26.990891644203884
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 55,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.2740747170461297,
+          "stop_s": 0.52,
+          "switch_s": 1.9000000000000001,
+          "stop_xy": [
+            -0.1859241946503027,
+            0.025472739716277483
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.1935131666940181,
+            0.018180847603524862
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 10.081354673656064,
+          "peak_hand_force_n": 3.5402561930265475,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.245,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.2025137922762035,
+          "press_ctrl_jerk_deg": 5.5560147912409406,
+          "press_rarm_jerk_deg": 4.171138043636924,
+          "press_wp_p2p_deg": 5.867944176282957,
+          "press_wr_p2p_deg": 4.66677061374887,
+          "press_wp_vel_peak_dps": 24.78509672088749
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 114,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.4128492636292624,
+          "stop_s": 7.44,
+          "switch_s": 8.3,
+          "stop_xy": [
+            -0.24713770276962005,
+            0.10111631052677542
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.253511061715559,
+            0.07360197106889775
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 16.364636235641402,
+          "peak_hand_force_n": 5.721860572810994,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 10.075000000000001,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.449669208219808,
+          "press_ctrl_jerk_deg": 8.534459391750756,
+          "press_rarm_jerk_deg": 7.0137516297614715,
+          "press_wp_p2p_deg": 6.761501821592517,
+          "press_wr_p2p_deg": 4.872512269784291,
+          "press_wp_vel_peak_dps": 25.589584851606336
+        },
+        {
+          "trial": "low-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 57,
+          "first_error_m": 0.004547235036640841,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.950580918198034,
+          "stop_s": 2.1,
+          "switch_s": 3.02,
+          "stop_xy": [
+            -0.09941921946253877,
+            -0.12107917200554161
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.08800102191785272,
+            -0.10092517711924189
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.43
+          ],
+          "peak_mm": 22.471952338880207,
+          "peak_hand_force_n": 24.756198636904237,
+          "peak_wall_force_n": 30.09429414093323,
+          "wrong": false,
+          "trigger_s": 5.155,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low-left",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 3.729490977060351,
+          "press_ctrl_jerk_deg": 2.891604734926426,
+          "press_rarm_jerk_deg": 1.9373151187401147,
+          "press_wp_p2p_deg": 22.8839191018483,
+          "press_wr_p2p_deg": 13.634877897451164,
+          "press_wp_vel_peak_dps": 74.1875407778331
+        },
+        {
+          "trial": "low-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 95,
+          "first_error_m": 0.001531939454851378,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.9100056815913533,
+          "stop_s": 4.54,
+          "switch_s": 5.16,
+          "stop_xy": [
+            -0.13998233617115524,
+            0.20922450258762093
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.1543920629231343,
+            0.21195227145422404
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.43
+          ],
+          "peak_mm": 23.142763799021004,
+          "peak_hand_force_n": 14.55335199673199,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 7.18,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low-right",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 4.029200795811885,
+          "press_ctrl_jerk_deg": 3.379387716600179,
+          "press_rarm_jerk_deg": 2.475805184662792,
+          "press_wp_p2p_deg": 22.792048622406945,
+          "press_wr_p2p_deg": 17.047475127725534,
+          "press_wp_vel_peak_dps": 77.03806006310674
+        },
+        {
+          "trial": "middle-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 65,
+          "first_error_m": 0.001358475986866803,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.8827712562951794,
+          "stop_s": 1.74,
+          "switch_s": 2.88,
+          "stop_xy": [
+            -0.16722874205216787,
+            -0.13727058363376057
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.16134178332057436,
+            -0.15857964414158102
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.85
+          ],
+          "peak_mm": 15.351548135888892,
+          "peak_hand_force_n": 5.349064465635623,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.665,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-left",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 5.75104985780179,
+          "press_ctrl_jerk_deg": 7.420690115743065,
+          "press_rarm_jerk_deg": 5.946704498575285,
+          "press_wp_p2p_deg": 5.708177492339672,
+          "press_wr_p2p_deg": 4.497029664441474,
+          "press_wp_vel_peak_dps": 26.713847970841673
+        },
+        {
+          "trial": "middle-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 66,
+          "first_error_m": 0.0027270943170930417,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.9217722710658913,
+          "stop_s": 1.96,
+          "switch_s": 2.98,
+          "stop_xy": [
+            -0.1282284870049834,
+            0.23540193435720713
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.11789565148977099,
+            0.20954675704801448
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.85
+          ],
+          "peak_mm": 20.984751438810182,
+          "peak_hand_force_n": 9.4023580797544,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.12,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-right",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 5.177632869137815,
+          "press_ctrl_jerk_deg": 6.180262796479694,
+          "press_rarm_jerk_deg": 4.685913026990027,
+          "press_wp_p2p_deg": 7.813614095397592,
+          "press_wr_p2p_deg": 4.485458233467713,
+          "press_wp_vel_peak_dps": 19.64071453629827
+        },
+        {
+          "trial": "high-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 95,
+          "first_error_m": 0.002184944250919171,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.9431036726791309,
+          "stop_s": 2.24,
+          "switch_s": 3.2,
+          "stop_xy": [
+            -0.10689795543144073,
+            -0.036327648135362656
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.09724661552120502,
+            -0.03134747681211925
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            1.3
+          ],
+          "peak_mm": 14.33514497629054,
+          "peak_hand_force_n": 7.822892122822681,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.07,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-left",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 3.196432110855867,
+          "press_ctrl_jerk_deg": 1.9527976526213584,
+          "press_rarm_jerk_deg": 1.3860029505825895,
+          "press_wp_p2p_deg": 17.92568195572039,
+          "press_wr_p2p_deg": 13.475644518856642,
+          "press_wp_vel_peak_dps": 25.477802403378032
+        },
+        {
+          "trial": "high-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 95,
+          "first_error_m": 0.0017135748856913408,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8735141853406097,
+          "stop_s": 2.38,
+          "switch_s": 3.22,
+          "stop_xy": [
+            -0.17647979220177856,
+            0.2293407804598371
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.1581109624600881,
+            0.23278652876822367
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            1.3
+          ],
+          "peak_mm": 21.148423517801945,
+          "peak_hand_force_n": 10.144511002793736,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.065,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-right",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 3.3331180852540356,
+          "press_ctrl_jerk_deg": 1.8651639485740372,
+          "press_rarm_jerk_deg": 1.3432744098439338,
+          "press_wp_p2p_deg": 16.01563748951025,
+          "press_wr_p2p_deg": 11.886933695074246,
+          "press_wp_vel_peak_dps": 27.438095589775887
+        }
+      ]
+    },
+    "step-012500": {
+      "success": 11,
+      "total": 11,
+      "front_success": 5,
+      "offset_success": 6,
+      "mean_trigger_s": 5.680454545454546,
+      "mean_peak_mm": 15.421143195441593,
+      "mean_peak_hand_force_n": 11.572182427225583,
+      "press_ctrl_rate_deg": 4.781775996652924,
+      "press_ctrl_jerk_deg": 4.786711866095913,
+      "press_rarm_jerk_deg": 3.734881575942156,
+      "press_wp_p2p_deg": 11.189155527311057,
+      "press_wr_p2p_deg": 9.612462768313605,
+      "press_wp_vel_peak_dps": 35.92904320158239,
+      "failed_cases": [],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 101,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8865113229467778,
+          "stop_s": 2.4,
+          "switch_s": 3.06,
+          "stop_xy": [
+            -0.16348616668533703,
+            0.04694152959920806
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.1609262426774165,
+            0.07045947034348764
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 11.863407345327872,
+          "peak_hand_force_n": 3.773420024581085,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.32,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 4.10674393213642,
+          "press_ctrl_jerk_deg": 3.362501680736356,
+          "press_rarm_jerk_deg": 2.339740821705412,
+          "press_wp_p2p_deg": 20.246710984482988,
+          "press_wr_p2p_deg": 14.527324022588841,
+          "press_wp_vel_peak_dps": 65.98011766197205
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 66,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8816608074673995,
+          "stop_s": 1.94,
+          "switch_s": 3.02,
+          "stop_xy": [
+            -0.1683382677815046,
+            0.09088156913541619
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.18176334426296892,
+            0.060199692348748224
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 11.26100129132198,
+          "peak_hand_force_n": 3.9409078252190586,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.33,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.560027158435041,
+          "press_ctrl_jerk_deg": 6.477836731740547,
+          "press_rarm_jerk_deg": 5.048779586897121,
+          "press_wp_p2p_deg": 5.281504018901606,
+          "press_wr_p2p_deg": 5.77162005011321,
+          "press_wp_vel_peak_dps": 32.83468673877627
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 95,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8893625836360602,
+          "stop_s": 2.36,
+          "switch_s": 3.3000000000000003,
+          "stop_xy": [
+            -0.16063681222658274,
+            0.07773907206374127
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.12868877673822698,
+            0.039939150949229126
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 26.483958013789692,
+          "peak_hand_force_n": 24.086838987523606,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.445,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.7119742932910564,
+          "press_ctrl_jerk_deg": 2.254078921074265,
+          "press_rarm_jerk_deg": 1.677398117742058,
+          "press_wp_p2p_deg": 11.350411543991207,
+          "press_wr_p2p_deg": 10.580229600697328,
+          "press_wp_vel_peak_dps": 20.691274775668344
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 55,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.2814129268888352,
+          "stop_s": 0.54,
+          "switch_s": 1.92,
+          "stop_xy": [
+            -0.17858600594785826,
+            0.022258395539268023
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.18723795743836374,
+            0.008205218011976708
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 8.122004084768344,
+          "peak_hand_force_n": 3.7907994077944953,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.315,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.562463082487936,
+          "press_ctrl_jerk_deg": 6.321187602103397,
+          "press_rarm_jerk_deg": 4.838883091781875,
+          "press_wp_p2p_deg": 6.8543833587929015,
+          "press_wr_p2p_deg": 5.530931909487147,
+          "press_wp_vel_peak_dps": 20.29398370239312
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 108,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.3955709468459006,
+          "stop_s": 6.62,
+          "switch_s": 7.7,
+          "stop_xy": [
+            -0.2644202659914097,
+            0.02252935516394513
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.2731641364347938,
+            0.018658018732893352
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 14.18702757280156,
+          "peak_hand_force_n": 5.184145456766357,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 10.185,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 7.375080813677618,
+          "press_ctrl_jerk_deg": 9.26943411320877,
+          "press_rarm_jerk_deg": 7.672413913884827,
+          "press_wp_p2p_deg": 5.434226561057021,
+          "press_wr_p2p_deg": 5.1268659865611514,
+          "press_wp_vel_peak_dps": 27.129016522769156
+        },
+        {
+          "trial": "low-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 75,
+          "first_error_m": 0.004547235036640841,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.9081806723561765,
+          "stop_s": 2.32,
+          "switch_s": 3.08,
+          "stop_xy": [
+            -0.1418194330874314,
+            -0.12550659407655143
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.13840921047994495,
+            -0.17816586897595857
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.43
+          ],
+          "peak_mm": 18.673178990272557,
+          "peak_hand_force_n": 20.751867563177097,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.37,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low-left",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 3.760971127146774,
+          "press_ctrl_jerk_deg": 3.0663750481925414,
+          "press_rarm_jerk_deg": 2.2359075438633202,
+          "press_wp_p2p_deg": 20.588462000151278,
+          "press_wr_p2p_deg": 15.553995503346007,
+          "press_wp_vel_peak_dps": 66.77140577682233
+        },
+        {
+          "trial": "low-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 70,
+          "first_error_m": 0.001531939454851378,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8930796730314464,
+          "stop_s": 2.2600000000000002,
+          "switch_s": 3.0,
+          "stop_xy": [
+            -0.15691052368031108,
+            0.14571607985616
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.13085969743215403,
+            0.10496342098706066
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.43
+          ],
+          "peak_mm": 11.423341984070323,
+          "peak_hand_force_n": 30.069801731956844,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.32,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low-right",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 3.6429180070125065,
+          "press_ctrl_jerk_deg": 3.090906672401278,
+          "press_rarm_jerk_deg": 2.2421340566180854,
+          "press_wp_p2p_deg": 21.242171315526335,
+          "press_wr_p2p_deg": 15.24351762108315,
+          "press_wp_vel_peak_dps": 63.317963442128644
+        },
+        {
+          "trial": "middle-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 64,
+          "first_error_m": 0.001358475986866803,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.8596915310324117,
+          "stop_s": 1.9000000000000001,
+          "switch_s": 2.84,
+          "stop_xy": [
+            -0.19030842985403176,
+            -0.07539645845577617
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.22042775836810066,
+            -0.0917302691628043
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.85
+          ],
+          "peak_mm": 17.277769463480443,
+          "peak_hand_force_n": 6.075519889860152,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.235,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-left",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 5.510916914223327,
+          "press_ctrl_jerk_deg": 6.065370959494588,
+          "press_rarm_jerk_deg": 4.92902796096613,
+          "press_wp_p2p_deg": 7.750754603192997,
+          "press_wr_p2p_deg": 6.013068813475566,
+          "press_wp_vel_peak_dps": 31.292842727039215
+        },
+        {
+          "trial": "middle-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 66,
+          "first_error_m": 0.0027270943170930417,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8058088138343328,
+          "stop_s": 2.1,
+          "switch_s": 3.0,
+          "stop_xy": [
+            -0.24419182826950933,
+            0.1779742839489122
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.20904128255596566,
+            0.14870531885252614
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.85
+          ],
+          "peak_mm": 8.684430231702802,
+          "peak_hand_force_n": 3.062828964498215,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.405,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle-right",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 6.804721573627783,
+          "press_ctrl_jerk_deg": 8.510916886322782,
+          "press_rarm_jerk_deg": 6.906429468578329,
+          "press_wp_p2p_deg": 7.931329726988129,
+          "press_wr_p2p_deg": 5.894136820876044,
+          "press_wp_vel_peak_dps": 30.48879653562167
+        },
+        {
+          "trial": "high-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 93,
+          "first_error_m": 0.002184944250919171,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.8918072112625848,
+          "stop_s": 2.24,
+          "switch_s": 2.98,
+          "stop_xy": [
+            -0.15819319474541735,
+            -0.11414168286518592
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.15494940373139454,
+            -0.12287067215430948
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            1.3
+          ],
+          "peak_mm": 25.1597019236697,
+          "peak_hand_force_n": 20.783824349162792,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.89,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-left",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 3.4150613388776976,
+          "press_ctrl_jerk_deg": 2.1613318142852496,
+          "press_rarm_jerk_deg": 1.6378708234058144,
+          "press_wp_p2p_deg": 9.332761867627168,
+          "press_wr_p2p_deg": 10.769018239115931,
+          "press_wp_vel_peak_dps": 19.666868491830137
+        },
+        {
+          "trial": "high-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 99,
+          "first_error_m": 0.0017135748856913408,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8547680032460359,
+          "stop_s": 2.36,
+          "switch_s": 3.66,
+          "stop_xy": [
+            -0.1952275559410441,
+            0.13234113912480014
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.16850761725972516,
+            0.13437221829218082
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            1.3
+          ],
+          "peak_mm": 16.496754248652252,
+          "peak_hand_force_n": 5.774052498941707,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.67,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-right",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 3.148657722266004,
+          "press_ctrl_jerk_deg": 2.073890097495263,
+          "press_rarm_jerk_deg": 1.5551119499207433,
+          "press_wp_p2p_deg": 7.067994819709994,
+          "press_wr_p2p_deg": 10.726381884105292,
+          "press_wp_vel_peak_dps": 16.752518842385367
+        }
+      ]
+    },
+    "step-015000": {
+      "success": 7,
+      "total": 11,
+      "front_success": 4,
+      "offset_success": 3,
+      "mean_trigger_s": 5.872857142857143,
+      "mean_peak_mm": 13.970167297846515,
+      "mean_peak_hand_force_n": 11.036496873627355,
+      "press_ctrl_rate_deg": 4.473412578540461,
+      "press_ctrl_jerk_deg": 4.24949408987739,
+      "press_rarm_jerk_deg": 3.206838805615143,
+      "press_wp_p2p_deg": 11.497174036283566,
+      "press_wr_p2p_deg": 9.979954917920697,
+      "press_wp_vel_peak_dps": 36.70266270197449,
+      "failed_cases": [
+        "middle(停步位置超出手臂操作范围)",
+        "low-right(行走超时)",
+        "middle-left(动作结束)",
+        "middle-right(动作结束)"
+      ],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 65,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8827206249347708,
+          "stop_s": 2.32,
+          "switch_s": 3.0,
+          "stop_xy": [
+            -0.16727762878889907,
+            -0.009960460334648407
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.12220409282687489,
+            0.030392839972960387
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 20.875020877266643,
+          "peak_hand_force_n": 21.214636515518947,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.005,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.9316911040003584,
+          "press_ctrl_jerk_deg": 3.3366089515228845,
+          "press_rarm_jerk_deg": 2.3493819533118785,
+          "press_wp_p2p_deg": 22.685504549598956,
+          "press_wr_p2p_deg": 15.61067909858902,
+          "press_wp_vel_peak_dps": 75.6863824296972
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "停步位置超出手臂操作范围",
+          "detections": 37,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9449271839263379,
+          "stop_s": 2.18,
+          "switch_s": null,
+          "stop_xy": null,
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.10507212376656128,
+            0.03284696700277364
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 0.0,
+          "peak_hand_force_n": 0.0,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": false,
+          "success": false,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": NaN,
+          "press_ctrl_jerk_deg": NaN,
+          "press_rarm_jerk_deg": NaN,
+          "press_wp_p2p_deg": NaN,
+          "press_wr_p2p_deg": NaN,
+          "press_wp_vel_peak_dps": NaN
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 100,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9169229907108453,
+          "stop_s": 2.42,
+          "switch_s": 3.7600000000000002,
+          "stop_xy": [
+            -0.13307663947735798,
+            -0.006715467443849737
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.09938997901499184,
+            0.010781493978150593
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 24.310679635416236,
+          "peak_hand_force_n": 21.548428727797816,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.55,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.5746695181954933,
+          "press_ctrl_jerk_deg": 2.14186027395286,
+          "press_rarm_jerk_deg": 1.488958517742094,
+          "press_wp_p2p_deg": 9.731017983652725,
+          "press_wr_p2p_deg": 10.789844107978588,
+          "press_wp_vel_peak_dps": 21.475096251907697
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 51,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.26221345418484265,
+          "stop_s": 0.54,
+          "switch_s": 1.56,
+          "stop_xy": [
+            -0.19778558260072202,
+            0.0064533113744563095
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.19880528134372438,
+            -0.006339574744968186
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 21.444047930531582,
+          "peak_hand_force_n": 11.22554709429386,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 3.54,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.677676685448146,
+          "press_ctrl_jerk_deg": 6.44756900501867,
+          "press_rarm_jerk_deg": 5.063830437916995,
+          "press_wp_p2p_deg": 7.120804061177498,
+          "press_wr_p2p_deg": 6.405048329226104,
+          "press_wp_vel_peak_dps": 26.4161864209815
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 119,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.4960209658985404,
+          "stop_s": 7.4,
+          "switch_s": 8.56,
+          "stop_xy": [
+            -0.16396841697808562,
+            0.0563931143995421
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.16552170082800224,
+            0.04251360995677138
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 14.68947161016404,
+          "peak_hand_force_n": 5.153996751901575,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 10.28,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.2841362192641785,
+          "press_ctrl_jerk_deg": 5.796861407230224,
+          "press_rarm_jerk_deg": 4.6236042224142375,
+          "press_wp_p2p_deg": 5.9095686262006595,
+          "press_wr_p2p_deg": 6.642457880761404,
+          "press_wp_vel_peak_dps": 26.82773662757406
+        },
+        {
+          "trial": "low-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 59,
+          "first_error_m": 0.004547235036640841,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.9364913474579999,
+          "stop_s": 2.24,
+          "switch_s": 3.12,
+          "stop_xy": [
+            -0.11350850933837962,
+            -0.15967568966488024
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.06790731849252812,
+            -0.19800394151033132
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.43
+          ],
+          "peak_mm": 24.22552126610434,
+          "peak_hand_force_n": 38.14820853467559,
+          "peak_wall_force_n": 28.41734898482104,
+          "wrong": false,
+          "trigger_s": 5.21,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low-left",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 3.885522089557049,
+          "press_ctrl_jerk_deg": 3.251334058178653,
+          "press_rarm_jerk_deg": 2.041528371756848,
+          "press_wp_p2p_deg": 23.379175422703756,
+          "press_wr_p2p_deg": 14.862306928445571,
+          "press_wp_vel_peak_dps": 66.48553256738403
+        },
+        {
+          "trial": "low-right-selected_button",
+          "target": "selected_button",
+          "reason": "行走超时",
+          "detections": 188,
+          "first_error_m": 0.001531939454851378,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8798746025812095,
+          "stop_s": null,
+          "switch_s": null,
+          "stop_xy": null,
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.17011709267616582,
+            0.10203896799249926
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.43
+          ],
+          "peak_mm": 0.0,
+          "peak_hand_force_n": 0.0,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "low-right",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": NaN,
+          "press_ctrl_jerk_deg": NaN,
+          "press_rarm_jerk_deg": NaN,
+          "press_wp_p2p_deg": NaN,
+          "press_wr_p2p_deg": NaN,
+          "press_wp_vel_peak_dps": NaN
+        },
+        {
+          "trial": "middle-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 64,
+          "first_error_m": 0.001358475986866803,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.8593275470464331,
+          "stop_s": 1.9000000000000001,
+          "switch_s": 2.84,
+          "stop_xy": [
+            -0.19067242735222573,
+            -0.09771456433540643
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.187137078238098,
+            -0.09821676645686736
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            0.85
+          ],
+          "peak_mm": 2.3719664079183773,
+          "peak_hand_force_n": 1.2411339091970048,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "middle-left",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 6.055799431210342,
+          "press_ctrl_jerk_deg": 7.235846923318403,
+          "press_rarm_jerk_deg": 5.639078591642779,
+          "press_wp_p2p_deg": 9.125056934833228,
+          "press_wr_p2p_deg": 5.453569672289352,
+          "press_wp_vel_peak_dps": 40.591193869181936
+        },
+        {
+          "trial": "middle-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 79,
+          "first_error_m": 0.0027270943170930417,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8834121166390334,
+          "stop_s": 2.1,
+          "switch_s": 4.3,
+          "stop_xy": [
+            -0.1665886595375745,
+            0.24436795754240861
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.16026209427288085,
+            0.24865012556489585
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            0.85
+          ],
+          "peak_mm": 5.169851999797035,
+          "peak_hand_force_n": 1.9525285944854471,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "middle-right",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 5.221459162735915,
+          "press_ctrl_jerk_deg": 6.090775520870251,
+          "press_rarm_jerk_deg": 4.760112551912837,
+          "press_wp_p2p_deg": 5.590840577813267,
+          "press_wr_p2p_deg": 7.107618331939869,
+          "press_wp_vel_peak_dps": 21.53082498680634
+        },
+        {
+          "trial": "high-left-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 92,
+          "first_error_m": 0.002184944250919171,
+          "initial_range_m": 1.3300375934536586,
+          "forward_m": 0.8690118668337319,
+          "stop_s": 2.3000000000000003,
+          "switch_s": 2.96,
+          "stop_xy": [
+            -0.18098813867806193,
+            -0.13964222928229877
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.18484039194350377,
+            -0.13752545966754856
+          ],
+          "target_xyz": [
+            0.28,
+            -0.15,
+            1.3
+          ],
+          "peak_mm": 17.718888865404015,
+          "peak_hand_force_n": 6.203918461036801,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.0200000000000005,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-left",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": -0.15,
+          "press_ctrl_rate_deg": 3.1980764648576656,
+          "press_ctrl_jerk_deg": 1.9227458555872354,
+          "press_rarm_jerk_deg": 1.4277780092004477,
+          "press_wp_p2p_deg": 9.396537766773083,
+          "press_wr_p2p_deg": 11.3480868072063,
+          "press_wp_vel_peak_dps": 23.206728195468532
+        },
+        {
+          "trial": "high-right-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 97,
+          "first_error_m": 0.0017135748856913408,
+          "initial_range_m": 1.3612494260788504,
+          "forward_m": 0.8914299566106,
+          "stop_s": 2.44,
+          "switch_s": 3.84,
+          "stop_xy": [
+            -0.15856644332531042,
+            0.08077902996644903
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.14314921562799982,
+            0.06881629796213495
+          ],
+          "target_xyz": [
+            0.28,
+            0.15,
+            1.3
+          ],
+          "peak_mm": 22.866391683709395,
+          "peak_hand_force_n": 14.713067020993861,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.505,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high-right",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.15,
+          "press_ctrl_rate_deg": 3.4316825315949973,
+          "press_ctrl_jerk_deg": 2.021844813217331,
+          "press_rarm_jerk_deg": 1.4672765946381676,
+          "press_wp_p2p_deg": 10.536060403798922,
+          "press_wr_p2p_deg": 11.599983104850056,
+          "press_wp_vel_peak_dps": 28.104282968769123
+        }
+      ]
+    }
+  },
+  "suite3b_hard_buttons_5": {
+    "old_084000_soft": {
+      "success": 5,
+      "total": 5,
+      "front_success": 5,
+      "offset_success": 0,
+      "mean_trigger_s": 6.356,
+      "mean_peak_mm": 13.895056189455017,
+      "mean_peak_hand_force_n": 7.397396348565269,
+      "press_ctrl_rate_deg": 5.737831602884448,
+      "press_ctrl_jerk_deg": 6.3666211182472,
+      "press_rarm_jerk_deg": 4.849668281797496,
+      "press_wp_p2p_deg": 10.777619373868687,
+      "press_wr_p2p_deg": 9.272614095657175,
+      "press_wp_vel_peak_dps": 44.910265005088434,
+      "failed_cases": [],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 54,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9646481386313914,
+          "stop_s": 2.02,
+          "switch_s": 3.4,
+          "stop_xy": [
+            -0.08534829470342487,
+            0.1256036269300144
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.061237067902724054,
+            0.06805032892163623
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 21.07563498998659,
+          "peak_hand_force_n": 12.854632918242718,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.54,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.795976422507521,
+          "press_ctrl_jerk_deg": 6.707803623837467,
+          "press_rarm_jerk_deg": 5.052164509107515,
+          "press_wp_p2p_deg": 19.63994325504325,
+          "press_wr_p2p_deg": 18.956861424948972,
+          "press_wp_vel_peak_dps": 95.19211378499001
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 66,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8434591340219025,
+          "stop_s": 1.84,
+          "switch_s": 3.0,
+          "stop_xy": [
+            -0.20653983668693857,
+            0.11698224554245856
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.18845906151739578,
+            0.08527299322242657
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 11.65781460764437,
+          "peak_hand_force_n": 5.823528446412526,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.105,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.278398545222058,
+          "press_ctrl_jerk_deg": 7.129781392488223,
+          "press_rarm_jerk_deg": 5.637702350258206,
+          "press_wp_p2p_deg": 6.385092464445279,
+          "press_wr_p2p_deg": 5.131336801960242,
+          "press_wp_vel_peak_dps": 36.52211043559188
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 95,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9161155862374215,
+          "stop_s": 1.98,
+          "switch_s": 3.38,
+          "stop_xy": [
+            -0.13388368495172664,
+            0.12267326156054165
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.13508398743845165,
+            0.1088548249580206
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 6.47924438491885,
+          "peak_hand_force_n": 3.231068387527675,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.25,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 4.06736870421677,
+          "press_ctrl_jerk_deg": 3.5242047276981388,
+          "press_rarm_jerk_deg": 2.4782345110183184,
+          "press_wp_p2p_deg": 10.771255158868927,
+          "press_wr_p2p_deg": 8.765416075364522,
+          "press_wp_vel_peak_dps": 31.65029366644583
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 56,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.3367773871802273,
+          "stop_s": 0.76,
+          "switch_s": 2.0,
+          "stop_xy": [
+            -0.12322167485756907,
+            0.002613532017721723
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.0945366465486685,
+            -0.018633875680872568
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 17.335244555385703,
+          "peak_hand_force_n": 8.641246459356761,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.08,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.09916986061957,
+          "press_ctrl_jerk_deg": 6.807866604913926,
+          "press_rarm_jerk_deg": 5.224832524715815,
+          "press_wp_p2p_deg": 9.950072088426515,
+          "press_wr_p2p_deg": 6.168075697315002,
+          "press_wp_vel_peak_dps": 28.80618942270768
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 113,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.527203859886049,
+          "stop_s": 7.24,
+          "switch_s": 8.6,
+          "stop_xy": [
+            -0.13278263718514638,
+            0.10979891222131612
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.11225607033652425,
+            0.10359928636901439
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 12.92734240933957,
+          "peak_hand_force_n": 6.436505531286665,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 10.805,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.448244481856321,
+          "press_ctrl_jerk_deg": 7.6634492422982445,
+          "press_rarm_jerk_deg": 5.855407513887624,
+          "press_wp_p2p_deg": 7.141733902559467,
+          "press_wr_p2p_deg": 7.341380478697137,
+          "press_wp_vel_peak_dps": 32.38061771570677
+        }
+      ]
+    },
+    "old_084000_stiff": {
+      "success": 5,
+      "total": 5,
+      "front_success": 5,
+      "offset_success": 0,
+      "mean_trigger_s": 6.042,
+      "mean_peak_mm": 20.593541356452782,
+      "mean_peak_hand_force_n": 14.411655680005378,
+      "press_ctrl_rate_deg": 6.533125885808517,
+      "press_ctrl_jerk_deg": 7.851025744867764,
+      "press_rarm_jerk_deg": 6.203895456277665,
+      "press_wp_p2p_deg": 10.256392819254676,
+      "press_wr_p2p_deg": 9.032758477514205,
+      "press_wp_vel_peak_dps": 35.92371523554962,
+      "failed_cases": [],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 65,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9192526291639433,
+          "stop_s": 2.0,
+          "switch_s": 3.42,
+          "stop_xy": [
+            -0.1307440289241018,
+            0.10886652427699432
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.11352204467052729,
+            0.0614983406116194
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 21.761811097303518,
+          "peak_hand_force_n": 15.382948365377185,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.545,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.92633498446247,
+          "press_ctrl_jerk_deg": 6.346922523635939,
+          "press_rarm_jerk_deg": 4.764497811593513,
+          "press_wp_p2p_deg": 19.963217076276617,
+          "press_wr_p2p_deg": 18.292338425227168,
+          "press_wp_vel_peak_dps": 66.36467023525522
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 69,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8416145296861678,
+          "stop_s": 1.8800000000000001,
+          "switch_s": 3.02,
+          "stop_xy": [
+            -0.20838431668195725,
+            0.14802649379220859
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.18845339100426628,
+            0.09863862081569585
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 21.53468522215857,
+          "peak_hand_force_n": 15.373870425944823,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.79,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 8.296779037866505,
+          "press_ctrl_jerk_deg": 10.83522683923709,
+          "press_rarm_jerk_deg": 8.709676312323289,
+          "press_wp_p2p_deg": 7.5241126956379,
+          "press_wr_p2p_deg": 5.717783949201957,
+          "press_wp_vel_peak_dps": 29.37159092159075
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 94,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8950827207390775,
+          "stop_s": 2.08,
+          "switch_s": 3.12,
+          "stop_xy": [
+            -0.1549164799985796,
+            0.14806508130936008
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.1346073731030045,
+            0.12232183293976451
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 17.078468572069188,
+          "peak_hand_force_n": 8.535430799578755,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.705,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 4.129720610343893,
+          "press_ctrl_jerk_deg": 3.6230232676727177,
+          "press_rarm_jerk_deg": 2.5517350097785982,
+          "press_wp_p2p_deg": 12.172544088121143,
+          "press_wr_p2p_deg": 8.589832312340535,
+          "press_wp_vel_peak_dps": 21.642346438837595
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 58,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.32898193496250844,
+          "stop_s": 0.7000000000000001,
+          "switch_s": 2.02,
+          "stop_xy": [
+            -0.13101716969399413,
+            -0.0038665024123622697
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.12061788796219268,
+            -0.027109795295126235
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 19.279218854346407,
+          "peak_hand_force_n": 9.614785670729528,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 3.785,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.242265065039978,
+          "press_ctrl_jerk_deg": 7.45078757212761,
+          "press_rarm_jerk_deg": 5.8915968738799664,
+          "press_wp_p2p_deg": 6.7172471533480556,
+          "press_wr_p2p_deg": 6.738986712775315,
+          "press_wp_vel_peak_dps": 35.16819846278911
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 117,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.469465618951833,
+          "stop_s": 7.26,
+          "switch_s": 8.56,
+          "stop_xy": [
+            -0.19051846936941513,
+            0.15437840546031137
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.20128741417151538,
+            0.1201335618498706
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 23.31352303638623,
+          "peak_hand_force_n": 23.151243138396598,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 10.385,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 8.07052973132974,
+          "press_ctrl_jerk_deg": 10.999168521665464,
+          "press_rarm_jerk_deg": 9.101971273812959,
+          "press_wp_p2p_deg": 4.904843082889666,
+          "press_wr_p2p_deg": 5.824850988026053,
+          "press_wp_vel_peak_dps": 27.07177011927542
+        }
+      ]
+    },
+    "step-005000": {
+      "success": 3,
+      "total": 5,
+      "front_success": 3,
+      "offset_success": 0,
+      "mean_trigger_s": 5.165,
+      "mean_peak_mm": 11.001533266465461,
+      "mean_peak_hand_force_n": 8.317985946818384,
+      "press_ctrl_rate_deg": 5.097258698083411,
+      "press_ctrl_jerk_deg": 5.142951870518706,
+      "press_rarm_jerk_deg": 3.974404754588107,
+      "press_wp_p2p_deg": 8.806999057231483,
+      "press_wr_p2p_deg": 7.222631336711835,
+      "press_wp_vel_peak_dps": 30.829722463628162,
+      "failed_cases": [
+        "low(动作结束)",
+        "far(动作结束)"
+      ],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 75,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8854803438179104,
+          "stop_s": 2.32,
+          "switch_s": 3.34,
+          "stop_xy": [
+            -0.16451741122030988,
+            0.02717670310421958
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.1471002632220326,
+            0.016865534290663606
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 7.718573173392795,
+          "peak_hand_force_n": 10.848799126568927,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.438172661039698,
+          "press_ctrl_jerk_deg": 2.677045144817639,
+          "press_rarm_jerk_deg": 1.928389088817628,
+          "press_wp_p2p_deg": 22.16242236194556,
+          "press_wr_p2p_deg": 14.388115405951128,
+          "press_wp_vel_peak_dps": 69.86601988470645
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 65,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8418944561420224,
+          "stop_s": 1.84,
+          "switch_s": 2.9,
+          "stop_xy": [
+            -0.20810460580492354,
+            0.0942027591423711
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.22335674487722304,
+            0.06566710898816885
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 10.083038394597738,
+          "peak_hand_force_n": 5.797152902037685,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.21,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.2569415728125914,
+          "press_ctrl_jerk_deg": 5.827289233213208,
+          "press_rarm_jerk_deg": 4.5094308327607004,
+          "press_wp_p2p_deg": 5.470675590768247,
+          "press_wr_p2p_deg": 4.5988024431655115,
+          "press_wp_vel_peak_dps": 27.44705097209278
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 102,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8456507627666904,
+          "stop_s": 2.32,
+          "switch_s": 3.88,
+          "stop_xy": [
+            -0.20434868389112332,
+            0.059431779462436
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.21467153288987273,
+            0.09029077745140665
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 22.391060501561398,
+          "peak_hand_force_n": 16.83135708932538,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.32,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.639826543585607,
+          "press_ctrl_jerk_deg": 2.5021036119935847,
+          "press_rarm_jerk_deg": 1.9262990170047092,
+          "press_wp_p2p_deg": 6.299094116056759,
+          "press_wr_p2p_deg": 8.402534391208096,
+          "press_wp_vel_peak_dps": 16.911008412002573
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 52,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.3185208463585714,
+          "stop_s": 0.56,
+          "switch_s": 1.58,
+          "stop_xy": [
+            -0.14147801641846577,
+            0.032910656510320775
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.18275127725414056,
+            0.027539845484828
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 14.290889567704706,
+          "peak_hand_force_n": 7.135123057435088,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 3.9650000000000003,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.767641660714774,
+          "press_ctrl_jerk_deg": 5.6993004205419195,
+          "press_rarm_jerk_deg": 4.243686136673066,
+          "press_wp_p2p_deg": 3.3595694450493263,
+          "press_wr_p2p_deg": 3.919169188021131,
+          "press_wp_vel_peak_dps": 17.56721424475177
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 115,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.399849381244475,
+          "stop_s": 7.36,
+          "switch_s": 8.3,
+          "stop_xy": [
+            -0.26013818450764026,
+            0.09002463101924202
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.27439376502942897,
+            0.07868212079525755
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 0.5241046950706691,
+          "peak_hand_force_n": 0.9774975587248368,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 7.383711052264384,
+          "press_ctrl_jerk_deg": 9.009020942027181,
+          "press_rarm_jerk_deg": 7.264218697684431,
+          "press_wp_p2p_deg": 6.74323377233752,
+          "press_wr_p2p_deg": 4.804535255213307,
+          "press_wp_vel_peak_dps": 22.357318804587234
+        }
+      ]
+    },
+    "step-010000": {
+      "success": 4,
+      "total": 5,
+      "front_success": 4,
+      "offset_success": 0,
+      "mean_trigger_s": 6.5287500000000005,
+      "mean_peak_mm": 12.178894281794246,
+      "mean_peak_hand_force_n": 9.153985827962044,
+      "press_ctrl_rate_deg": 4.712596152820282,
+      "press_ctrl_jerk_deg": 4.804564345963501,
+      "press_rarm_jerk_deg": 3.678416616902639,
+      "press_wp_p2p_deg": 12.98113728541214,
+      "press_wr_p2p_deg": 8.682477823350823,
+      "press_wp_vel_peak_dps": 37.69696336194754,
+      "failed_cases": [
+        "middle(停步位置超出手臂操作范围)"
+      ],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 61,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.920613546032938,
+          "stop_s": 2.24,
+          "switch_s": 3.0,
+          "stop_xy": [
+            -0.12938428803755,
+            0.021290922120132238
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.11300092565232203,
+            0.032072114328411526
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 13.733230308828533,
+          "peak_hand_force_n": 22.164558843364606,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.16,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.7646695472699467,
+          "press_ctrl_jerk_deg": 2.929728151309879,
+          "press_rarm_jerk_deg": 1.9537168210945466,
+          "press_wp_p2p_deg": 22.61420851597278,
+          "press_wr_p2p_deg": 13.520028738377976,
+          "press_wp_vel_peak_dps": 72.8816601402306
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "停步位置超出手臂操作范围",
+          "detections": 30,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9661636997608557,
+          "stop_s": 1.86,
+          "switch_s": null,
+          "stop_xy": null,
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.08383538278878472,
+            0.08905861930793514
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 0.0,
+          "peak_hand_force_n": 0.0,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": false,
+          "success": false,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": NaN,
+          "press_ctrl_jerk_deg": NaN,
+          "press_rarm_jerk_deg": NaN,
+          "press_wp_p2p_deg": NaN,
+          "press_wr_p2p_deg": NaN,
+          "press_wp_vel_peak_dps": NaN
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 94,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8904550830778313,
+          "stop_s": 2.38,
+          "switch_s": 3.1,
+          "stop_xy": [
+            -0.1595442529311683,
+            0.09931123531576377
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.139811795814769,
+            0.10476840703798768
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 17.442487742043784,
+          "peak_hand_force_n": 8.692105375952442,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 6.065,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.1488484414489557,
+          "press_ctrl_jerk_deg": 1.820724202588162,
+          "press_rarm_jerk_deg": 1.2401505795178664,
+          "press_wp_p2p_deg": 16.051920609950145,
+          "press_wr_p2p_deg": 12.305612638363838,
+          "press_wp_vel_peak_dps": 25.84736532805439
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 55,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.26111274749699664,
+          "stop_s": 0.52,
+          "switch_s": 1.9000000000000001,
+          "stop_xy": [
+            -0.19888619778636812,
+            0.02036597927657774
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.19882428437976607,
+            0.015096263895108299
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 13.193777955807926,
+          "peak_hand_force_n": 6.612207429111182,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.255,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.460267482683674,
+          "press_ctrl_jerk_deg": 6.162618794424852,
+          "press_rarm_jerk_deg": 4.751669471148706,
+          "press_wp_p2p_deg": 6.703389298966583,
+          "press_wr_p2p_deg": 4.206785031582647,
+          "press_wp_vel_peak_dps": 27.68222492680388
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 115,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.409823532566671,
+          "stop_s": 7.46,
+          "switch_s": 8.32,
+          "stop_xy": [
+            -0.25016372436028544,
+            0.09573968593819508
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.2521527867996198,
+            0.06958472217518084
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 16.524975402290984,
+          "peak_hand_force_n": 8.301057491381995,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 10.635,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.476599139878551,
+          "press_ctrl_jerk_deg": 8.305186235531108,
+          "press_rarm_jerk_deg": 6.768129595849437,
+          "press_wp_p2p_deg": 6.555030716759052,
+          "press_wr_p2p_deg": 4.69748488507883,
+          "press_wp_vel_peak_dps": 24.376603052701302
+        }
+      ]
+    },
+    "step-012500": {
+      "success": 4,
+      "total": 5,
+      "front_success": 4,
+      "offset_success": 0,
+      "mean_trigger_s": 6.2825,
+      "mean_peak_mm": 12.983432166101592,
+      "mean_peak_hand_force_n": 10.30734771551553,
+      "press_ctrl_rate_deg": 5.029923202107458,
+      "press_ctrl_jerk_deg": 5.380261500555409,
+      "press_rarm_jerk_deg": 4.206241999248123,
+      "press_wp_p2p_deg": 9.610226221442598,
+      "press_wr_p2p_deg": 8.032776281207305,
+      "press_wp_vel_peak_dps": 32.6482143648997,
+      "failed_cases": [
+        "low(动作结束)"
+      ],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 68,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8996098307529526,
+          "stop_s": 2.06,
+          "switch_s": 2.98,
+          "stop_xy": [
+            -0.15038805379350764,
+            0.017532109726526395
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.13806309839510164,
+            -0.004577471375199777
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 2.6639866928869727,
+          "peak_hand_force_n": 18.334060179204474,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.563026031545633,
+          "press_ctrl_jerk_deg": 2.963482135445765,
+          "press_rarm_jerk_deg": 2.1071237902191378,
+          "press_wp_p2p_deg": 21.233220746393506,
+          "press_wr_p2p_deg": 13.977088898126285,
+          "press_wp_vel_peak_dps": 68.44673411725951
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 66,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8642227426283422,
+          "stop_s": 1.94,
+          "switch_s": 3.02,
+          "stop_xy": [
+            -0.185776320413669,
+            0.09392930863949037
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.19592026282100833,
+            0.06469125856241484
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 16.75496289366802,
+          "peak_hand_force_n": 8.377137055327491,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.345,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.910483757218593,
+          "press_ctrl_jerk_deg": 6.96260332763649,
+          "press_rarm_jerk_deg": 5.53498438504476,
+          "press_wp_p2p_deg": 6.480557036587566,
+          "press_wr_p2p_deg": 4.899637157898623,
+          "press_wp_vel_peak_dps": 33.27661137871804
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 94,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8629994222976475,
+          "stop_s": 2.32,
+          "switch_s": 3.34,
+          "stop_xy": [
+            -0.18700009764562042,
+            0.033018561366627314
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.17143850216559384,
+            0.024716608728389405
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 20.9075706314659,
+          "peak_hand_force_n": 12.477113630162522,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.34,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.1489902434720305,
+          "press_ctrl_jerk_deg": 2.0892717495456163,
+          "press_rarm_jerk_deg": 1.5831958800801522,
+          "press_wp_p2p_deg": 7.018254772933455,
+          "press_wr_p2p_deg": 10.362168457294732,
+          "press_wp_vel_peak_dps": 15.237588133081253
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 55,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.2759372749814049,
+          "stop_s": 0.54,
+          "switch_s": 1.9000000000000001,
+          "stop_xy": [
+            -0.18406169265755626,
+            0.016966822003230565
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.18888618988737269,
+            0.0020211153895531367
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 8.277820215297178,
+          "peak_hand_force_n": 4.158031827301062,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 4.25,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.528691932986278,
+          "press_ctrl_jerk_deg": 6.252400265654732,
+          "press_rarm_jerk_deg": 4.730974607389922,
+          "press_wp_p2p_deg": 6.750459340156013,
+          "press_wr_p2p_deg": 5.4261903699992935,
+          "press_wp_vel_peak_dps": 19.481504165944468
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 110,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.4089763903571124,
+          "stop_s": 6.66,
+          "switch_s": 7.82,
+          "stop_xy": [
+            -0.2510124302783672,
+            0.06680067580482128
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.2526694763044496,
+            0.055116628739745405
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 16.312820397189885,
+          "peak_hand_force_n": 8.190395885582095,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 10.195,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 6.998424045314756,
+          "press_ctrl_jerk_deg": 8.633550024494442,
+          "press_rarm_jerk_deg": 7.074931333506644,
+          "press_wp_p2p_deg": 6.568639211142456,
+          "press_wr_p2p_deg": 5.498796522717589,
+          "press_wp_vel_peak_dps": 26.798634029495254
+        }
+      ]
+    },
+    "step-015000": {
+      "success": 4,
+      "total": 5,
+      "front_success": 4,
+      "offset_success": 0,
+      "mean_trigger_s": 5.16625,
+      "mean_peak_mm": 11.197254801214,
+      "mean_peak_hand_force_n": 8.32261692110948,
+      "press_ctrl_rate_deg": 4.489849803990573,
+      "press_ctrl_jerk_deg": 4.319827024988655,
+      "press_rarm_jerk_deg": 3.208941287283495,
+      "press_wp_p2p_deg": 11.125167491359965,
+      "press_wr_p2p_deg": 9.596263276375037,
+      "press_wp_vel_peak_dps": 34.464838599734136,
+      "failed_cases": [
+        "far(行走超时)"
+      ],
+      "cases": [
+        {
+          "trial": "low-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 70,
+          "first_error_m": 0.002621400410282607,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8685144489003143,
+          "stop_s": 2.4,
+          "switch_s": 3.02,
+          "stop_xy": [
+            -0.1814837747477708,
+            -0.0077206315397635155
+          ],
+          "reference_stand_off_m": 0.39054747048673466,
+          "end_xy": [
+            -0.140530092561867,
+            0.02665974769279598
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.43
+          ],
+          "peak_mm": 8.704698937103112,
+          "peak_hand_force_n": 17.917449869526884,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.5,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "low",
+          "height_m": 0.43,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.832441179153597,
+          "press_ctrl_jerk_deg": 3.1479575856031694,
+          "press_rarm_jerk_deg": 2.193935362664654,
+          "press_wp_p2p_deg": 22.682609943707593,
+          "press_wr_p2p_deg": 15.311432221061937,
+          "press_wp_vel_peak_dps": 71.5803131499527
+        },
+        {
+          "trial": "middle-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 71,
+          "first_error_m": 0.0017611026586552437,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.9366716951130137,
+          "stop_s": 2.16,
+          "switch_s": 3.54,
+          "stop_xy": [
+            -0.11332751222749367,
+            0.05790204424359146
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.09987856401686764,
+            0.05204842372976349
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 19.3850472408197,
+          "peak_hand_force_n": 9.73084440588598,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.8100000000000005,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "middle",
+          "height_m": 0.85,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.437960918973101,
+          "press_ctrl_jerk_deg": 6.047712875871628,
+          "press_rarm_jerk_deg": 4.430833421317985,
+          "press_wp_p2p_deg": 5.436185692098454,
+          "press_wr_p2p_deg": 6.085569147257625,
+          "press_wp_vel_peak_dps": 16.80415741802272
+        },
+        {
+          "trial": "high-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 101,
+          "first_error_m": 0.002724171202396107,
+          "initial_range_m": 1.337348122217996,
+          "forward_m": 0.8733914130958296,
+          "stop_s": 2.48,
+          "switch_s": 3.7800000000000002,
+          "stop_xy": [
+            -0.1766082607236376,
+            -0.022440779175155186
+          ],
+          "reference_stand_off_m": 0.4119829116638276,
+          "end_xy": [
+            -0.15317866512287875,
+            -0.017372701255120197
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            1.3
+          ],
+          "peak_mm": 14.001429588504749,
+          "peak_hand_force_n": 6.999233246251135,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 5.7250000000000005,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "high",
+          "height_m": 1.3,
+          "start_distance_m": 1.39,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 3.0748263647530987,
+          "press_ctrl_jerk_deg": 1.9394760729176284,
+          "press_rarm_jerk_deg": 1.4411867405622163,
+          "press_wp_p2p_deg": 9.447713002037023,
+          "press_wr_p2p_deg": 10.467740123912963,
+          "press_wp_vel_peak_dps": 22.763875880590447
+        },
+        {
+          "trial": "near-selected_button",
+          "target": "selected_button",
+          "reason": "动作结束",
+          "detections": 51,
+          "first_error_m": 0.001680197150382327,
+          "initial_range_m": 0.7531268153505092,
+          "forward_m": 0.25658822728894926,
+          "stop_s": 0.54,
+          "switch_s": 1.54,
+          "stop_xy": [
+            -0.20341084332323459,
+            0.0013100830733966372
+          ],
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.20279726624052138,
+            -0.014804090898373602
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 13.895098239642437,
+          "peak_hand_force_n": 6.9655570838833984,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": 3.63,
+          "released": true,
+          "standing": true,
+          "success": true,
+          "case": "near",
+          "height_m": 0.85,
+          "start_distance_m": 0.8,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": 5.6141707530824965,
+          "press_ctrl_jerk_deg": 6.144161565562192,
+          "press_rarm_jerk_deg": 4.769809624589126,
+          "press_wp_p2p_deg": 6.934161327596793,
+          "press_wr_p2p_deg": 6.520311613267623,
+          "press_wp_vel_peak_dps": 26.711007950370693
+        },
+        {
+          "trial": "far-selected_button",
+          "target": "selected_button",
+          "reason": "行走超时",
+          "detections": 397,
+          "first_error_m": 0.011273832328181427,
+          "initial_range_m": 3.942486525024531,
+          "forward_m": 3.3182849250492237,
+          "stop_s": null,
+          "switch_s": null,
+          "stop_xy": null,
+          "reference_stand_off_m": 0.5122816657538948,
+          "end_xy": [
+            -0.3417036521350381,
+            0.07130859667397098
+          ],
+          "target_xyz": [
+            0.28,
+            0.0,
+            0.85
+          ],
+          "peak_mm": 0.0,
+          "peak_hand_force_n": 0.0,
+          "peak_wall_force_n": 0.0,
+          "wrong": false,
+          "trigger_s": null,
+          "released": false,
+          "standing": true,
+          "success": false,
+          "case": "far",
+          "height_m": 0.85,
+          "start_distance_m": 4.0,
+          "lateral_m": 0.0,
+          "press_ctrl_rate_deg": NaN,
+          "press_ctrl_jerk_deg": NaN,
+          "press_rarm_jerk_deg": NaN,
+          "press_wp_p2p_deg": NaN,
+          "press_wr_p2p_deg": NaN,
+          "press_wp_vel_peak_dps": NaN
+        }
+      ]
+    }
+  }
+}

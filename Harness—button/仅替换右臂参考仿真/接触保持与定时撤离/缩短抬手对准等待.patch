@@ -1,0 +1,22 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -18,7 +18,7 @@
+ ALIGN_TIMEOUT = 8.
+ LIFT_ALIGN_S = 1.05
+ LIFT_ALIGN_RAMP_S = .28
+-RAMP_TIME = .9
++RAMP_TIME = .72
+ APPROACH_REFERENCE_S = .90
+ SLOW_DISTANCE_M = .140
+ FINE_DISTANCE_M = .045
+@@ -313,7 +313,9 @@
+         self.standoff_shift = max(-.035, self.standoff_shift - retreat * self.dt)
+ 
+     def correct_bias(self):
+-        increment = np.clip(-.9 * self.filtered, -.045, .045) * self.dt
++        # 加快前推前的补偿，前推后沿用原来的增益与速度。
++        gain, speed = (.9, .045) if self.open else (1.6, .070)
++        increment = np.clip(-gain * self.filtered, -speed, speed) * self.dt
+         self.bias = np.clip(self.bias + increment, -.075, .075)
+ 
+     def fit_alignment(self):

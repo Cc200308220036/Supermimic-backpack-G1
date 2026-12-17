@@ -78,7 +78,9 @@ def preview(label, output, tracks=RUN / "evaluation", before=None, labels=None):
                         low = float(goal[phase == "低速保持"][0])
                         v = [
                             uniform_filter1d(
-                                trace["velocity"][:, 0], FPS // 2, mode="nearest"
+                                trace.get("along_line_speed", trace["velocity"][:, 0]),
+                                FPS // 2,
+                                mode="nearest",
                             )
                             for trace in (old, new)
                         ]

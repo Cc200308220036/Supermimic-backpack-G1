@@ -1,0 +1,272 @@
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -18,7 +18,7 @@
+ from .geometry import rotation
+ from .observe_robot import HERE, NAMES, ModeQuery, Observer, run_folder
+ from .process_observer import FEEDBACK_PRIORITY, ProcessObserver
+-from .press_profile import PressGeometry, PressProfile
++from .press_profile import ALIGNMENT_TIMEOUT, PressGeometry, PressProfile
+ from .remote_control import BUTTON_NAMES, MODEL_BUTTONS, RemoteStart, RemoteStopped
+ from .robot_standing import DEFAULT_MODEL, StandingPackage, StandingRangeError
+ from .standing_sequence import FIXED_STAND_VERIFIED, StandingSequence
+@@ -294,6 +294,7 @@
+         self.armed_aim = None
+         self._play_gravity_torque_nm = None
+         self._play_press = None
++        self.press_return_reason = None
+         self.active_aim = None
+         self.last_aim = None
+         self._live_snapshot_key = None
+@@ -466,6 +467,8 @@
+             return "R1 + Y 已确认。" + OPERATOR_PROMPTS[STAND]
+         if phase == FIXED_STAND_VERIFIED and self.align_only:
+             return "R1 + A 已确认。首帧落地对齐通过，保持吊架承托，短按 B 停发。"
++        if phase == END_HOLD and self.press_return_reason == ALIGNMENT_TIMEOUT:
++            return "本次对准超时，已撤臂。等待重新站稳。"
+         if self.live_target:
+             if phase == READY:
+                 return ("首帧已连续站稳 3 秒，已按当前站姿与朝向锁定统一锚定基准。"
+@@ -522,6 +525,7 @@
+         self.armed_aim = None
+         self._play_gravity_torque_nm = None
+         self._play_press = None
++        self.press_return_reason = None
+         self.active_aim = None
+         self.last_aim = None
+         self._live_snapshot_key = None
+@@ -592,7 +596,7 @@
+             press.previous_velocity = None
+         was_returning = press.released
+         press.take_sample(self.step, force, reading.received_ns, hand_gap_m=record["hand_gap_m"],
+-                          fingertip_gap_m=record["fingertip_gap_m"])
++                          fingertip_gap_m=record["fingertip_gap_m"], q=state[:, 0], base=base)
+         record.update(push_reaction_n=force, return_trigger=press.released and not was_returning,
+                       force_confirmation_pending=bool(press.force_confirmation_pending),
+                       target_force_active=bool(press.target_force_active),
+@@ -616,6 +620,7 @@
+                 self.phase = END_HOLD
+                 self._play_gravity_torque_nm = None
+                 self._arm_handoff = getattr(self._play_press, "shape_right_arm", None)
++                self.press_return_reason = getattr(self._play_press, "trigger_reason", None)
+                 self._play_press = None
+                 self.end_hold_ns = now_ns
+                 self.stable_since = self.stable_peaks = None
+@@ -687,6 +692,8 @@
+                                    "action_period_ms_min_max": [float(periods.min()), float(periods.max())],
+                                    "landing_pose": self.landing_result, "independent_standing": self.independent_result,
+                                    **self.stable_peaks}
++                    if self.press_return_reason is not None:
++                        self.result["press_return_reason"] = self.press_return_reason
+                     if self.repeat:
+                         self.result["action_number"] = self.action_number
+                         # 续测以已站稳的脚位为起点，排除收手初期的落脚调整。
+@@ -716,6 +723,7 @@
+                         self.armed_aim = None
+                     self.sent_times.clear()
+                     self.press_wait_ticks = 0
++                    self.press_return_reason = None
+                     self._arm_handoff = None
+                     self.end_hold_ns = self.result = None
+                     self.plan.reference = self.clip
+--- a/motion/G1_work/standing_handover_fixed/press_force.py
++++ b/motion/G1_work/standing_handover_fixed/press_force.py
+@@ -1,4 +1,4 @@
+-from .press_profile import PressProfile
++from .press_profile import ALIGNMENT_TIMEOUT, ALIGNMENT_WAIT, PressProfile
+ import numpy as np
+ import mujoco
+ from .a483_reach import (
+@@ -14,6 +14,7 @@
+ # 滤波和限速作用于键面内的反馈修正，保持对稳定误差的修正量。
+ PUSH_CORRECTION_TIME_S = np.array([0.03, 0.025])
+ PUSH_CORRECTION_SPEED_M_S = np.array([.080, 0.095])
++ALIGNMENT_TIMEOUT_NS = 1_500_000_000
+ 
+ 
+ class PushReaction:
+@@ -82,8 +83,10 @@
+         self.threshold = threshold
+         self.target_force_active = False
+         self.force_confirmation_pending = False
++        self.alignment_wait_since = None
++        self.alignment_check = None
+         self.confirmation_x = None
+-        self.confirmation_pose = None
++        self.forward_limit_pose = None
+         self.sample_ns = None
+         self.filtered_yz = None
+         self.yz_sample_ns = None
+@@ -121,8 +124,9 @@
+         self.yz_sample_ns = self.sample_ns
+         return self.filtered_yz
+ 
+-    def take_sample(self, step, force, tick, *, hand_gap_m, fingertip_gap_m=None):
++    def take_sample(self, step, force, tick, *, hand_gap_m, fingertip_gap_m=None, q=None, base=None):
+         self.sample_ns = tick
++        self.alignment_check = None
+         _, align, press, withdraw, _ = self.course
+         hold_end = withdraw - (press - align)
+         self.target_force_active = (
+@@ -146,12 +150,30 @@
+         confirmed = reached and self.force_confirmation_pending
+         self.force_confirmation_pending = reached and not (immediate or confirmed)
+         if self.approach_sample_seen and (lost_feedback or immediate or confirmed):
+-            self.trigger_reason = "力矩反馈不足" if lost_feedback else "达到反力设定值"
+-            self.released = True
+-            self.cancel_forward_velocity = True
+-            self.arm_step_limit = self.original_limit
+-            self.trigger = (tick, step + 1, force)
++            reason = "力矩反馈不足" if lost_feedback else "达到反力设定值"
++            self._start_return(step, tick, force, reason)
+         self.approach_sample_seen = True
++        if not self.released and align <= step < press and q is not None and base is not None:
++            wait = super().waiting_for(step, q, base)
++            self.alignment_check = step, wait
++            if wait == ALIGNMENT_WAIT:
++                if self.alignment_wait_since is None:
++                    self.alignment_wait_since = tick
++                if not self.force_confirmation_pending and tick - self.alignment_wait_since >= ALIGNMENT_TIMEOUT_NS:
++                    self._start_return(step, tick, force, ALIGNMENT_TIMEOUT)
++            else:
++                self.alignment_wait_since = None
++        else:
++            self.alignment_wait_since = None
++
++    def _start_return(self, step, tick, force, reason):
++        self.trigger_reason = reason
++        self.released = True
++        self.force_confirmation_pending = False
++        self.alignment_wait_since = None
++        self.cancel_forward_velocity = True
++        self.arm_step_limit = self.original_limit
++        self.trigger = (tick, step + 1, force)
+ 
+     def arm_gains(self, step, standing_gains, press_gains):
+         withdrawn, lowering = self.course[3:]
+@@ -174,16 +196,17 @@
+         arm = RIGHT_ARM_JOINTS
+         if not self.released:
+             filter_yz = self._smooth_push_correction if self.sample_ns is not None else None
+-            target = super().arm_target(step, raw, q, base, previous, filter_yz=filter_yz)
++            recover_y = self.alignment_wait_since is not None
++            target = super().arm_target(step, raw, q, base, previous, filter_yz=filter_yz, recover_y=recover_y)
+             if self.force_confirmation_pending:
+                 anchored_base = self.from_world @ base
+-                self.confirmation_pose = q, anchored_base
++                self.forward_limit_pose = q, anchored_base
+                 if self.confirmation_x is None:
+                     self.confirmation_x = self.geometry.measure(q, anchored_base)[0][0]
+                 target = self.geometry.limit_forward(q, anchored_base, target, self.confirmation_x)
+             else:
+                 self.confirmation_x = None
+-                self.confirmation_pose = None
++                self.forward_limit_pose = None
+         elif step > withdraw:
+             if self.lowering_start is None:
+                 self.lowering_start = previous.copy()
+@@ -204,10 +227,17 @@
+         anchored_base = self.from_world @ base
+         tip, front = geometry.measure(q, anchored_base)
+         clearance = self.target[0] - front
++        if self.trigger_reason == ALIGNMENT_TIMEOUT:
++            self.forward_limit_pose = q, anchored_base
+         if self.release_position is None:
+             self.release_position = tip
+             self.release_attitude = geometry.wrist_attitude()
+-            self.retreat_distance = max(0., APPROACH_CLEARANCE_M + MAX_ERROR_M - clearance)
++            desired_clearance = APPROACH_CLEARANCE_M + MAX_ERROR_M
++            minimum_retreat = 0.
++            if self.trigger_reason == ALIGNMENT_TIMEOUT:
++                desired_clearance = 2.0 * APPROACH_CLEARANCE_M
++                minimum_retreat = .020
++            self.retreat_distance = max(minimum_retreat, desired_clearance - clearance)
+         release_step = self.trigger[1] - 1
+         # 在撤离检查帧之前完成目标移动，给实测右臂留出跟随时间。
+         time_fraction = np.clip((step + 1 - release_step) / max(1., .8 * (withdraw - release_step)), 0., 1.)
+@@ -269,8 +299,9 @@
+             raw[arm[0]] = previous[arm[0]] + travel[0]
+             self.command_gravity = gravity.copy()
+             return np.broadcast_to(support, raw.shape).copy(), float(self.command_velocity[0])
+-        if self.force_confirmation_pending and self.confirmation_pose is not None:
+-            q, base = self.confirmation_pose
++        limit_x = self.force_confirmation_pending or (self.trigger_reason == ALIGNMENT_TIMEOUT and step <= withdrawn)
++        if limit_x and self.forward_limit_pose is not None:
++            q, base = self.forward_limit_pose
+             travel = self.geometry.without_forward_step(q, base, previous[arm], travel)
+         self.command_velocity = travel / interval
+         raw[arm] = previous[arm] + travel
+@@ -288,7 +319,10 @@
+             return "暂停前推，复核反力"
+         aligned, pressed, withdrawn, lowering = self.course[1:]
+         if not (self.released and aligned <= step < withdrawn):
+-            wait = super().waiting_for(step, q, base)
++            if self.alignment_check is not None and self.alignment_check[0] == step:
++                wait = self.alignment_check[1]
++            else:
++                wait = super().waiting_for(step, q, base)
+             if wait is not None:
+                 return wait
+         hold_end = withdrawn - (pressed - aligned)
+--- a/motion/G1_work/standing_handover_fixed/press_profile.py
++++ b/motion/G1_work/standing_handover_fixed/press_profile.py
+@@ -19,6 +19,9 @@
+     [173.17, 39.57, 6.68],
+ ])
+ 
++ALIGNMENT_WAIT = "等待手端对准键帽中心"
++ALIGNMENT_TIMEOUT = "对准超时"
++
+ ROLL_SLOT = int(np.flatnonzero(RIGHT_ARM_JOINTS == NAMES.index("right_wrist_roll_joint"))[0])
+ 
+ BODY_JOINTS = np.array([i for i, name in enumerate(NAMES)
+@@ -83,7 +86,8 @@
+         offset = np.dot(weights, points[:, 1]) / weights.sum()
+         return smoothstep(press_fraction) * offset
+ 
+-    def contact_correction(self, q, base, height, press_fraction, *, lateral_target=None, filter_yz=None):
++    def contact_correction(self, q, base, height, press_fraction, *, lateral_target=None,
++                           filter_yz=None, recover_y=False):
+         import mujoco
+ 
+         tip, _ = self.measure(q, base)
+@@ -98,7 +102,12 @@
+         lateral_error = 0.0
+         if lateral_target is not None:
+             lateral_offset = self.contact_lateral_offset(press_fraction)
+-            lateral_error = np.clip(lateral_target - tip[1] - lateral_offset, -MAX_ERROR_M, MAX_ERROR_M)
++            lateral_limit = 2.5 * MAX_ERROR_M if recover_y else MAX_ERROR_M
++            lateral_error = np.clip(lateral_target - tip[1] - lateral_offset, -lateral_limit, lateral_limit)
++            if recover_y:
++                # 横向误差缩小后，逐步恢复高度修正。
++                lateral_priority = smoothstep((abs(lateral_error) - MAX_ERROR_M) / MAX_ERROR_M)
++                error *= 1.0 - .65 * lateral_priority
+             # 直接抬手动作在接触时沿法向留半个位置容差，吸收手端的动态压入量。
+             contact_offset += .5 * MAX_ERROR_M
+         forward = -press_fraction * contact_offset
+@@ -240,7 +249,7 @@
+             if self.lift_height is not None:
+                 face_error[0] += self.geometry.contact_lateral_offset((step - aligned) / (pressed - aligned))
+             if np.linalg.norm(face_error) > MAX_ERROR_M:
+-                return "等待手端对准键帽中心"
++                return ALIGNMENT_WAIT
+         return None
+ 
+     @staticmethod
+@@ -254,7 +263,7 @@
+     def arm_gains(self, step, standing_gains, press_gains):
+         return standing_gains + self.blend[step] * (press_gains - standing_gains)
+ 
+-    def arm_target(self, step, raw, q, base, previous, *, filter_yz=None):
++    def arm_target(self, step, raw, q, base, previous, *, filter_yz=None, recover_y=False):
+         weight = self.blend[step]
+         error_rotation = self.base[step].T @ base
+         deviation = np.empty(len(BODY_JOINTS) + 3)
+@@ -283,7 +292,7 @@
+                 offset = self.geometry.contact_correction(
+                     q, self.from_world @ base, self.target[2], fraction,
+                     lateral_target=self.lateral_position[step] if self.lift_height is not None else None,
+-                    filter_yz=filter_yz,
++                    filter_yz=filter_yz, recover_y=recover_y,
+                 )
+                 target += fade * offset
+         return target

@@ -1,0 +1,50 @@
+{
+  "run_id": "middle-palm-7e8gnobp",
+  "waypoint_6_gate": {
+    "time_ns": 5119844338093,
+    "event": "press_alignment",
+    "action_number": 1,
+    "outcome": "到位",
+    "wait_s": 0.92,
+    "forward_error_mm": -1.010635003967253,
+    "lateral_error_mm": 8.73581917243922,
+    "compensation_nm": [
+      -1.2,
+      0.004370930844871614,
+      -0.7167019477541056,
+      -0.3477119263745234
+    ]
+  },
+  "button_center_m": [
+    0.5260540715261941,
+    -0.16791055982396405,
+    0.8511122303145461
+  ],
+  "ready_frames": 383,
+  "extra_wait_frames": 46,
+  "press_median_tip_error_to_key_mm": [
+    -29.158526906911455,
+    -4.6975212374551765,
+    -34.393444638427304
+  ],
+  "press_median_command_error_to_plan_mm": 0.6895882972079813,
+  "press_median_actual_error_to_plan_mm": 49.2476808529776,
+  "press_nearest_tip_to_key_mm": 41.257695849139616,
+  "nearest_forward_gap_mm": 25.855046345044652,
+  "pressure_valid_frames": 0,
+  "estimated_peak_force_n": 23.75996317635772,
+  "estimated_peak_force_gap_mm": 28.75558740320794,
+  "force_return_triggered": false,
+  "wrist": {
+    "command_before_hold_rad": -0.41161238498099406,
+    "command_first_hold_rad": -0.28161238498099406,
+    "first_hold_feedforward_nm": 5.0,
+    "velocity_first_hold_rad_s": 0.20248547196388245,
+    "velocity_at_stop_rad_s": 5.7800397872924805,
+    "stop_after_first_hold_ms": 17.254191,
+    "estimated_torque_first_hold_nm": 7.146433570954736,
+    "offline_limited_command_rad": -0.37561238498099403,
+    "offline_limited_estimated_torque_nm": 0.5039027828234887
+  },
+  "minimum_shoulder_backpack_distance_mm": 8.191473286571792
+}

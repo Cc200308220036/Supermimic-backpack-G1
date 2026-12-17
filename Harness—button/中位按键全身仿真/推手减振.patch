@@ -1,0 +1,169 @@
+--- a/motion/G1_work/standing_handover_fixed/press_force.py
++++ b/motion/G1_work/standing_handover_fixed/press_force.py
+@@ -11,6 +11,11 @@
+ from .observe_robot import NAMES
+ 
+ 
++# 滤波和限速作用于键面内的反馈修正，保持对稳定误差的修正量。
++PUSH_CORRECTION_TIME_S = np.array([0.03, 0.025])
++PUSH_CORRECTION_SPEED_M_S = np.array([.080, 0.095])
++
++
+ class PushReaction:
+     """利用关节反馈和固定双脚近似，重建手端在按键坐标系中的外力。"""
+ 
+@@ -77,6 +82,11 @@
+         self.threshold = threshold
+         self.target_force_active = False
+         self.force_confirmation_pending = False
++        self.confirmation_x = None
++        self.confirmation_pose = None
++        self.sample_ns = None
++        self.filtered_yz = None
++        self.yz_sample_ns = None
+         self.estimator = estimator if estimator is not None else PushReaction(self.geometry.model)
+         self.previous_velocity = None
+         self.trigger_reason = None
+@@ -100,7 +110,19 @@
+         self.command_gravity = None
+         self.cancel_forward_velocity = False
+ 
++    def _smooth_push_correction(self, yz):
++        if self.filtered_yz is None:
++            self.filtered_yz = yz
++        else:
++            interval = min(self.period, max(0., (self.sample_ns - self.yz_sample_ns) / 1e9))
++            delta = -np.expm1(-interval / PUSH_CORRECTION_TIME_S) * (yz - self.filtered_yz)
++            limit = PUSH_CORRECTION_SPEED_M_S * interval
++            self.filtered_yz += np.clip(delta, -limit, limit)
++        self.yz_sample_ns = self.sample_ns
++        return self.filtered_yz
++
+     def take_sample(self, step, force, tick, *, hand_gap_m, fingertip_gap_m=None):
++        self.sample_ns = tick
+         _, align, press, withdraw, _ = self.course
+         hold_end = withdraw - (press - align)
+         self.target_force_active = (
+@@ -150,10 +172,18 @@
+     def arm_target(self, step, raw, q, base, previous):
+         withdraw = self.course[3]
+         arm = RIGHT_ARM_JOINTS
+-        if self.force_confirmation_pending:
+-            return q[arm].copy()
+         if not self.released:
+-            target = super().arm_target(step, raw, q, base, previous)
++            filter_yz = self._smooth_push_correction if self.sample_ns is not None else None
++            target = super().arm_target(step, raw, q, base, previous, filter_yz=filter_yz)
++            if self.force_confirmation_pending:
++                anchored_base = self.from_world @ base
++                self.confirmation_pose = q, anchored_base
++                if self.confirmation_x is None:
++                    self.confirmation_x = self.geometry.measure(q, anchored_base)[0][0]
++                target = self.geometry.limit_forward(q, anchored_base, target, self.confirmation_x)
++            else:
++                self.confirmation_x = None
++                self.confirmation_pose = None
+         elif step > withdraw:
+             if self.lowering_start is None:
+                 self.lowering_start = previous.copy()
+@@ -239,6 +269,9 @@
+             raw[arm[0]] = previous[arm[0]] + travel[0]
+             self.command_gravity = gravity.copy()
+             return np.broadcast_to(support, raw.shape).copy(), float(self.command_velocity[0])
++        if self.force_confirmation_pending and self.confirmation_pose is not None:
++            q, base = self.confirmation_pose
++            travel = self.geometry.without_forward_step(q, base, previous[arm], travel)
+         self.command_velocity = travel / interval
+         raw[arm] = previous[arm] + travel
+ 
+--- a/motion/G1_work/standing_handover_fixed/press_profile.py
++++ b/motion/G1_work/standing_handover_fixed/press_profile.py
+@@ -83,7 +83,7 @@
+         offset = np.dot(weights, points[:, 1]) / weights.sum()
+         return smoothstep(press_fraction) * offset
+ 
+-    def contact_correction(self, q, base, height, press_fraction, *, lateral_target=None):
++    def contact_correction(self, q, base, height, press_fraction, *, lateral_target=None, filter_yz=None):
+         import mujoco
+ 
+         tip, _ = self.measure(q, base)
+@@ -106,10 +106,60 @@
+         lateral_feedforward = lateral_offset * smoothstep(
+             -np.sign(lateral_offset) * lateral_error / (.5 * MAX_ERROR_M),
+         )
++        yz = np.array([2.0 * lateral_error - lateral_feedforward, 2.0 * error])
++        if filter_yz is not None:
++            yz = filter_yz(yz)
+         normal = arm_jacobian @ arm_jacobian.T + .0004 * np.eye(3)
+-        task_error = [forward, 2.0 * lateral_error - lateral_feedforward, 2.0 * error]
+-        return arm_jacobian.T @ np.linalg.solve(normal, task_error)
++        return arm_jacobian.T @ np.linalg.solve(normal, [forward, *yz])
+ 
++    def limit_forward(self, q, base, arm_target, limit_x):
++        """压住前推方向，尽量保留键面内的目标。"""
++        import mujoco
++
++        commanded = q.copy()
++        commanded[RIGHT_ARM_JOINTS] = arm_target
++        tip, _ = self.measure(commanded, base)
++        excess = tip[0] - limit_x
++        if excess <= 0.:
++            return arm_target
++        mujoco.mj_comPos(self.model, self.data)
++        mujoco.mj_jacSite(self.model, self.data, self.jacobian, None, self.tcp)
++        jac = self.jacobian[:, self.arm_dofs]
++        jac[:, ROLL_SLOT] = 0.
++        forward, yz = jac[0], jac[1:]
++        direction = forward - yz.T @ np.linalg.solve(yz @ yz.T + .0004 * np.eye(2), yz @ forward)
++        return arm_target - (excess / max(forward @ direction, 1e-6)) * direction
++
++    def without_forward_step(self, q, base, previous, travel):
++        """按实测身体姿态核对限速后的指尖步进。"""
++        import mujoco
++
++        pose = q.copy()
++
++        def forward(delta):
++            pose[RIGHT_ARM_JOINTS] = previous + delta
++            return self.measure(pose, base)[0][0]
++
++        old_x = forward(0.)
++        if forward(travel) <= old_x:
++            return travel
++        forward(0.)
++        mujoco.mj_comPos(self.model, self.data)
++        mujoco.mj_jacSite(self.model, self.data, self.jacobian, None, self.tcp)
++        advancing = self.jacobian[0, self.arm_dofs] * travel > 0.
++        retained = np.where(advancing, 0., travel)
++        if forward(retained) > old_x:
++            return np.zeros_like(travel)
++        # 只缩小推动指尖向前的关节增量，继续执行其余关节的侧向调整。
++        advance = travel - retained
++        low, high = 0., 1.
++        for _ in range(6):
++            blend = (low + high) / 2
++            if forward(retained + blend * advance) <= old_x:
++                low = blend
++            else:
++                high = blend
++        return retained + low * advance
+ 
+     def wrist_attitude(self):
+         return self.data.site_xmat[self.tcp].reshape(3, 3).copy()
+@@ -204,7 +254,7 @@
+     def arm_gains(self, step, standing_gains, press_gains):
+         return standing_gains + self.blend[step] * (press_gains - standing_gains)
+ 
+-    def arm_target(self, step, raw, q, base, previous):
++    def arm_target(self, step, raw, q, base, previous, *, filter_yz=None):
+         weight = self.blend[step]
+         error_rotation = self.base[step].T @ base
+         deviation = np.empty(len(BODY_JOINTS) + 3)
+@@ -233,6 +283,7 @@
+                 offset = self.geometry.contact_correction(
+                     q, self.from_world @ base, self.target[2], fraction,
+                     lateral_target=self.lateral_position[step] if self.lift_height is not None else None,
++                    filter_yz=filter_yz,
+                 )
+                 target += fade * offset
+         return target

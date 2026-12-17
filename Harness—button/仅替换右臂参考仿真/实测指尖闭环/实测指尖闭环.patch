@@ -1,0 +1,191 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -17,6 +17,13 @@
+ ALIGN_TICKS = 5
+ ALIGN_TIMEOUT = 8.
+ RAMP_TIME = .9
++SLOW_DISTANCE_M = .140
++FINE_DISTANCE_M = .045
++REALIGN_DISTANCE_M = .085
++REALIGN_ERROR_M = .015
++PRESS_HOLD_S = 1.10
++FINE_RATE = .26
++PUSH_TIMEOUT_S = 6.
+ N = len(NAMES)
+ DQ_ARM = N + ARM
+ WRIST_ROLL_SPEED_RAD_S = 2.2
+@@ -40,7 +47,7 @@
+     if max(face_error.max(), press_error.max()) > ALIGN_TOLERANCE:
+         raise ValueError("SuperMimic 右臂参考的指尖规划误差超过 10 毫米")
+ 
+-    matrices = np.zeros((len(original), len(ARM), 2))
++    matrices = np.zeros((len(original), len(ARM), 3))
+     for frame in range(align, withdraw):
+         kin.data.qpos[:] = kin.poses[frame]
+         point = kin.hand_at(angles[frame])
+@@ -49,24 +56,17 @@
+         jacobian = kin.jacobian[:, kin.dofs]
+         fade = 1. - smoothstep((frame - last) / (withdraw - last))
+         matrices[frame] = fade * jacobian.T @ np.linalg.solve(
+-            jacobian @ jacobian.T + .015**2 * np.eye(3), np.eye(3)[:, 1:],
++            jacobian @ jacobian.T + .015**2 * np.eye(3), np.eye(3),
+         )
+     joints = original.copy()
+     joints[:, ARM] = angles
+     joints[:, DQ_ARM] = np.gradient(angles, package.dt, axis=0)
+     joints[np.ix_([0, len(joints) - 1], DQ_ARM)] = 0.
+     press["reference_push"] = {"alignment_goal": goals[align], "maps": matrices, "last_press": last,
+-                               "alignment_pose": kin.poses[align]}
++                               "alignment_pose": kin.poses[align], "press_x": float(tip[first, 0])}
+     return joints
+ 
+ 
+-def release_progress(elapsed):
+-    if elapsed >= RAMP_TIME:
+-        return 1., elapsed - .5 * RAMP_TIME
+-    unit = elapsed / RAMP_TIME
+-    return float(smoothstep(unit)), RAMP_TIME * unit**4 * (2.5 - 3. * unit + unit**2)
+-
+-
+ class ReferencePush(ContactReturn):
+     """在抬手与前推阶段修正指尖，达到反力后同步撤离全身参考。"""
+ 
+@@ -78,7 +78,8 @@
+         if not self.first <= self.last < self.withdraw or threshold is None:
+             raise ValueError("渐进前推需要有效的按压帧和反力设定")
+         self.joints = self._array(joints, (frames, 2 * N))
+-        self.maps = self._array(data["maps"], (frames, len(ARM), 2))
++        self.maps = self._array(data["maps"], (frames, len(ARM), 3))
++        self.press_x = float(data["press_x"])
+         self.alignment_goal = self._array(data["alignment_goal"], (3,))
+         self.alignment_pose = self._array(data["alignment_pose"], (self.geometry.model.nq,))
+         self.limits = package.soft_limits[ARM]
+@@ -103,6 +104,12 @@
+         self.release_offset = np.zeros(len(ARM))
+         self.error = None
+         self.clearance = None
++        self.body_offset_at_release = None
++        self.body_correction = np.zeros(2)
++        self.realigning = False
++        self.realign_ticks = 0
++        self.pause_ticks = self.press_hold_ticks = 0
++        self.press_bias = 0.
+ 
+     def abort(self, step, reason):
+         self.trigger_reason = reason
+@@ -127,9 +134,11 @@
+         if not np.isfinite(error).all() or not np.isfinite(clearance):
+             self.abort(step, "指尖位置反馈异常")
+             return None
+-        if step >= self.last:
+-            self.abort(step, "按压段结束未达到目标反力")
+-            return None
++        if step == self.last:
++            self.press_hold_ticks += 1
++            if self.press_hold_ticks > round(PRESS_HOLD_S / self.dt):
++                self.abort(step, "按压段结束未达到目标反力")
++                return None
+         lateral = error[1:]
+         if self.previous_error is not None:
+             self.error_velocity = .72 * self.error_velocity + .28 * ((lateral - self.previous_error) / self.dt)
+@@ -141,8 +150,9 @@
+             self.steady = self.steady + 1 if aligned else 0
+             if self.steady >= ALIGN_TICKS:
+                 self.open = True
+-                corrected = self.joints[self.align, ARM] + self.maps[self.align] @ self.bias
++                corrected = self.joints[self.align, ARM] + self.maps[self.align, :, 1:] @ self.bias
+                 self.release_offset = self.arm_goal - corrected
++                self.body_offset_at_release = self.body_offset(q, base, float(self.align))
+                 return "渐进放开前推参考"
+             if self.align_ticks >= round(ALIGN_TIMEOUT / self.dt):
+                 self.abort(step, "指尖对准超时")
+@@ -157,10 +167,53 @@
+             return "指尖对准"
+         if not within:
+             self.correct_bias()
++        offset = self.body_offset(q, base, self.cursor)
++        bias = np.clip(self.body_offset_at_release - offset, -.055, .055)
++        self.body_correction += np.clip(.22 * (bias - self.body_correction), -.003, .003)
+         self.push_ticks += 1
+-        self.rate, advance = release_progress(self.push_ticks * self.dt)
+-        self.cursor = min(self.align + advance / self.dt, self.last)
+-        return None if self.cursor + 1e-9 >= step + 1 else "渐进放开前推参考"
++        if self.push_ticks > round(PUSH_TIMEOUT_S / self.dt):
++            self.abort(step, "前推对准或到力超时")
++            return None
++
++        if clearance <= REALIGN_DISTANCE_M and np.linalg.norm(lateral) > REALIGN_ERROR_M:
++            self.realigning = True
++            self.realign_ticks = 0
++        if self.realigning:
++            self.realign_ticks = self.realign_ticks + 1 if within else 0
++            if self.realign_ticks < ALIGN_TICKS:
++                self.rate = 0.
++                self.pause_ticks += 1
++                return "前推暂停，重新对准指尖"
++            self.realigning = False
++
++        if self.cursor >= self.first:
++            deficit = self.press_x - tip[0]
++            increment = np.clip(1.4 * deficit, -.022, .022) * self.dt
++            self.press_bias = float(np.clip(self.press_bias + increment, 0., .035))
++        if step == self.last:
++            self.rate = 0.
++            return "保持低速按压，等待反力"
++        ramp = smoothstep(self.push_ticks * self.dt / RAMP_TIME)
++        clearance_scale = (clearance - FINE_DISTANCE_M) / (SLOW_DISTANCE_M - FINE_DISTANCE_M)
++        nearby_rate = FINE_RATE + (1. - FINE_RATE) * smoothstep(clearance_scale)
++        self.rate = min(float(ramp), float(nearby_rate), self.rate + self.dt / .32)
++        self.cursor = min(self.cursor + self.rate, self.last)
++        return None if self.cursor + 1e-9 >= step + 1 else "按指尖状态调整前推速度"
++
++    def body_offset(self, q, base, cursor):
++        """固定同一组右臂角，测量躯干与双足偏离参考引起的指尖横向及高度变化。"""
++        frame = int(cursor)
++        frac = cursor - frame
++        reference = (1. - frac) * self.joints[frame, :N] + frac * self.joints[frame + 1, :N]
++        if self.slerp is None:
++            rotation = self.clip.aligned[frame]
++        else:
++            rotation = self.slerp(cursor).as_matrix()
++        nominal_tip, _ = self.geometry.measure(reference, self.from_world @ rotation)
++        measured = q.copy()
++        measured[ARM] = reference[ARM]
++        measured_tip, _ = self.geometry.measure(measured, self.from_world @ base)
++        return measured_tip[1:] - nominal_tip[1:]
+ 
+     def correct_bias(self):
+         increment = np.clip(-.9 * self.filtered, -.045, .045) * self.dt
+@@ -200,6 +253,9 @@
+             "reference_push_return_reason": self.trigger_reason,
+             "reference_push_frame": float(self.cursor + 1),
+             "reference_push_rate": self.rate,
++            "reference_push_pause_ticks": self.pause_ticks,
++            "body_correction_yz_mm": (1000. * self.body_correction).tolist(),
++            "press_tracking_bias_mm": 1000. * self.press_bias,
+             "fingertip_xyz_error_mm": None if self.error is None else (1000 * self.error).tolist(),
+             "arm_clearance_mm": None if self.clearance is None else 1000 * self.clearance,
+         }
+@@ -218,7 +274,7 @@
+ 
+     def adjusted_arm(self, frames):
+         fade = 1. - smoothstep((frames - self.align) / (self.first - self.align))
+-        arm = self.joints[frames][:, ARM] + self.maps[frames] @ self.bias
++        arm = self.joints[frames][:, ARM] + self.maps[frames] @ np.r_[self.press_bias, self.bias + self.body_correction]
+         return np.clip(arm + fade[:, None] * self.release_offset, *self.limits.T)
+ 
+     def smooth_wrist(self, raw):
+@@ -239,6 +295,13 @@
+                       else .22 * smoothstep(self.align_ticks * self.dt / .25))
+         force = engagement * np.clip(-125. * self.error[1:] - 5. * self.error_velocity, -6., 6.)
+         effort = geo.jacobian[1:, geo.arm_dofs].T @ force
++        if (self.open and not self.realigning and self.cursor >= self.first
++                and self.clearance <= .018 and np.linalg.norm(self.error[1:]) <= ALIGN_TOLERANCE):
++            # 接近阶段结束后，补偿原定按压深度内的前向跟踪欠量。
++            contact_progress = smoothstep((self.cursor - self.first) / 8.)
++            deficit = self.press_x - (self.target[0] + self.error[0])
++            axial = contact_progress * np.clip(420. * deficit, 0., 6.)
++            effort += geo.jacobian[0, geo.arm_dofs] * axial
+         support[ARM] = np.clip(effort, -2.0, 2.0)
+         return support
+ 

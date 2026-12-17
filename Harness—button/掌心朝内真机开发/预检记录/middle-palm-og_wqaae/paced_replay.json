@@ -1,0 +1,13 @@
+{
+  "frames": 383,
+  "motion_commands": 433,
+  "hold_commands": 1,
+  "period_ms": 20.0,
+  "completion_ms_p99_max": [
+    6.689549899836039,
+    7.198159999916243
+  ],
+  "beyond_cycle": [],
+  "first_hold_arm_target_speed_rad_s": 1.8000000000000016,
+  "peak_y_correction_mm": 17.99997246693255
+}

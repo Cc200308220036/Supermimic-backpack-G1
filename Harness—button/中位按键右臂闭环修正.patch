@@ -1,0 +1,65 @@
+--- a/motion/G1_work/standing_handover_fixed/press_profile.py
++++ b/motion/G1_work/standing_handover_fixed/press_profile.py
+@@ -25,6 +25,8 @@
+         self.arm = [model.geom(f"right_{name}_collision").id
+                     for name in ("shoulder_yaw", "elbow_yaw", "wrist", "hand")]
+         self.hand = self.arm[-1]
++        self.arm_dofs = [model.joint(NAMES[j]).dofadr.item() for j in RIGHT_ARM_JOINTS]
++        self.jacobian = np.empty((3, model.nv))
+         self.data.qpos[:3] = 0
+ 
+     def measure(self, q, base):
+@@ -43,6 +45,21 @@
+         front = (data.geom_xpos[arm, 0] + model.geom_size[arm, 0]
+                  + np.abs(data.geom_xmat[arm, 2]) * model.geom_size[arm, 1]).max()
+         return tip, float(front - center[0])
++
++    def contact_correction(self, q, base, height, press_fraction):
++        import mujoco
++
++        tip, _ = self.measure(q, base)
++        point = right_hand_endpoint(self.model, self.data, self.hand)
++        mujoco.mj_comPos(self.model, self.data)
++        mujoco.mj_jac(self.model, self.data, self.jacobian, None, point, self.model.geom_bodyid[self.hand])
++        arm_jacobian = self.jacobian[:, self.arm_dofs]
++        # 键帽下方有杆，接触时在键面内的高度容差中向上预留一半。
++        error = np.clip(height + .5 * MAX_ERROR_M * press_fraction - tip[2], -MAX_ERROR_M, MAX_ERROR_M)
++        # 规划记录的是手部胶囊轴端。接近键帽时，逐渐换算到轴端前方的实际接触表面。
++        forward = -press_fraction * self.model.geom_size[self.hand, 0]
++        normal = arm_jacobian @ arm_jacobian.T + .0004 * np.eye(3)
++        return arm_jacobian.T @ np.linalg.solve(normal, [forward, 0., 2.0 * error])
+ 
+ 
+ class PressProfile:
+@@ -72,6 +89,8 @@
+                     or not np.all(self.blend[steps[0]:steps[3] + 1] == 1)):
+                 raise ValueError("中位按键各阶段的帧序或接管权重异常")
+             self.course = tuple(steps)
++            control_period = motor.step_limit / motor.target_speed
++            self.arm_step_limit = control_period * min(motor.target_speed, .4 * motor.measured_speed_limit)
+             self.target = self._array(course["target"], (3,))
+             self.anchor_yaw = float(course["anchor_yaw"])
+             if not np.isfinite(self.anchor_yaw):
+@@ -119,10 +138,21 @@
+             error_rotation[1, 0] - error_rotation[0, 1],
+         )
+         deviation[-3:] *= .5
+-        # 修正是相对规划姿态的角度偏移。相邻周期的速度由原电机控制器限制。
++        # 先根据躯干姿态修正右臂参考角。
+         correction = self.feedback[step] @ deviation
+         arm = RIGHT_ARM_JOINTS
+         target = raw[arm] + weight * (self.position[step] + correction - raw[arm])
++        if self.course is not None:
++            lifted, aligned, pressed, withdrawn, back = self.course
++            if lifted <= step <= back:
++                fade = min(1., (step - lifted) / (aligned - lifted), (back - step) / (back - withdrawn))
++                ramp = pressed - aligned
++                fraction = np.clip(min((step - aligned) / ramp, (withdrawn - step) / ramp), 0., 1.)
++                offset = self.geometry.contact_correction(q, self.from_world @ base, self.target[2], fraction)
++                target += fade * offset
++            # 同时约束位置环和前馈计算收到的请求，给实测速率留出跟随余量。
++            previous = motor.previous[arm]
++            target = np.clip(target, previous - self.arm_step_limit, previous + self.arm_step_limit)
+         kp, kd = gains[arm].T
+         ff_limit = motor.torque_limit[arm]
+         est_limit = getattr(motor, "estimated_torque_limit", ff_limit)[arm]

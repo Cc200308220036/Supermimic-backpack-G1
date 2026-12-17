@@ -1,0 +1,40 @@
+--- a/README.md
++++ b/README.md
+@@ -235,7 +235,7 @@
+ 在 `R1 + X` 确认进入 `PLAY` 后，[`A483Trial.update`](motion/G1_work/standing_handover_fixed/a483.py) 与 `A483Trial.command` 在每个 20 ms 周期依次执行：
+ 
+ 1. **阶段几何门控（`PressProfile.waiting_for`）**：递增 `self.step` 前实时以 MuJoCo 正运动学核对当前实测手端位置与右臂外轮廓——若在对齐前/撤回后净距 `< 85 mm`，或对准前手端偏离目标 Y-Z 中心 `> 10 mm`，则**暂停推进参考帧**（累加 `press_wait_ticks`），等待真实手臂追上后再进入前推。
+-2. **右臂按压增益**。中位遥控入口 `middle-live` 在站立时使右臂增益与左臂逐轴对齐。右臂重算轨迹接管后，右肩俯仰和右肘随轨迹权重平滑升到 70 牛米/弧度、5 牛米·秒/弧度，并在动作结束前恢复站立值。肩侧摆、肩偏航和腕滚转约为 14.251 牛米/弧度、0.907 牛米·秒/弧度。腕俯仰和偏航约为 16.778 牛米/弧度、1.068 牛米·秒/弧度。悬吊对齐时双臂各关节均为 40 和 2。
++2. **右臂按压增益**。中位遥控入口 `middle-live` 在站立时使右臂增益与左臂逐轴对齐。右臂重算轨迹接管后，右肩俯仰、右肩侧摆和右肘随轨迹权重平滑升到 70 牛米/弧度、5 牛米·秒/弧度，并在动作结束前恢复站立值。肩偏航和腕滚转约为 14.251 牛米/弧度、0.907 牛米·秒/弧度。腕俯仰和偏航约为 16.778 牛米/弧度、1.068 牛米·秒/弧度。悬吊对齐时双臂各关节均为 40 和 2。
+ 3. **右臂位置闭环覆写（`PressProfile.apply`）**：在 RL 输出的 29 轴 `raw` 基础上，覆写右臂 7 轴目标：
+    - **重算目标 + 躯干偏差前馈**：`position[step] + K_body[step] @ body_deviation`。
+    - **实时末端接触修正（`PressGeometry.contact_correction`）**：用实测 `q, base` 计算末端雅可比，对 Z 高度误差（抬手与平推段，接触时额外上移 `+5 mm` 避开下方键杆）和 Y 横向误差（平推/撤回段）施加 `2×` 比例修正（单轴截断在 `±10 mm`）；同时随按压进度 `press_fraction ∈ [0, 1]` 将中指指尖沿 -X 渐进回退最多 5 毫米，预留动态压入余量。
+@@ -257,7 +257,7 @@
+    - 进入前推后，若处于反力检测窗口、手部前缘距键面 10 毫米以内、轴向估算反力达到 `stop_force_n`，当拍撤销前推。前缘取指尖与手部碰撞胶囊最靠前的位置。前推或保持阶段力矩反馈缺失仍走原有保护回撤。无反力触发时完成原规划路径。
+ 4. **分两段收手（`arm_target()`、`shape_right_arm()`）**
+    - 先沿键面法向后撤，柔性保持触发时的指尖侧向位置、高度与手腕朝向。右臂外轮廓通过 85 毫米净距检查后，再平滑接回 A484 落臂。原速度、加速度及力矩约束继续生效。
+-   - 启用重力前馈时，反力触发后以同拍实测关节和骨盆姿态计算撤离前馈，落臂中逐步淡出。落臂末段，右肩俯仰和右肘的增益随重算轨迹权重恢复到站立值。
++   - 启用重力前馈时，反力触发后以同拍实测关节和骨盆姿态计算撤离前馈，落臂中逐步淡出。落臂末段，右肩俯仰、右肩侧摆和右肘的增益随重算轨迹权重恢复到站立值。
+ 
+ #### 阶段 7：命令行参数与运行落盘产物
+ 
+--- a/motion/G1_work/standing_handover_fixed/a483.py
++++ b/motion/G1_work/standing_handover_fixed/a483.py
+@@ -225,7 +225,7 @@
+                 gain[PRESS_ARM_JOINTS] = gain[LEFT_ARM_JOINTS]
+             self.press_arm_gains = np.column_stack((self.motor.kp[PRESS_ARM_JOINTS],
+                                                     self.motor.kd[PRESS_ARM_JOINTS]))
+-            for joint in (RIGHT_SHOULDER_PITCH, RIGHT_ELBOW):
++            for joint in (*PRESS_SHOULDER_JOINTS, RIGHT_ELBOW):
+                 self.press_arm_gains[PRESS_ARM_JOINTS.index(joint)] = (70.0, 5.0)
+         self.max_tilt_deg = np.rad2deg(self.motor.max_tilt)
+         self.torque_limits = np.column_stack((-self.motor.estimated_torque_limit, self.motor.estimated_torque_limit))
+@@ -795,7 +795,7 @@
+                     standing = gains[PRESS_ARM_JOINTS]
+                     pressing = self.package.press_arm_gains
+                     if self.package.match_right_arm_gains:
+-                        # 按轨迹权重平滑调整肩俯仰和肘，其余关节沿用站立增益。
++                        # 按轨迹权重在站立和按压增益之间平滑切换。
+                         gains[PRESS_ARM_JOINTS] = PressProfile.arm_gains(
+                             self._play_press, self.step, standing, pressing,
+                         )

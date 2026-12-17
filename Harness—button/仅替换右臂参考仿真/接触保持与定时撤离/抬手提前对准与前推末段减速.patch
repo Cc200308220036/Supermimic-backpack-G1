@@ -1,0 +1,141 @@
+--- a/motion/G1_work/button_deployment/reference_push.py
++++ b/motion/G1_work/button_deployment/reference_push.py
+@@ -14,19 +14,22 @@
+ from standing_handover_fixed.press_profile import PressGeometry
+ 
+ ALIGN_TOLERANCE = .010
++START_ALIGN_TOLERANCE = .016
++LIFT_TRACK_TOLERANCE = .006
+ ALIGN_TICKS = 5
+ ALIGN_TIMEOUT = 8.
+-LIFT_ALIGN_S = 1.05
+-LIFT_ALIGN_RAMP_S = .28
+-RAMP_TIME = .72
+-APPROACH_REFERENCE_S = .90
+-SLOW_DISTANCE_M = .140
+-FINE_DISTANCE_M = .045
++LIFT_ALIGN_S = 1.50
++LIFT_HEIGHT_ALIGN_S = 1.05
++LIFT_ALIGN_RAMP_S = .32
++RAMP_TIME = .55
++APPROACH_REFERENCE_S = 1.10
++SLOW_DISTANCE_M = .180
++FINE_DISTANCE_M = .065
+ REALIGN_DISTANCE_M = .025
+ REALIGN_ERROR_M = .025
+ RESUME_ERROR_M = .016
+ PRESS_HOLD_S = 1.10
+-FINE_RATE = .26
++FINE_RATE = .18
+ PUSH_TIMEOUT_S = 6.
+ CONTACT_HOLD_S = 3.5
+ CONTACT_FORCE_N = 1.2
+@@ -99,6 +102,7 @@
+         self.maps = self._array(data["maps"], (frames, len(ARM), 3))
+         self.press_x = float(data["press_x"])
+         self.lift_start = int(data["lift_start"])
++        self.lift_height_start = max(self.lift_start, self.align - round(LIFT_HEIGHT_ALIGN_S / package.dt))
+         self.lift_tip = self._array(data["lift_tip"], (self.align + 1, 3))
+         self.alignment_goal = self._array(data["alignment_goal"], (3,))
+         self.alignment_pose = self._array(data["alignment_pose"], (self.geometry.model.nq,))
+@@ -108,6 +112,8 @@
+         self.motor = motor
+         self.previous_error = None
+         self.error_velocity = np.zeros(2)
++        self.previous_tip_x = None
++        self.forward_velocity = 0.
+         self.alignment = PressGeometry(self.geometry.model)
+         self.alignment_arm = np.array(self.geometry.qpos)[ARM]
+         self.force_end = self.last
+@@ -218,18 +224,25 @@
+             self.error_velocity = .72 * self.error_velocity + .28 * ((lateral - self.previous_error) / self.dt)
+         self.previous_error = lateral.copy()
+         self.filtered = lateral.copy() if self.filtered is None else .83 * self.filtered + .17 * lateral
+-        within = np.linalg.norm(lateral) <= ALIGN_TOLERANCE
++        if self.previous_tip_x is not None:
++            self.forward_velocity = .70 * self.forward_velocity + .30 * ((tip[0] - self.previous_tip_x) / self.dt)
++        self.previous_tip_x = tip[0]
++        face_error = np.linalg.norm(lateral)
+         if step < self.align:
+             # 为抬手和腕部转动提前留出净距，避免键面内修正带来前冲。
+             room = APPROACH_CLEARANCE_M + .025 - clearance
+             self.shift_standoff(float(np.clip(3. * room, 0., .045)))
+-            if not within and clearance >= APPROACH_CLEARANCE_M + .005:
+-                self.correct_bias()
++            # 横向先开始补偿，抬升中段继续跟随原高度曲线。
++            adjust_height = step >= self.lift_height_start and face_error > ALIGN_TOLERANCE
++            if (abs(lateral[0]) > LIFT_TRACK_TOLERANCE or adjust_height) and clearance >= APPROACH_CLEARANCE_M + .005:
++                self.correct_bias(adjust_height=adjust_height)
+             self.fit_alignment()
+             self.cursor = step + 1
+             return None
+         if not self.open:
+-            aligned = within and -.260 <= error[0] <= -.080 and clearance >= APPROACH_CLEARANCE_M
++            # 远离键面时允许带小量横向和高度误差起推，接近中继续修正。
++            aligned = (face_error <= START_ALIGN_TOLERANCE and -.260 <= error[0] <= -.080
++                       and clearance >= APPROACH_CLEARANCE_M)
+             self.steady = self.steady + 1 if aligned else 0
+             if self.steady >= ALIGN_TICKS:
+                 self.open = True
+@@ -241,13 +254,13 @@
+                 self.abort(step, "指尖对准超时")
+                 return None
+             self.align_ticks += 1
+-            if not within:
++            if face_error > ALIGN_TOLERANCE:
+                 self.correct_bias()
+             if clearance < APPROACH_CLEARANCE_M + .005:
+                 self.shift_standoff(float(np.clip(APPROACH_CLEARANCE_M + .005 - clearance, 0., .045)))
+             self.fit_alignment()
+             return "指尖对准"
+-        if not within:
++        if face_error > LIFT_TRACK_TOLERANCE:
+             self.correct_bias()
+         offset = self.body_offset(q, base, self.cursor)
+         bias = np.clip(self.body_offset_at_release - offset, -.055, .055)
+@@ -281,7 +294,6 @@
+             self.force_trim = float(np.clip(self.force_trim + 6. * deficit * self.dt, 0., 8.))
+             return "接触后低速补进，逐步加力"
+ 
+-        face_error = np.linalg.norm(lateral)
+         if clearance <= REALIGN_DISTANCE_M and face_error > REALIGN_ERROR_M:
+             self.realigning = True
+             self.realign_ticks = 0
+@@ -307,7 +319,7 @@
+         near = 1. - smoothstep((clearance - REALIGN_DISTANCE_M) / (SLOW_DISTANCE_M - REALIGN_DISTANCE_M))
+         off_axis = smoothstep((face_error - ALIGN_TOLERANCE) / (REALIGN_ERROR_M - ALIGN_TOLERANCE))
+         target_rate = float(min(ramp, nearby_rate) * (1. - .74 * near * off_axis))
+-        self.rate += float(np.clip(target_rate - self.rate, -self.dt / .24, self.dt / .32))
++        self.rate += float(np.clip(target_rate - self.rate, -self.dt / .16, self.dt / .32))
+         self.cursor = min(self.cursor + self.rate, self.last)
+         return None if self.cursor + 1e-9 >= step + 1 else "按指尖偏差连续减速"
+ 
+@@ -329,10 +341,12 @@
+     def shift_standoff(self, retreat):
+         self.standoff_shift = max(-.035, self.standoff_shift - retreat * self.dt)
+ 
+-    def correct_bias(self):
+-        # 加快前推前的补偿，前推后沿用原来的增益与速度。
+-        gain, speed = (.9, .045) if self.open else (1.6, .070)
++    def correct_bias(self, *, adjust_height=True):
++        # 抬手就补偿跟踪偏差，前推时继续收敛剩余的键面内误差。
++        gain, speed = (1.4, .060) if self.open else (1.8, .075)
+         increment = np.clip(-gain * self.filtered, -speed, speed) * self.dt
++        if not adjust_height:
++            increment[1] = 0.
+         self.bias = np.clip(self.bias + increment, -.075, .075)
+ 
+     def fit_alignment(self):
+@@ -439,6 +453,12 @@
+             self.approach_torque = np.clip(effort, -5., 5.)
+             support[ARM] = self.approach_torque
+             return support
++        if self.open:
++            # 参考减速之外，按实测指尖前移速度补充法向阻尼。
++            scale = smoothstep((self.clearance - FINE_DISTANCE_M) / (SLOW_DISTANCE_M - FINE_DISTANCE_M))
++            speed = .10 + .18 * scale
++            brake = np.clip(40. * (self.forward_velocity - speed), 0., 7.)
++            effort -= geo.jacobian[0, geo.arm_dofs] * brake
+         if (self.open and not self.realigning and self.cursor >= self.first
+                 and self.clearance <= .018 and np.linalg.norm(self.error[1:]) <= ALIGN_TOLERANCE):
+             # 接近阶段结束后，补偿原定按压深度内的前向跟踪欠量。

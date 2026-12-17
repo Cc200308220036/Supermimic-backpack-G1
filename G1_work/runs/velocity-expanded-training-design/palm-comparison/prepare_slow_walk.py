@@ -206,8 +206,12 @@ class Geometry:
                 errors.append(float(np.linalg.norm(foot_pos[side] - d.xpos[body])))
         return max(errors)
 
-    def inspect(self, poses, clear=False):
+    def inspect(self, poses, clear=False, *, check_upper_body=False):
         m, d = self.model, self.data
+        targets = [self.hip_leg, self.hip_leg]
+        if check_upper_body:
+            upper_body = [self.mesh_geom(name) for name in ("pelvis", "torso_link", "backpack_base_link")]
+            targets = [self.hip_leg + upper_body + [other] for other in reversed(self.hands)]
         feet, hands, sole, tilt, gaps = [], [], [], [], []
         for pose in poses:
             self.place(pose)
@@ -235,9 +239,9 @@ class Geometry:
                     [
                         min(
                             mujoco.mj_geomDistance(m, d, hand, leg, 0.15, None)
-                            for leg in self.hip_leg
+                            for leg in parts
                         )
-                        for hand in self.hands
+                        for hand, parts in zip(self.hands, targets, strict=True)
                     ]
                 )
         return tuple(np.array(x) for x in (feet, hands, sole, tilt, gaps))

@@ -1,0 +1,179 @@
+{
+  "name": "motion-084000-stiff-robust-20261215",
+  "description": "方案 B：基于 084000 底座的热启动升级（提刚度/提阻尼 + 0/1/2拍动作延迟 + 关节阻力/增益/质量DR + 右手5~25N推力与骤卸 + 右臂独立参考增强 + 二阶动作平滑与静站腰部抑振 + 潜空间平滑噪声）。",
+  "source_checkpoint": "/home/jeir/cyw/SuperMimic_ws/G1_work/runs/bones-seed-backpack-ground-2cm-32000/official-motion-only-proprio10-encoder-fix-200000/checkpoints/iter-083999",
+  "actuators": {
+    "preserve_original_action_scale": true,
+    "arm_main": {
+      "joint_patterns": [
+        ".*_shoulder_pitch_joint",
+        ".*_shoulder_roll_joint",
+        ".*_shoulder_yaw_joint",
+        ".*_elbow_joint"
+      ],
+      "stiffness": 28.0,
+      "damping": 2.3,
+      "effort_limit": 25.0
+    },
+    "wrist_roll": {
+      "joint_patterns": [
+        ".*_wrist_roll_joint"
+      ],
+      "stiffness": 20.0,
+      "damping": 1.6,
+      "effort_limit": 25.0
+    },
+    "wrist_small": {
+      "joint_patterns": [
+        ".*_wrist_pitch_joint",
+        ".*_wrist_yaw_joint"
+      ],
+      "stiffness": 16.77832748089279,
+      "damping": 1.5,
+      "effort_limit": 5.0
+    },
+    "waist_pr": {
+      "joint_patterns": [
+        "waist_pitch_joint",
+        "waist_roll_joint"
+      ],
+      "stiffness": 45.0,
+      "damping": 3.2,
+      "effort_limit": 50.0
+    },
+    "waist_yaw": {
+      "joint_patterns": [
+        "waist_yaw_joint"
+      ],
+      "stiffness": 45.0,
+      "damping": 3.0,
+      "effort_limit": 88.0
+    },
+    "hip_py": {
+      "joint_patterns": [
+        ".*_hip_pitch_joint",
+        ".*_hip_yaw_joint"
+      ],
+      "stiffness": 40.17923847137318,
+      "damping": 2.5578897650279457,
+      "effort_limit": 88.0
+    },
+    "hip_roll_knee": {
+      "joint_patterns": [
+        ".*_hip_roll_joint",
+        ".*_knee_joint"
+      ],
+      "stiffness": 99.09842777666113,
+      "damping": 6.308801853496639,
+      "effort_limit": 139.0
+    },
+    "ankle": {
+      "joint_patterns": [
+        ".*_ankle_pitch_joint",
+        ".*_ankle_roll_joint"
+      ],
+      "stiffness": 28.50124619574858,
+      "damping": 2.3,
+      "effort_limit": 50.0
+    }
+  },
+  "dr": {
+    "pd_gains": {
+      "enabled": true,
+      "kp_range": [0.88, 1.12],
+      "kd_range": [0.85, 1.20]
+    },
+    "arm_joint_friction": {
+      "enabled": true,
+      "joint_patterns": [
+        ".*_shoulder_pitch_joint",
+        ".*_shoulder_roll_joint",
+        ".*_shoulder_yaw_joint",
+        ".*_elbow_joint"
+      ],
+      "range_nm": [0.20, 0.95]
+    },
+    "wrist_joint_friction": {
+      "enabled": true,
+      "joint_patterns": [
+        ".*_wrist_roll_joint",
+        ".*_wrist_pitch_joint",
+        ".*_wrist_yaw_joint"
+      ],
+      "range_nm": [0.05, 0.25]
+    },
+    "waist_leg_joint_friction": {
+      "enabled": true,
+      "joint_patterns": [
+        "waist_.*",
+        ".*_hip_.*",
+        ".*_knee_joint",
+        ".*_ankle_.*"
+      ],
+      "range_nm": [0.05, 0.35]
+    },
+    "torso_mass_offset": {
+      "enabled": true,
+      "body_names": ["torso_link"],
+      "range_kg": [-0.8, 1.2]
+    },
+    "right_arm_mass_scale": {
+      "enabled": true,
+      "body_names": [
+        "right_shoulder_pitch_link",
+        "right_shoulder_roll_link",
+        "right_shoulder_yaw_link",
+        "right_elbow_link",
+        "right_wrist_roll_link",
+        "right_wrist_pitch_link",
+        "right_wrist_yaw_link"
+      ],
+      "range_scale": [0.90, 1.15]
+    }
+  },
+  "action_delay": {
+    "enabled": true,
+    "probs": [0.35, 0.45, 0.20]
+  },
+  "hand_force": {
+    "enabled": true,
+    "body_name": "right_wrist_yaw_link",
+    "sim_ctx_max_force_n": 25.0,
+    "max_ref_speed_m_s": 0.25,
+    "active_prob": 0.45,
+    "force_x_range_n": [-22.0, 8.0],
+    "force_y_range_n": [-8.0, 8.0],
+    "force_z_range_n": [-8.0, 8.0],
+    "hold_steps_range": [20, 90],
+    "unload_steps_range": [1, 10],
+    "rest_steps_range": [25, 100],
+    "wm_rollout_active_prob": 0.45,
+    "wm_unload_prob": 0.65
+  },
+  "right_arm_aug": {
+    "enabled": true,
+    "max_ref_speed_m_s": 0.25,
+    "prob": 0.35,
+    "joint_names": [
+      "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint",
+      "right_shoulder_yaw_joint",
+      "right_elbow_joint",
+      "right_wrist_roll_joint",
+      "right_wrist_pitch_joint",
+      "right_wrist_yaw_joint"
+    ],
+    "max_delta_rad": [0.45, 0.30, 0.35, 0.40, 0.30, 0.22, 0.22],
+    "ramp_steps": 16
+  },
+  "rewards": {
+    "action_rate_weight": 0.18,
+    "action_acc_weight": 0.05,
+    "joint_limit_weight": 2.0,
+    "waist_calm_vel_weight": 0.08,
+    "waist_calm_pos_weight": 0.15,
+    "waist_calm_speed_max": 0.10
+  },
+  "latent_noise_std": 0.05,
+  "wm_warmup_explore_std": 0.03
+}
